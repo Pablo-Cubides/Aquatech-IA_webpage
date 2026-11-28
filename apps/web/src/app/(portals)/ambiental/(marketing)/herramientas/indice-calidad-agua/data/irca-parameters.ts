@@ -57,6 +57,11 @@ export const IRCA_SCALE = buildScale(IRCA_RISK_CATEGORIES, "lower-is-better");
  * Un valor como 5.05 o 14.05 (frecuente cuando no se analizan todos los parámetros) caía entre dos
  * rangos. Se clasifica con el valor a un decimal: 5.05 → 5.1 (riesgo bajo). Fuera de 0-100 se
  * acota, porque el IRCA es un porcentaje y solo puede salirse por error de coma flotante.
+ *
+ * DECISIÓN NUESTRA, SIN RESPALDO DE LA NORMA (ver cabecera de lib/scales/find-band.ts): la Res. 2115
+ * no menciona redondeo, decimales ni aproximación en toda la resolución, y su Cuadro 7 deja el mismo
+ * hueco (5,05). El redondeo a un decimal es criterio nuestro; no lo dice la norma. Lo que sí es de la
+ * norma son los rangos con un decimal (el valor exacto 5,0 pertenece a «Sin riesgo», según «0 - 5»).
  */
 export function getIRCARiskCategory(ircaValue: number): IRCARiskCategory | null {
   if (!Number.isFinite(ircaValue)) return null;

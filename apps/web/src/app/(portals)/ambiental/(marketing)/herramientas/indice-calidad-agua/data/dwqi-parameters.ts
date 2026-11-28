@@ -200,8 +200,14 @@ export const DWQI_SCALE = buildScale(DWQI_CATEGORIES, "lower-is-better", { openT
 /**
  * Categoría de un DWQI. `null` si el valor no es un número no negativo: nunca una categoría
  * inventada (antes, lo que no encajaba en ningún rango entero se etiquetaba «No apta»).
- * Un valor entre dos rangos enteros (25.5) cae en el superior, la categoría peor y prudente;
- * por encima de 101 sigue siendo «No apta» (la escala no tiene techo).
+ * Por encima de 101 sigue siendo «No apta» (la escala no tiene techo).
+ *
+ * DECISIONES NUESTRAS, SIN RESPALDO DE LA FUENTE (ver cabecera de lib/scales/find-band.ts):
+ *  - Un valor entre dos rangos enteros (25.5) cae en el superior, la categoría peor. Tyagi et al. (2013)
+ *    da rangos enteros (0-25, 26-50…) y no dice cómo tratar un decimal entre ellos.
+ *  - Un DWQI de exactamente 25 se clasifica como «Excelente» (y 50 «Buena», 75 «Pobre», 100 «Muy pobre»):
+ *    el corte pertenece a la categoría inferior. Coincide con los rangos enteros de Tyagi, pero la fuente
+ *    no define a quién pertenece el valor del corte.
  */
 export function getDWQICategory(dwqiValue: number): DWQICategory | null {
   return findBand(dwqiValue, DWQI_CATEGORIES, { gap: "upper", openTop: DWQI_SCALE.openTop });
