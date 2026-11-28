@@ -125,23 +125,23 @@ export const REGULATORY_SOURCES: Record<string, Record<string, RegulatorySource[
 				lastValidated: '2025-10-20'
 			},
 			{
-				name: 'Decreto 1594 de 1984',
-				url: 'https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=18617',
-				description: 'Uso agrícola - Ministerio Ambiente',
+				name: 'Decreto 1076 de 2015, art. 2.2.3.3.9.5',
+				url: 'https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=78153',
+				description: 'Uso agrícola - transitorio; compila el art. 40 del Decreto 1594 de 1984 - Ministerio Ambiente',
 				type: 'government',
 				lastValidated: '2025-10-20'
 			},
 			{
-				name: 'Decreto 1594 de 1984',
-				url: 'https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=18617',
-				description: 'Uso pecuario - Ministerio Ambiente',
+				name: 'Decreto 1076 de 2015, art. 2.2.3.3.9.6',
+				url: 'https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=78153',
+				description: 'Uso pecuario - transitorio; compila el art. 41 del Decreto 1594 de 1984 - Ministerio Ambiente',
 				type: 'government',
 				lastValidated: '2025-10-20'
 			},
 			{
-				name: 'Decreto 1594 de 1984',
-				url: 'https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=18617',
-				description: 'Recreación - Ministerio Ambiente',
+				name: 'Decreto 1076 de 2015, art. 2.2.3.3.9.7',
+				url: 'https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=78153',
+				description: 'Recreación - transitorio; compila el art. 42 del Decreto 1594 de 1984 - Ministerio Ambiente',
 				type: 'government',
 				lastValidated: '2025-10-20'
 			},
@@ -165,7 +165,7 @@ export const REGULATORY_SOURCES: Record<string, Record<string, RegulatorySource[
 			{
 				name: 'Resolución 619 de 1997',
 				url: 'https://www.minambiente.gov.co/wp-content/uploads/2021/08/resolucion-0619-de-1997.pdf',
-				description: 'Normas de calidad aire ambiente - MADS',
+				description: 'Factores a partir de los cuales se requiere permiso de emisión atmosférica para fuentes fijas (no fija límites de calidad del aire ambiente)',
 				type: 'government',
 				lastValidated: '2025-10-20'
 			}
