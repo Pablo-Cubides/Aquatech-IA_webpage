@@ -87,6 +87,7 @@ export default function HeaderIA() {
           className="md:hidden rounded-lg p-2 text-[#E5E5E5] transition-colors duration-300 hover:bg-gray-800 hover:text-cyan-400"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
           aria-label="Abrir o cerrar menú de navegación de IA"
+          aria-expanded={isMenuOpen}
         >
           <svg
             className="h-6 w-6"

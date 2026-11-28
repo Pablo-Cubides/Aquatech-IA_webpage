@@ -202,13 +202,6 @@ export default function AmbientalHerramientasPage() {
                       <PlayIcon />
                       Abrir herramienta
                     </Link>
-                    <Link
-                      href="/ambiental/herramientas/generador-matrices"
-                      className="btn btn-secondary focus-ring"
-                    >
-                      <DocIcon />
-                      Documentación
-                    </Link>
                   </div>
                 </div>
               </div>
@@ -248,13 +241,6 @@ export default function AmbientalHerramientasPage() {
                     >
                       <PlayIcon />
                       Abrir herramienta
-                    </Link>
-                    <Link
-                      href="/ambiental/herramientas/normas-ambientales"
-                      className="btn btn-secondary focus-ring"
-                    >
-                      <DocIcon />
-                      Documentación
                     </Link>
                   </div>
                 </div>
@@ -323,13 +309,6 @@ export default function AmbientalHerramientasPage() {
                       <PlayIcon />
                       Abrir herramienta
                     </Link>
-                    <Link
-                      href="/ambiental/herramientas/analisis-correlaciones"
-                      className="btn btn-secondary focus-ring"
-                    >
-                      <DocIcon />
-                      Documentación
-                    </Link>
                   </div>
                 </div>
               </div>
@@ -372,13 +351,6 @@ export default function AmbientalHerramientasPage() {
                     >
                       <PlayIcon />
                       Abrir herramienta
-                    </Link>
-                    <Link
-                      href="/ambiental/herramientas/indice-calidad-agua"
-                      className="btn btn-secondary focus-ring"
-                    >
-                      <DocIcon />
-                      Documentación
                     </Link>
                   </div>
                 </div>
@@ -446,13 +418,6 @@ export default function AmbientalHerramientasPage() {
                     >
                       <PlayIcon />
                       Abrir herramienta
-                    </Link>
-                    <Link
-                      href="/ambiental/herramientas/indice-calidad-aire"
-                      className="btn btn-secondary focus-ring"
-                    >
-                      <DocIcon />
-                      Documentación
                     </Link>
                   </div>
                 </div>

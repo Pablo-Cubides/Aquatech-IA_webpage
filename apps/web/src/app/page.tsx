@@ -166,7 +166,7 @@ export default function Home() {
           <Link
             href="/ia"
             aria-label="Ingresar al portal de Inteligencia Artificial"
-            className="group relative h-52 sm:h-64 md:h-72 lg:h-[300px] overflow-hidden rounded-2xl border border-cyan-500/30 hover:border-cyan-400 shadow-xl transition-all duration-500 animate-in fade-in slide-in-from-left-8 duration-1000 delay-200"
+            className="group relative min-h-[17rem] sm:min-h-0 sm:h-64 md:h-72 lg:h-[300px] overflow-hidden rounded-2xl border border-cyan-500/30 hover:border-cyan-400 shadow-xl transition-all duration-500 animate-in fade-in slide-in-from-left-8 duration-1000 delay-200"
           >
             {/* Imagen de fondo */}
             <div className="absolute inset-0">
@@ -218,7 +218,7 @@ export default function Home() {
           <Link
             href="/ambiental"
             aria-label="Ingresar al portal de Gestión Ambiental"
-            className="group relative h-52 sm:h-64 md:h-72 lg:h-[300px] overflow-hidden rounded-2xl border border-emerald-500/40 hover:border-emerald-500 shadow-xl transition-all duration-500 animate-in fade-in slide-in-from-right-8 duration-1000 delay-200"
+            className="group relative min-h-[17rem] sm:min-h-0 sm:h-64 md:h-72 lg:h-[300px] overflow-hidden rounded-2xl border border-emerald-500/40 hover:border-emerald-500 shadow-xl transition-all duration-500 animate-in fade-in slide-in-from-right-8 duration-1000 delay-200"
           >
             {/* Imagen de fondo */}
             <div className="absolute inset-0">

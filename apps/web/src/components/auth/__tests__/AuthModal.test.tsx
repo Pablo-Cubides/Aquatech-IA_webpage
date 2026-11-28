@@ -329,6 +329,71 @@ describe("AuthModal", () => {
     });
   });
 
+  describe("Teclado y foco", () => {
+    it("cierra con Escape", async () => {
+      render(<AuthModal isOpen={true} onClose={mockOnClose} />);
+      await screen.findByRole("dialog");
+
+      await userEvent.keyboard("{Escape}");
+
+      expect(mockOnClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("lleva el foco al dialogo y le da nombre accesible", async () => {
+      render(<AuthModal isOpen={true} onClose={mockOnClose} />);
+
+      const dialog = await screen.findByRole("dialog", { name: "Iniciar sesión" });
+      await waitFor(() => expect(dialog).toHaveFocus());
+    });
+
+    it("no deja que Tab saque el foco del dialogo", async () => {
+      render(
+        <div>
+          <button>detras</button>
+          <AuthModal isOpen={true} onClose={mockOnClose} />
+        </div>,
+      );
+      const dialog = await screen.findByRole("dialog");
+
+      // Mas pulsaciones que elementos enfocables: si el foco escapara, acabaria en "detras".
+      for (let i = 0; i < 40; i += 1) {
+        await userEvent.tab();
+        expect(dialog.contains(document.activeElement)).toBe(true);
+      }
+      for (let i = 0; i < 40; i += 1) {
+        await userEvent.tab({ shift: true });
+        expect(dialog.contains(document.activeElement)).toBe(true);
+      }
+    });
+
+    it("devuelve el foco al boton que abrio la ventana al cerrarla", async () => {
+      const { rerender } = render(
+        <div>
+          <button>abrir</button>
+          <AuthModal isOpen={false} onClose={mockOnClose} />
+        </div>,
+      );
+      const opener = screen.getByRole("button", { name: "abrir" });
+      opener.focus();
+
+      rerender(
+        <div>
+          <button>abrir</button>
+          <AuthModal isOpen={true} onClose={mockOnClose} />
+        </div>,
+      );
+      await screen.findByRole("dialog");
+
+      rerender(
+        <div>
+          <button>abrir</button>
+          <AuthModal isOpen={false} onClose={mockOnClose} />
+        </div>,
+      );
+      await waitFor(() => expect(opener).toHaveFocus());
+    });
+  });
+
   describe("Theme variations", () => {
     it("should apply dark theme text colors", async () => {
       const { container } = render(

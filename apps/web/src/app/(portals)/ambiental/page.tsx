@@ -294,7 +294,7 @@ export default async function AmbientalPage() {
               />
             </div>
             <div className="flex-1 text-center md:text-left">
-              <span className="text-[#009A8F] font-bold tracking-wide uppercase text-sm">
+              <span className="text-[#0077B6] font-bold tracking-wide uppercase text-sm">
                 Líder de Investigación
               </span>
               <h2 className="text-3xl lg:text-4xl font-bold text-[#0D161C] mt-2 mb-4 font-space-grotesk">
