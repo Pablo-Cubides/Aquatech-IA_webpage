@@ -3,6 +3,7 @@
 // a la forma que usa la herramienta; no define valores normativos propios.
 
 import { findBand } from "@/lib/scales/find-band";
+import { buildScale } from "@/lib/scales/scale-direction";
 import type { IRCAParameter } from "../types";
 import {
   CARACTERISTICAS_IRCA,
@@ -44,6 +45,9 @@ export const IRCA_RISK_CATEGORIES: IRCARiskCategory[] = IRCA_NIVELES_RIESGO.map(
   description: n.descripcion,
   color: IRCA_COLORS[i],
 }));
+
+/** Sentido de lectura: en el IRCA un valor alto es MÁS riesgo (0-100 %), al revés que el WQI. */
+export const IRCA_SCALE = buildScale(IRCA_RISK_CATEGORIES, "lower-is-better");
 
 /**
  * Categoría de riesgo de un IRCA. `null` si el valor no es un número: nunca una categoría

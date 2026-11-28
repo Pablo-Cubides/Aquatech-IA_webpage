@@ -57,7 +57,7 @@ describe("IRCA: alcance siempre declarado (DOM-001 B1.1, B3)", () => {
     const r = calculateIRCA(muestra([{ name: "pH", value: 7, unit: "u" }]))!;
     expect(r.scope!.reminder).toBe(IRCA_SCOPE_REMINDER);
     expect(IRCA_SCOPE_REMINDER).toBe(
-      "Este IRCA se calcula con las 22 características del Cuadro 6. La Res. 2115 exige además vigilar otras sustancias y, según el tamaño de la población atendida y el mapa de riesgo, Giardia y Cryptosporidium. Consulte a su autoridad sanitaria.",
+      "El Cuadro 6 de la Res. 2115 tiene 22 características; este IRCA se calculó solo con las que trae su muestra y describe esas, no el conjunto completo. La Res. 2115 exige además vigilar otras sustancias y, según el tamaño de la población atendida y el mapa de riesgo, Giardia y Cryptosporidium. Consulte a su autoridad sanitaria.",
     );
     expect(IRCA_SCOPE_REMINDER).not.toMatch(/suscriptores|debe medir|obligatori|más de \d/i);
   });
@@ -130,5 +130,20 @@ describe("IRCA mensual (art. 14): promedio de los IRCA por muestra", () => {
     expect(m.map((x) => x.month)).toEqual(["2024-03", "2024-04"]);
     expect(m[0]).toMatchObject({ value: 50, sampleCount: 2, excludedSamples: 1 });
     expect(m[1].value).toBe(0);
+  });
+});
+
+describe("IRCA: la tarjeta no se contradice (ING-003)", () => {
+  it("«Calculado sobre 8 de las 22» y el recordatorio no afirman a la vez que se usaron las 22", () => {
+    const lleva8 = [
+      "pH", "Turbiedad", "Color aparente", "Cloro residual libre", "Cloruros", "Sulfatos", "Hierro total", "Dureza total",
+    ].map((name) => ({ name, value: 1, unit: "u" }));
+    const r = calculateIRCA(muestra(lleva8))!;
+    const alcance = describeIRCAScope(r.scope!);
+    expect(alcance).toMatch(/^Calculado sobre \d+ de las 22 características del Cuadro 6/);
+    expect(r.scope!.calculatedOn).toBeLessThan(22);
+    expect(r.scope!.reminder).not.toMatch(/se calcula con las 22/);
+    expect(r.scope!.reminder).toMatch(/Cuadro 6 de la Res\. 2115 tiene 22 características/);
+    expect(r.scope!.reminder).toMatch(/solo con las que trae su muestra/);
   });
 });

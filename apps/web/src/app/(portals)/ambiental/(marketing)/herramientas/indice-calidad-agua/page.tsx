@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import type { WaterSample, DataSource, Country, IndexResult } from "./types";
+import type { WaterSample, DataSource, Country } from "./types";
 import DataSourceSelector from "./components/DataSourceSelector";
 import ManualDataEntry from "./components/ManualDataEntry";
 import { calculateIRCA, explainIRCACalculation, calculateMonthlyIRCA } from "./utils/calculate-irca";
 import { calculateWQI, explainWQICalculation } from "./utils/calculate-wqi";
 import { calculateDWQI, explainDWQICalculation } from "./utils/calculate-dwqi";
-import { getIRCARiskCategory } from "./data/irca-parameters";
-import { getWQICategory } from "./data/wqi-parameters";
-import { getDWQICategory } from "./data/dwqi-parameters";
+import { getIRCARiskCategory, IRCA_SCALE } from "./data/irca-parameters";
+import { getWQICategory, WQI_SCALE } from "./data/wqi-parameters";
+import { getDWQICategory, DWQI_SCALE } from "./data/dwqi-parameters";
 import {
   parseCSV,
   csvToWaterSamplesDetailed,
@@ -20,7 +20,7 @@ import {
 } from "./utils/csv-utils";
 import { exportToPDF, printReport } from "./utils/pdf-export";
 import { formatCalendarDate } from "@/lib/dates/calendar-date";
-import IRCAScopeNotice from "./components/IRCAScopeNotice";
+import IndexCard from "./components/IndexCard";
 
 // Gris neutro para un valor sin categoría (nunca el color de una categoría inventada).
 const NO_CATEGORY_COLOR = "#9ca3af";
@@ -402,6 +402,7 @@ export default function IndiceCalidadAguaPage() {
             {currentSample.indices?.IRCA && (
               <IndexCard
                 title="IRCA"
+                scale={IRCA_SCALE}
                 subtitle="Índice de Riesgo - Colombia"
                 result={currentSample.indices.IRCA}
                 color={
@@ -423,6 +424,7 @@ export default function IndiceCalidadAguaPage() {
             {currentSample.indices?.WQI && (
               <IndexCard
                 title="WQI"
+                scale={WQI_SCALE}
                 subtitle="NSF Water Quality Index"
                 result={currentSample.indices.WQI}
                 color={getWQICategory(currentSample.indices.WQI.value)?.color ?? NO_CATEGORY_COLOR}
@@ -442,6 +444,7 @@ export default function IndiceCalidadAguaPage() {
             {currentSample.indices?.DWQI && (
               <IndexCard
                 title="DWQI"
+                scale={DWQI_SCALE}
                 subtitle="Drinking Water Quality Index"
                 result={currentSample.indices.DWQI}
                 color={getDWQICategory(currentSample.indices.DWQI.value)?.color ?? NO_CATEGORY_COLOR}
@@ -502,64 +505,4 @@ export default function IndiceCalidadAguaPage() {
   }
 
   return null;
-}
-
-// Componente auxiliar para mostrar cada índice
-interface IndexCardProps {
-  title: string;
-  subtitle: string;
-  result: IndexResult;
-  color: string;
-  onExplain: () => void;
-}
-
-function IndexCard({
-  title,
-  subtitle,
-  result,
-  color,
-  onExplain,
-}: IndexCardProps) {
-  return (
-    <div className="bg-white rounded-lg shadow-lg p-6 border-t-4" style={{ borderTopColor: color }}>
-      <div className="flex justify-between items-start mb-4">
-        <div>
-          <h3 className="text-lg font-bold text-gray-900">{title}</h3>
-          <p className="text-sm text-gray-500">{subtitle}</p>
-        </div>
-        <button
-          onClick={onExplain}
-          className="text-primary-600 hover:text-primary-700 text-sm font-medium"
-          title="Ver cálculo detallado"
-        >
-          ℹ️
-        </button>
-      </div>
-
-      <div className="mb-4">
-        <div className="text-4xl font-bold" style={{ color }}>
-          {result.value.toFixed(2)}
-        </div>
-        <div
-          className="inline-block px-3 py-1 rounded-full text-sm font-medium mt-2"
-          style={{ backgroundColor: `${color}20`, color }}
-        >
-          {result.category}
-        </div>
-      </div>
-
-      <p className="text-sm text-gray-600 mb-4">{result.riskLevel}</p>
-
-      {result.scope ? (
-        <IRCAScopeNotice scope={result.scope} />
-      ) : (
-        result.missingParameters &&
-        result.missingParameters.length > 0 && (
-          <div className="text-xs text-yellow-700 bg-yellow-50 p-2 rounded">
-            ⚠️ Faltan {result.missingParameters.length} parámetros
-          </div>
-        )
-      )}
-    </div>
-  );
 }

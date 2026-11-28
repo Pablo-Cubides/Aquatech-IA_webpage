@@ -1,6 +1,7 @@
 // Constantes para Drinking Water Quality Index (DWQI) - Método WA-WQI
 
 import { findBand } from "@/lib/scales/find-band";
+import { buildScale } from "@/lib/scales/scale-direction";
 import type { DWQIParameter } from "../types";
 
 // Qué respalda cada valor de referencia (`standard`) de las 18 variables. Verificado por Rigor técnico
@@ -193,6 +194,9 @@ export const DWQI_CATEGORIES: DWQICategory[] = [
   },
 ];
 
+/** Sentido de lectura: en el DWQI un valor alto es PEOR calidad (desviación respecto a la referencia), al revés que el WQI. */
+export const DWQI_SCALE = buildScale(DWQI_CATEGORIES, "lower-is-better", { openTop: true });
+
 /**
  * Categoría de un DWQI. `null` si el valor no es un número no negativo: nunca una categoría
  * inventada (antes, lo que no encajaba en ningún rango entero se etiquetaba «No apta»).
@@ -200,5 +204,5 @@ export const DWQI_CATEGORIES: DWQICategory[] = [
  * por encima de 101 sigue siendo «No apta» (la escala no tiene techo).
  */
 export function getDWQICategory(dwqiValue: number): DWQICategory | null {
-  return findBand(dwqiValue, DWQI_CATEGORIES, { gap: "upper", openTop: true });
+  return findBand(dwqiValue, DWQI_CATEGORIES, { gap: "upper", openTop: DWQI_SCALE.openTop });
 }

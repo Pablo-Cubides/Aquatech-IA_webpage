@@ -1,6 +1,7 @@
 // Constantes para NSF Water Quality Index (WQI)
 
 import { findBand } from "@/lib/scales/find-band";
+import { buildScale } from "@/lib/scales/scale-direction";
 import type { WQIParameter } from "../types";
 
 // Parámetros NSF con sus pesos estándar
@@ -163,6 +164,9 @@ export const WQI_CATEGORIES: WQICategory[] = [
     color: "#22c55e", // green-500
   },
 ];
+
+/** Sentido de lectura: en el WQI un valor alto es mejor calidad (NSF, 0-100). */
+export const WQI_SCALE = buildScale(WQI_CATEGORIES, "higher-is-better");
 
 /**
  * Categoría de un WQI. `null` si el valor no es un número entre 0 y 100: nunca una categoría
