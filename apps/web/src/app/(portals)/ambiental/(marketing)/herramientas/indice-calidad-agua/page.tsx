@@ -217,12 +217,12 @@ export default function IndiceCalidadAguaPage() {
                     onClick={() =>
                       downloadCSV(
                         generateDWQIExampleCSV(),
-                        "ejemplo-DWQI-oms.csv"
+                        "ejemplo-DWQI.csv"
                       )
                     }
                     className="px-3 py-2 text-sm bg-purple-600 text-white rounded-md hover:bg-purple-700 font-medium"
                   >
-                    📥 DWQI (OMS)
+                    📥 DWQI (agua potable)
                   </button>
                 </div>
               </div>
