@@ -8,8 +8,7 @@
       "name": "Clean Water Act (CWA)",
       "url": "https://www.epa.gov/laws-regulations/summary-clean-water-act",
       "description": "Primary federal law governing water pollution (NPDES permits and effluent limits)",
-      "type": "government",
-      "lastValidated": "2025-10-23"
+      "type": "government"
     }
   ],
   "sectors": {

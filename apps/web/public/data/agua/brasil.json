@@ -7,15 +7,13 @@
       "name": "Resolução CONAMA 357/2005",
       "url": "https://braziliannr.com/brazilian-environmental-legislation/conama-resolution-357-05-provisions-for-the-classification-of-water-bodies/",
       "description": "Clasificación de cuerpos de agua y criterios de calidad ambiental",
-      "type": "government",
-      "lastValidated": "2025-10-21"
+      "type": "government"
     },
     {
       "name": "Portaria de Consolidação GM/MS nº 5/2017",
       "url": "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/agua-para-consumo-humano",
       "description": "Normas de potabilidad y control sanitario del agua para consumo humano",
-      "type": "government",
-      "lastValidated": "2025-10-21"
+      "type": "government"
     }
   ],
   "sectors": {

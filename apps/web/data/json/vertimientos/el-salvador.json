@@ -8,22 +8,19 @@
       "name": "Decreto 253/2021",
       "url": "https://www.diariooficial.gob.sv/seleccion/36078",
       "description": "Decreto ejecutivo que contiene disposiciones relativas a la calidad del agua",
-      "type": "government",
-      "lastValidated": "2025-10-23"
+      "type": "government"
     },
     {
       "name": "NSO 13.05.01:24",
       "url": "https://www.osartec.gob.sv/normas-tecnicas/nso-13-05-01-24",
       "description": "Aguas residuales descargadas a medio ambiente. Especificaciones y Método de muestreo",
-      "type": "technical",
-      "lastValidated": "2025-10-23"
+      "type": "technical"
     },
     {
       "name": "Decreto 136/2023",
       "url": "https://www.diariooficial.gob.sv/seleccion/37912",
       "description": "Decreto ejecutivo que abroga el Decreto 39/2000 y adiciona el D.L. 233/2021",
-      "type": "government",
-      "lastValidated": "2025-10-23"
+      "type": "government"
     }
   ],
   "sectors": {
