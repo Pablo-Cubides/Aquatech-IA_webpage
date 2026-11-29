@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+
 import { describe, it, expect } from "vitest";
 import { calculateIRCA, calculateMonthlyIRCA, describeIRCAScope } from "../calculate-irca";
 import { IRCA_SCOPE_REMINDER } from "../../data/irca-scope";
