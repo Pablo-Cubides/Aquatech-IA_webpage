@@ -111,7 +111,7 @@ export const guidesData: Record<string, GuideContent> = {
         content: `Para análisis internacionales, la calculadora implementa:
         <ul class="list-disc pl-5 mt-2 space-y-1">
           <li><strong>NSF WQI (Water Quality Index):</strong> Metodología paramétrica estadounidense que pondera 9 parámetros clave (Oxígeno Disuelto, pH, DBO5, Coliformes, etc.) mediante curvas de subíndice (Qi) y pesos de importancia (Wi).</li>
-          <li><strong>DWQI (Drinking Water Quality Index):</strong> Basado en el método WA-WQI (Weighted Arithmetic WQI), calcula la desviación proporcional del valor medido respecto a la norma de la OMS y su valor ideal.</li>
+          <li><strong>DWQI (Drinking Water Quality Index):</strong> Basado en el método WA-WQI (Weighted Arithmetic WQI), calcula la desviación proporcional del valor medido respecto a un valor de referencia fijado en la herramienta y su valor ideal. De los 18 parámetros, solo nitratos, fluoruros y cloro residual son valores guía de la OMS; el resto son umbrales de aceptabilidad o valores de referencia sin norma detrás.</li>
         </ul>`
       }
     ]

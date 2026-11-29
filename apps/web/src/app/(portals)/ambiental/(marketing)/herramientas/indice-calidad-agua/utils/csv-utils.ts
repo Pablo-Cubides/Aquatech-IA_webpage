@@ -226,7 +226,7 @@ export function generateWQIExampleCSV(): string {
 }
 
 /**
- * Genera un CSV de ejemplo para DWQI (Drinking Water Quality Index - OMS)
+ * Genera un CSV de ejemplo para DWQI (Drinking Water Quality Index)
  */
 export function generateDWQIExampleCSV(): string {
   const headers = "fecha,ubicacion,parametro,valor,unidad";

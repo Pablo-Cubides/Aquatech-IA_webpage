@@ -4,7 +4,6 @@ import { ExternalLink, BookOpen, CheckCircle2, AlertCircle } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
 import type { RegulatorySource } from '../lib/constants';
-import { formatCalendarDate } from "@/lib/dates/calendar-date";
 
 interface RegulatorySourcesCardProps {
   sources: RegulatorySource[];
@@ -102,11 +101,6 @@ export function RegulatorySourcesCard({ sources, country }: RegulatorySourcesCar
                     </Badge>
                   </div>
                   <p className="text-sm text-gray-700 mb-2">{source.description}</p>
-                  {source.lastValidated && (
-                    <p className="text-xs text-gray-500">
-                      Validado: {formatCalendarDate(source.lastValidated, 'es-ES')}
-                    </p>
-                  )}
                 </div>
               </div>
             </div>
@@ -115,7 +109,7 @@ export function RegulatorySourcesCard({ sources, country }: RegulatorySourcesCar
 
         <div className="mt-6 p-3 bg-amber-100 border-l-4 border-amber-600 rounded">
           <p className="text-sm text-amber-900">
-            <strong>Nota:</strong> Estos enlaces apuntan a fuentes oficiales. Si alguno no funciona, puede reportarlo para que actualicemos la información.
+            <strong>Nota:</strong> Cada fuente indica su tipo (Oficial, Gobierno, Secundaria o Restringido); las secundarias no son documentos oficiales. Si algún enlace no funciona, puede reportarlo para que actualicemos la información.
           </p>
         </div>
       </CardContent>

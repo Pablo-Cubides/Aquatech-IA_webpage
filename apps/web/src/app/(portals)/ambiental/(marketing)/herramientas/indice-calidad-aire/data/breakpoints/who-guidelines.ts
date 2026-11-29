@@ -137,8 +137,13 @@ export const WHO_CATEGORY_IDS = ["complies", "slight-excess", "high-excess", "ex
  * Get category based on percentage over WHO guideline.
  * `null` si el porcentaje no es un número finito o es negativo: nunca la categoría extrema por
  * respaldo (antes, 100.5 % de la guía —entre los rangos 0-100 y 101-150— se etiquetaba «Exceso
- * extremo»). Un valor entre dos rangos cae en el superior: superar la guía, aunque sea por poco,
- * ya no es «Cumple». Por encima del último rango sigue siendo exceso extremo.
+ * extremo»). Por encima del último rango sigue siendo exceso extremo.
+ *
+ * DECISIONES NUESTRAS, SIN RESPALDO DE LA FUENTE (ver cabecera de lib/scales/find-band.ts): este «Índice
+ * OMS» (porcentaje sobre la guía y sus cuatro categorías) lo definimos nosotros; la OMS solo publica los
+ * valores guía. Un valor entre dos rangos (100.5 %) cae en el superior: superar la guía, aunque sea por
+ * poco, no es «Cumple». Y exactamente 100 % se clasifica como «Cumple» (150 % «Exceso leve»,
+ * 300 % «Exceso alto»): el corte pertenece a la categoría inferior.
  */
 export function getWHOCategory(percentage: number): Category | null {
   return findBand(percentage, WHO_INDEX_CATEGORIES, { gap: "upper", openTop: true });

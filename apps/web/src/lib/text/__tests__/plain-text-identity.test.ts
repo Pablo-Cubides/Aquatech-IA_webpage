@@ -10,6 +10,8 @@
  * de este commit) y se anota aquí el nuevo commit. Para recalcular: ejecutar esta prueba, copiar el hash que imprime
  * el fallo y actualizar la constante, dejando constancia del commit.
  * Recalculado el 2026-11-21 por cambio de CONTENIDO (CONT-011: articulo de riego reescrito), sobre main f1dec7c; plain-text.ts sin cambios.
+ * Recalculado el 2026-11-29 por cambio de CONTENIDO (ING-003: la guia del DWQI deja de atribuir a la OMS valores que la OMS no fija),
+ * sobre ddd98a8; comprobado que el unico cambio del corpus es esa entrada de guidesData y que plain-text.ts no se toco.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -17,7 +19,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "f32be70580a77527eacd4b34ed2a3c20ab38baad480a9b7f172cb215c80e55cf";
+const EXPECTED_SHA256 = "ec127f48544c9d55a3489f42165484936e2fe6808b8095d2887e82db5ab68873";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 

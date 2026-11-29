@@ -37,13 +37,13 @@ export default function DataSourceSelector({
             className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary-500 focus:border-transparent"
           >
             <option value="Colombia">Colombia</option>
-            <option value="Internacional">Internacional (OMS/WHO)</option>
+            <option value="Internacional">Internacional</option>
             <option value="Otro">Otro</option>
           </select>
           <p className="mt-2 text-sm text-gray-500">
             {selectedCountry === "Colombia"
               ? "Se calculará IRCA (Resolución 2115/2007), WQI y DWQI"
-              : "Se calculará WQI y DWQI con estándares internacionales"}
+              : "Se calculará WQI y DWQI con los valores de referencia de la herramienta"}
           </p>
         </div>
 

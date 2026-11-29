@@ -1,6 +1,7 @@
 // Constantes para NSF Water Quality Index (WQI)
 
 import { findBand } from "@/lib/scales/find-band";
+import { buildScale } from "@/lib/scales/scale-direction";
 import type { WQIParameter } from "../types";
 
 // Parámetros NSF con sus pesos estándar
@@ -164,10 +165,18 @@ export const WQI_CATEGORIES: WQICategory[] = [
   },
 ];
 
+/** Sentido de lectura: en el WQI un valor alto es mejor calidad (NSF, 0-100). */
+export const WQI_SCALE = buildScale(WQI_CATEGORIES, "higher-is-better");
+
 /**
  * Categoría de un WQI. `null` si el valor no es un número entre 0 y 100: nunca una categoría
  * inventada (antes, lo que no encajaba en ningún rango entero se etiquetaba «Muy mala»).
- * Un valor entre dos rangos enteros (89.79) cae en el inferior, la categoría prudente.
+ *
+ * DECISIONES NUESTRAS, SIN RESPALDO DE LA FUENTE (ver cabecera de lib/scales/find-band.ts):
+ *  - Un valor entre dos rangos enteros (89.79) cae en el inferior. Ninguna fuente dice cómo tratarlo.
+ *  - Un WQI de exactamente 90 se clasifica como «Excelente» (y 70 «Buena», 50 «Media», 25 «Mala»): el
+ *    corte pertenece a la categoría superior. La fuente no define a quién pertenece el valor del corte
+ *    (BASIN lo comparte entre dos categorías; Tyagi lo da al rango inferior).
  */
 export function getWQICategory(wqiValue: number): WQICategory | null {
   return findBand(wqiValue, WQI_CATEGORIES, { gap: "lower" });
