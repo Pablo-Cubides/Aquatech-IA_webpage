@@ -1,4 +1,4 @@
-import { AquaQuizReport } from "../../_components/report";
+import { AquaQuizReport } from "@/components/autor-tools/aquaquiz/report";
 
 export default async function AquaQuizReportPage({
   params,

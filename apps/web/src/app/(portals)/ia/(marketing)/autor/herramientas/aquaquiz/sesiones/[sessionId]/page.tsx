@@ -1,4 +1,4 @@
-import { AquaQuizHost } from "../../_components/session";
+import { AquaQuizHost } from "@/components/autor-tools/aquaquiz/session";
 
 export default async function AquaQuizHostPage({
   params,

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
@@ -9,7 +10,13 @@ import {
 } from "react";
 import { ArrowLeft, Droplets, LoaderCircle } from "lucide-react";
 
-export const AQUAQUIZ_ROOT = "/ia/autor/herramientas/aquaquiz";
+export function aquaQuizRootForPath(pathname: string): string {
+  return `${pathname.startsWith("/ambiental/") ? "/ambiental" : "/ia"}/autor/herramientas/aquaquiz`;
+}
+
+export function useAquaQuizRoot(): string {
+  return aquaQuizRootForPath(usePathname() ?? "/ia");
+}
 
 export async function aquaFetch<T>(
   path: string,
@@ -39,7 +46,7 @@ export function AquaQuizFrame({
   children,
   title,
   subtitle,
-  backHref = AQUAQUIZ_ROOT,
+  backHref,
   backLabel = "Panel AquaQuiz",
   action,
   wide = false,
@@ -52,6 +59,7 @@ export function AquaQuizFrame({
   action?: ReactNode;
   wide?: boolean;
 }) {
+  const aquaQuizRoot = useAquaQuizRoot();
   return (
     <div className="min-h-screen bg-[#080A12] text-white">
       <div
@@ -66,7 +74,7 @@ export function AquaQuizFrame({
       >
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
           <Link
-            href={AQUAQUIZ_ROOT}
+            href={aquaQuizRoot}
             className="inline-flex items-center gap-3 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00EFFF]"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#00EFFF] to-[#0095FF] text-[#07111B] shadow-lg shadow-cyan-950/50">
@@ -82,7 +90,7 @@ export function AquaQuizFrame({
             </span>
           </Link>
           <Link
-            href={backHref}
+            href={backHref ?? aquaQuizRoot}
             className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[#B8C5DD] transition hover:bg-white/[0.06] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00EFFF]"
           >
             <ArrowLeft size={16} aria-hidden="true" /> {backLabel}

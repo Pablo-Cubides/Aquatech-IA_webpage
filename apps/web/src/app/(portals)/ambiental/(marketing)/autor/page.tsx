@@ -645,6 +645,12 @@ export default function AmbientalAutorPage() {
                 </Link>
               </article>
 
+              <article className="bg-white rounded-2xl p-6 border border-gray-200 hover:border-[#0077B6] transition-all duration-300 hover:shadow-lg">
+                <h3 className="text-xl font-bold text-[#0D161C] mb-4">AquaQuiz</h3>
+                <p className="text-gray-600 mb-6 leading-relaxed">Preguntas y participación en vivo para clases.</p>
+                <Link href="/ambiental/autor/herramientas/aquaquiz" className="inline-flex items-center justify-center w-full rounded-lg bg-[#006390] text-white font-semibold py-3 px-4 hover:bg-[#004d70]">Abrir AquaQuiz</Link>
+              </article>
+
               {/* Proyectos de Investigación */}
               <article className="bg-white rounded-2xl p-6 border border-gray-200 hover:border-[#0077B6] transition-all duration-300 hover:shadow-lg group">
                 <div className="flex items-center gap-3 mb-4">

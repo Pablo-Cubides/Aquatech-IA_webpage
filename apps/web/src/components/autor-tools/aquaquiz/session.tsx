@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import {
   ActionButton,
-  AQUAQUIZ_ROOT,
+  useAquaQuizRoot,
   AquaQuizFrame,
   aquaFetch,
   EmptyState,
@@ -185,6 +185,7 @@ function Leaderboard({
 }
 
 export function AquaQuizJoin() {
+  const aquaQuizRoot = useAquaQuizRoot();
   const router = useRouter();
   const { data: session } = useSession();
   const [authOpen, setAuthOpen] = useState(false);
@@ -235,7 +236,7 @@ export function AquaQuizJoin() {
         method: "POST",
         body: JSON.stringify({ pin, studentCode, nickname, mode }),
       });
-      router.push(`${AQUAQUIZ_ROOT}/sesiones/${result.sessionId}/jugar`);
+      router.push(`${aquaQuizRoot}/sesiones/${result.sessionId}/jugar`);
     } catch (caught) {
       setError(errorText(caught));
     } finally {
@@ -358,7 +359,7 @@ export function AquaQuizJoin() {
       <AuthModal
         isOpen={authOpen}
         onClose={() => setAuthOpen(false)}
-        theme="dark"
+        theme={aquaQuizRoot.startsWith("/ambiental/") ? "light" : "dark"}
         allowRegistration={false}
       />
     </AquaQuizFrame>
@@ -366,6 +367,7 @@ export function AquaQuizJoin() {
 }
 
 export function AquaQuizHost({ sessionId }: { sessionId: string }) {
+  const aquaQuizRoot = useAquaQuizRoot();
   const [state, setState] = useState<SessionState | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -397,7 +399,7 @@ export function AquaQuizHost({ sessionId }: { sessionId: string }) {
       .then(({ token }) => {
         if (active)
           setProjectionHref(
-            `${window.location.origin}${AQUAQUIZ_ROOT}/sesiones/${sessionId}/pantalla#${token}`,
+            `${window.location.origin}${aquaQuizRoot}/sesiones/${sessionId}/pantalla#${token}`,
           );
       })
       .catch(() => {
@@ -406,7 +408,7 @@ export function AquaQuizHost({ sessionId }: { sessionId: string }) {
     return () => {
       active = false;
     };
-  }, [sessionId]);
+  }, [sessionId, aquaQuizRoot]);
   async function act(action: "start" | "reveal" | "next" | "finish") {
     if (!state) return;
     setWorking(true);
@@ -456,8 +458,8 @@ export function AquaQuizHost({ sessionId }: { sessionId: string }) {
   };
   const joinUrl =
     typeof window === "undefined"
-      ? `${AQUAQUIZ_ROOT}/entrar?pin=${state.pin}`
-      : `${window.location.origin}${AQUAQUIZ_ROOT}/entrar?pin=${state.pin}`;
+      ? `${aquaQuizRoot}/entrar?pin=${state.pin}`
+      : `${window.location.origin}${aquaQuizRoot}/entrar?pin=${state.pin}`;
   return (
     <AquaQuizFrame
       wide
@@ -538,7 +540,7 @@ export function AquaQuizHost({ sessionId }: { sessionId: string }) {
               del docente.
             </p>
             <Link
-              href={`${AQUAQUIZ_ROOT}/entrar?pin=${state.pin}`}
+              href={`${aquaQuizRoot}/entrar?pin=${state.pin}`}
               className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#8EF5FF] hover:underline"
             >
               Abrir entrada de estudiantes <ArrowRight size={15} />
@@ -635,7 +637,7 @@ export function AquaQuizHost({ sessionId }: { sessionId: string }) {
             )}
             {state.phase === "FINISHED" && (
               <Link
-                href={AQUAQUIZ_ROOT}
+                href={aquaQuizRoot}
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/[0.12] px-4 py-2 font-bold text-[#DCE5F5]"
               >
                 Volver a cursos <ArrowRight size={16} />
@@ -674,6 +676,7 @@ export function AquaQuizHost({ sessionId }: { sessionId: string }) {
 }
 
 export function AquaQuizProjection({ sessionId }: { sessionId: string }) {
+  const aquaQuizRoot = useAquaQuizRoot();
   const [state, setState] = useState<SessionState | null>(null);
   const [token, setToken] = useState("");
   const [error, setError] = useState("");
@@ -708,7 +711,7 @@ export function AquaQuizProjection({ sessionId }: { sessionId: string }) {
     const savedToken = fromHash || sessionStorage.getItem(storageKey) || "";
     if (fromHash) {
       sessionStorage.setItem(storageKey, fromHash);
-      window.history.replaceState({}, "", window.location.pathname);
+      window.history.replaceState({}, "", window.location.pathname + window.location.search);
     }
     setToken(savedToken);
   }, [sessionId]);
@@ -730,7 +733,7 @@ export function AquaQuizProjection({ sessionId }: { sessionId: string }) {
             pantalla.
           </Notice>
           <Link
-            href={AQUAQUIZ_ROOT}
+            href={aquaQuizRoot}
             className="mt-4 inline-flex text-sm font-bold text-[#8EF5FF] underline underline-offset-4"
           >
             Volver al panel
@@ -888,6 +891,7 @@ export function AquaQuizProjection({ sessionId }: { sessionId: string }) {
 }
 
 export function AquaQuizPlayer({ sessionId }: { sessionId: string }) {
+  const aquaQuizRoot = useAquaQuizRoot();
   const [state, setState] = useState<SessionState | null>(null);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -931,7 +935,7 @@ export function AquaQuizPlayer({ sessionId }: { sessionId: string }) {
           {error ? (
             <Notice tone="error">
               {error}
-              <Link href={`${AQUAQUIZ_ROOT}/entrar`} className="ml-2 underline">
+              <Link href={`${aquaQuizRoot}/entrar`} className="ml-2 underline">
                 Volver a entrar
               </Link>
             </Notice>
@@ -954,7 +958,7 @@ export function AquaQuizPlayer({ sessionId }: { sessionId: string }) {
             ? `Pregunta ${state.questionIndex + 1} de ${state.questionCount}`
             : undefined
       }
-      backHref={`${AQUAQUIZ_ROOT}/entrar`}
+      backHref={`${aquaQuizRoot}/entrar`}
       backLabel="Salir de la vista"
     >
       {error && (
