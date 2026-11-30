@@ -1,0 +1,58 @@
+/**
+ * El WQI y el DWQI tienen sentidos opuestos (ING-003). Con la muestra de ejemplo del sitio salen WQI
+ * 89.79 «Buena» y DWQI 89.77 «Muy pobre» uno junto al otro; sin una línea que diga cómo se lee cada
+ * número, el visitante concluye que la herramienta está rota. El sentido se declara explícito junto a
+ * las bandas de cada índice, no se deduce del orden (las tres tablas van de menor a mayor).
+ */
+import { renderToStaticMarkup } from "react-dom/server";
+import React from "react";
+import { describe, expect, it } from "vitest";
+import { describeScale } from "@/lib/scales/scale-direction";
+import { WQI_SCALE } from "../../data/wqi-parameters";
+import { DWQI_SCALE } from "../../data/dwqi-parameters";
+import { IRCA_SCALE } from "../../data/irca-parameters";
+import IndexCard from "../../components/IndexCard";
+import type { IndexResult } from "../../types";
+
+const resultado = (value: number, category: string): IndexResult => ({
+  value,
+  category,
+  riskLevel: "x",
+  details: [],
+  calculationDate: new Date("2026-01-01T00:00:00Z"),
+});
+
+const escalaEn = (html: string) => /data-testid="escala-indice">([^<]*)</.exec(html)?.[1];
+
+describe("sentido de lectura de cada índice", () => {
+  it("WQI: más alto es mejor; DWQI e IRCA: más bajo es mejor (declarado, no deducido)", () => {
+    expect(WQI_SCALE.direction).toBe("higher-is-better");
+    expect(DWQI_SCALE.direction).toBe("lower-is-better");
+    expect(IRCA_SCALE.direction).toBe("lower-is-better");
+  });
+
+  it("la frase sale de la tabla de cada índice", () => {
+    expect(describeScale(WQI_SCALE)).toBe("Escala de 0 a 100 · más alto es mejor");
+    expect(describeScale(DWQI_SCALE)).toBe("Escala de 0 a 100 o más · más bajo es mejor");
+    expect(describeScale(IRCA_SCALE)).toBe("Escala de 0 a 100 · más bajo es mejor");
+  });
+
+  it("la tarjeta que ve el usuario muestra la frase junto al número, en los dos índices del ejemplo", () => {
+    const wqi = renderToStaticMarkup(
+      React.createElement(IndexCard, {
+        title: "WQI", subtitle: "NSF", result: resultado(89.79, "Buena"), color: "#84cc16",
+        scale: WQI_SCALE, onExplain: () => {},
+      }),
+    );
+    const dwqi = renderToStaticMarkup(
+      React.createElement(IndexCard, {
+        title: "DWQI", subtitle: "Agua potable", result: resultado(89.77, "Muy pobre"), color: "#f97316",
+        scale: DWQI_SCALE, onExplain: () => {},
+      }),
+    );
+    expect(escalaEn(wqi)).toBe("Escala de 0 a 100 · más alto es mejor");
+    expect(escalaEn(dwqi)).toBe("Escala de 0 a 100 o más · más bajo es mejor");
+    expect(wqi).toContain("89.79");
+    expect(dwqi).toContain("89.77");
+  });
+});

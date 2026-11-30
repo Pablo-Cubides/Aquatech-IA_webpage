@@ -20,7 +20,7 @@ export const TOOL_SPECS: Record<string, ToolSpec> = {
   "indice-calidad-agua": {
     does: "Calcula tres índices de calidad del agua potable: IRCA (riesgo, de 0 % a 100 %), WQI de la NSF (de 0 a 100, mayor es mejor) y DWQI (de 0 a 100 o más, menor es mejor).",
     method:
-      "IRCA según la Resolución 2115 de 2007 de Colombia: 22 características con puntajes de riesgo que suman 100; %IRCA = Σ puntajes que no cumplen / Σ puntajes analizados × 100. WQI: índice paramétrico de la National Sanitation Foundation (EE. UU.) con 9 parámetros, curvas de subíndice (Qi) y pesos (Wi). DWQI: método WA-WQI (media aritmética ponderada) con desviación respecto a la norma de la OMS.",
+      "IRCA según la Resolución 2115 de 2007 de Colombia: 22 características con puntajes de riesgo que suman 100; %IRCA = Σ puntajes que no cumplen / Σ puntajes analizados × 100. WQI: índice paramétrico de la National Sanitation Foundation (EE. UU.) con 9 parámetros, curvas de subíndice (Qi) y pesos (Wi). DWQI: método WA-WQI (media aritmética ponderada) con la desviación de cada parámetro respecto a un valor de referencia fijado en la herramienta; solo nitratos, fluoruros y cloro residual son valores guía de la OMS.",
     inputs:
       "Resultados de laboratorio por parámetro: ingreso manual o carga de un CSV con las columnas fecha, ubicacion, pais, parametro, valor y unidad (por ejemplo pH, turbiedad, color aparente, coliformes totales, E. coli, cloro residual libre). Un parámetro no analizado no entra en el cálculo del IRCA.",
     outputs: "Valor del índice, categoría y nivel de riesgo, parámetros faltantes, memoria de cálculo y exportación a CSV.",

@@ -10,10 +10,27 @@
  *  - Valor no finito (NaN, ±Infinity) o fuera de la escala: `null`. Nunca una categoría inventada.
  *  - Valor dentro de un rango (extremos incluidos): ese rango.
  *  - Valor entre dos rangos (el hueco de `24` a `25`): el rango inferior o el superior según `gap`.
- *    Cada escala declara hacia dónde cae el hueco; lo prudente es hacia la categoría peor.
+ *    Cada escala declara hacia dónde cae el hueco.
  *  - `openTop`: el último rango no tiene techo real (p. ej. «No apta», «>300 %»).
  *
  * Los rangos deben venir ordenados de menor a mayor y sin solaparse. No se modifican las escalas.
+ *
+ * DOS CONVENCIONES SON DECISIONES NUESTRAS Y NINGUNA FUENTE LAS RESPALDA (verificado por Rigor técnico,
+ * 28-nov-2026, ING-003):
+ *
+ *  1. Hacia dónde cae un valor que queda entre dos rangos enteros (`gap`), p. ej. un WQI de 89.5. Las
+ *     fuentes de los índices dan rangos enteros y no dicen cómo tratar un decimal entre ellos: Tyagi et al.
+ *     (2013) da rangos enteros sin más; la Res. 2115/2007 no menciona redondeo, decimales ni aproximación
+ *     en toda la resolución, y su propio Cuadro 7 tiene el mismo hueco (en 5,05). Elegimos hacia la
+ *     categoría peor para no mostrar mejor calidad de la que hay; es un criterio nuestro, no una regla de
+ *     la fuente.
+ *  2. A quién pertenece el valor exacto del corte, p. ej. un WQI de exactamente 90. Los cortes son los
+ *     mismos números en todas las fuentes, pero el extremo está en disputa: la escala NSF reproducida por
+ *     BASIN comparte el extremo entre dos categorías (el 90 aparece en «Excelente» y en «Buena»), Tyagi lo
+ *     asigna al rango inferior y nuestro código al superior. El artículo original de Brown et al. (1970) no
+ *     es accesible, así que nadie puede zanjarlo. Cada escala dice abajo, en su propio archivo, qué elegimos.
+ *
+ * Lo que no respalda una fuente no debe parecer que sí.
  */
 
 export interface Band {

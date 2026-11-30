@@ -42,7 +42,6 @@ export function RegulatorySourcesAdmin({
       url: formData.url,
       description: formData.description,
       type: formData.type as 'official' | 'government' | 'secondary' | 'restricted',
-      lastValidated: new Date().toISOString().split('T')[0]
     };
 
     if (editingSource) {
