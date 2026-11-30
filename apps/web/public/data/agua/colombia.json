@@ -58,7 +58,14 @@
         { "parametro": "Vanadio", "limite": "0,1 mg/L" },
         { "parametro": "Boro", "limite": "0,3 - 4,0 mg/L (según suelo y cultivo)" },
         { "parametro": "Coliformes totales", "limite": "≤ 5.000 NMP, solo para riego de frutas que se consuman sin quitar la cáscara y hortalizas de tallo corto" },
-        { "parametro": "Coliformes fecales", "limite": "≤ 1.000 NMP, solo para riego de frutas que se consuman sin quitar la cáscara y hortalizas de tallo corto" }
+        { "parametro": "Coliformes fecales", "limite": "≤ 1.000 NMP, solo para riego de frutas que se consuman sin quitar la cáscara y hortalizas de tallo corto" },
+        { "parametro": "Conductividad", "limite": "Medición exigida, sin valor límite" },
+        { "parametro": "Razón de adsorción de sodio (RAS)", "limite": "Medición exigida, sin valor límite" },
+        { "parametro": "Porcentaje de sodio posible", "limite": "Medición exigida, sin valor límite" },
+        { "parametro": "Salinidad efectiva", "limite": "Medición exigida, sin valor límite" },
+        { "parametro": "Salinidad potencial", "limite": "Medición exigida, sin valor límite" },
+        { "parametro": "Carbonato de sodio residual", "limite": "Medición exigida, sin valor límite" },
+        { "parametro": "Radionucleidos", "limite": "Medición exigida, sin valor límite" }
       ]
     },
     "uso_pecuario": {
@@ -93,6 +100,21 @@
         { "parametro": "Compuestos fenólicos (como fenol)", "limite": "0,002 mg/L" },
         { "parametro": "Tensoactivos (SAAM)", "limite": "0,5 mg/L" },
         { "parametro": "Nitrógeno y fósforo", "limite": "En proporción que no cause eutrofización" }
+      ]
+    },
+    "recreacion_contacto_secundario": {
+      "name": "Criterios de Calidad para Fines Recreativos (Contacto Secundario) (Decreto 1076 de 2015, art. 2.2.3.3.9.8)",
+      "normativeReference": "Decreto 1076 de 2015, art. 2.2.3.3.9.8 (transitorio; compila el art. 43 del Decreto 1594 de 1984); parágrafos 1 y 2 del art. 2.2.3.3.9.7",
+      "normativeReference_url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=78153",
+      "parameters": [
+        { "parametro": "Coliformes totales", "limite": "5.000", "unidad": "NMP/100 ml" },
+        { "parametro": "Oxígeno Disuelto", "limite": "70 % de la concentración de saturación" },
+        { "parametro": "pH", "limite": "5,0 - 9,0 unidades" },
+        { "parametro": "Tensoactivos (sustancias activas al azul de metileno)", "limite": "0,5 mg/L" },
+        { "parametro": "Grasas y aceites flotantes", "limite": "No se acepta película visible (art. 2.2.3.3.9.7, parágrafo 1)" },
+        { "parametro": "Material flotante de actividad humana", "limite": "No se acepta (art. 2.2.3.3.9.7, parágrafo 1)" },
+        { "parametro": "Sustancias tóxicas o irritantes", "limite": "No se aceptan (art. 2.2.3.3.9.7, parágrafo 1)" },
+        { "parametro": "Nitrógeno y fósforo", "limite": "En proporción que no cause eutrofización (art. 2.2.3.3.9.7, parágrafo 2)" }
       ]
     },
     "reuso_agricola": {
