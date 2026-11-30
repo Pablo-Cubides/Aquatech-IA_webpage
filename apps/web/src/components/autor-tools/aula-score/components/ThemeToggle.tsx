@@ -22,7 +22,7 @@ export function ThemeToggle({ onThemeChange }: ThemeToggleProps) {
   useEffect(() => {
     const root = getRoot();
     if (!root) return;
-    const stored = localStorage.getItem("aula-score-theme");
+    const stored = localStorage.getItem(`aula-score-theme-${root.dataset.portal ?? "ia"}`);
     const initial: "light" | "dark" =
       stored === "light" || stored === "dark"
         ? stored
@@ -40,7 +40,7 @@ export function ThemeToggle({ onThemeChange }: ThemeToggleProps) {
     const newTheme = theme === "dark" ? "light" : "dark";
     setTheme(newTheme);
     root.setAttribute("data-theme", newTheme);
-    localStorage.setItem("aula-score-theme", newTheme);
+    localStorage.setItem(`aula-score-theme-${root.dataset.portal ?? "ia"}`, newTheme);
     onThemeChange?.(newTheme);
   };
 

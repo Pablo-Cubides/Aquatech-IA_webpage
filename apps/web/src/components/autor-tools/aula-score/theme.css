@@ -14,9 +14,12 @@
   --surface-hover: #f1f5f9;
   --border: #cbd5e1;
 
+  --wordmark-color: #082098;
   --foreground: #1e293b;
   --foreground-secondary: #475569;
   --foreground-tertiary: #64748b;
+  --foreground-muted: #64748b;
+  --glass-blur: blur(12px);
 }
 
 .aula-score-root[data-theme="dark"] {
@@ -34,6 +37,7 @@
   --surface-hover: #111111;
   --border: #1e293b;
 
+  --wordmark-color: #ffffff;
   --foreground: #ffffff;
   --foreground-secondary: #ffffff;
   --foreground-tertiary: #f1f5f9;
@@ -336,4 +340,16 @@
 
 .aula-score-root[data-theme="dark"] .glow-cyan {
   box-shadow: 0 0 20px rgba(0, 239, 255, 0.4);
+}
+
+.aula-score-root[data-theme="light"] .card-glass,
+.aula-score-root[data-theme="light"] .card-premium {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+.aula-score-root[data-theme="dark"] .aula-score-brand-icon { filter: brightness(0) invert(1); opacity: 0.8; }
+.aula-score-root[data-theme="light"] .text-brand-gradient {
+  background: none; color: #075985; -webkit-text-fill-color: currentColor; text-shadow: none;
 }

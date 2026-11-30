@@ -80,10 +80,10 @@ export default function ConfigurationPage() {
             <img
               src="/images/logo-aquatech.png"
               alt="Aquatech Logo"
-              className={`h-10 md:h-12 w-auto ${theme.isAmbiental ? "" : "brightness-0 invert opacity-80"}`}
+              className="aula-score-brand-icon h-10 md:h-12 w-auto"
             />
             <div className="h-8 w-[1px] bg-white/20"></div>
-            <ToolWordmark name="Aula Score" className={theme.isAmbiental ? "text-[#082098]" : "text-[color:var(--foreground)]"} />
+            <ToolWordmark name="Aula Score" className="text-[color:var(--wordmark-color)]" />
           </div>
           <div className="h-1 w-32 bg-gradient-to-r from-primary-color via-success-color to-primary-color rounded-full blur-[1px]"></div>
         </div>

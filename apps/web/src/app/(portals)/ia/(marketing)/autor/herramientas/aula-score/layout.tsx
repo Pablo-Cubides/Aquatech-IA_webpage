@@ -6,6 +6,7 @@ export default function AulaScoreLayout({ children }: { children: ReactNode }) {
     <div
       className="aula-score-root min-h-screen bg-background text-foreground"
       data-theme="dark"
+      data-portal="ia"
     >
       {children}
     </div>

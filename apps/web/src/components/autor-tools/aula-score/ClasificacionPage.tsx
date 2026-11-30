@@ -93,12 +93,12 @@ export default function ClassificationPage() {
               <img
                 src="/images/logo-aquatech.png"
                 alt="Aquatech Logo"
-                className={`h-8 w-auto ${theme.isAmbiental ? "" : "brightness-0 invert opacity-70"}`}
+                className="aula-score-brand-icon h-8 w-auto"
               />
               <div className="h-6 w-[1px] bg-white/20"></div>
-              <ToolWordmark name="Aula Score" className={theme.isAmbiental ? "text-[#082098]" : "text-[color:var(--foreground)]"} />
+              <ToolWordmark name="Aula Score" className="text-[color:var(--wordmark-color)]" />
             </div>
-            <p className="text-white text-xl font-bold tracking-tight ml-1">Clasificación en vivo</p>
+            <p className="text-[color:var(--foreground)] text-xl font-bold tracking-tight ml-1">Clasificación en vivo</p>
           </div>
           <div className="flex gap-4 mb-4">
             <button
