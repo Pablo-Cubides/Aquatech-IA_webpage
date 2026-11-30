@@ -15,7 +15,7 @@ import { GET } from "./route";
 
 const RAIZ_WEB = resolve(__dirname, "../../../..");
 
-type Registro = { parameter: string; limit: string | number; notes?: string | string[] };
+type Registro = { parameter: string; limit: string | number; unit?: string; notes?: string | string[] };
 
 async function consultar(consulta: string): Promise<{ status: number; registros: Registro[]; texto: string }> {
   const res = await GET(new Request(`http://localhost/api/normas?${consulta}`));
@@ -71,10 +71,38 @@ describe("/api/normas: agua de Colombia (RIGOR-002)", () => {
     expect(dato(recreacion.registros, "Coliformes totales")?.limit).toBe("1.000 NMP/100 ml");
   });
 
-  it("uso agrícola: ya no lleva mercurio (no está en el art. 2.2.3.3.9.5)", async () => {
+  it("uso agrícola: mediciones exigidas sin límite, distintas de las reglas de reúso", async () => {
     const { registros } = await consultar("dominio=agua&pais=colombia&sector=uso-agricola");
     expect(dato(registros, "Mercurio")).toBeUndefined();
     expect(dato(registros, "Aluminio")?.limit).toBe("5,0 mg/L");
+    for (const nombre of ["Conductividad", "Razón de adsorción de sodio (RAS)", "Porcentaje de sodio posible", "Salinidad efectiva", "Salinidad potencial", "Carbonato de sodio residual", "Radionucleidos"]) {
+      expect(dato(registros, nombre)?.limit, nombre).toBe("Medición exigida, sin valor límite");
+    }
+    const reuso = await consultar("dominio=agua&pais=colombia&sector=reuso-agricola");
+    expect(dato(reuso.registros, "Conductividad")?.limit).toBe("1.500 µS/cm");
+    expect(dato(reuso.registros, "Radionucleidos")?.limit).toBe("Solo si el agua proviene de procesos con materiales radiactivos");
+  });
+
+  it("contacto secundario: cuatro criterios y condiciones cualitativas, sin contaminar uso pecuario", async () => {
+    const { status, registros, texto } = await consultar("dominio=agua&pais=colombia&sector=recreacion-contacto-secundario");
+    expect(status).toBe(200);
+    const esperados: Array<[string, string]> = [
+      ["Coliformes totales", "5.000"],
+      ["Oxígeno Disuelto", "70 % de la concentración de saturación"],
+      ["pH", "5,0 - 9,0 unidades"],
+      ["Tensoactivos (sustancias activas al azul de metileno)", "0,5 mg/L"],
+      ["Grasas y aceites flotantes", "No se acepta película visible (art. 2.2.3.3.9.7, parágrafo 1)"],
+      ["Material flotante de actividad humana", "No se acepta (art. 2.2.3.3.9.7, parágrafo 1)"],
+      ["Sustancias tóxicas o irritantes", "No se aceptan (art. 2.2.3.3.9.7, parágrafo 1)"],
+      ["Nitrógeno y fósforo", "En proporción que no cause eutrofización (art. 2.2.3.3.9.7, parágrafo 2)"],
+    ];
+    expect(registros).toHaveLength(esperados.length);
+    for (const [nombre, limite] of esperados) expect(dato(registros, nombre)?.limit, nombre).toBe(limite);
+    expect(dato(registros, "Coliformes totales")?.unit).toBe("NMP/100 ml");
+    expect(texto).toContain("2.2.3.3.9.8");
+    expect(texto).toContain("norma.php?i=78153");
+    const pecuario = await consultar("dominio=agua&pais=colombia&sector=uso-pecuario");
+    expect(dato(pecuario.registros, "Coliformes totales")).toBeUndefined();
   });
 });
 
