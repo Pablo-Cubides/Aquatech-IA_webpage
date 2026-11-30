@@ -1,7 +1,7 @@
 {
   "pais": "Colombia",
   "dominio": "agua",
-  "normativeReference_es": "Resolución 2115 de 2007, Decreto 1594 de 1984, Resolución 1256 de 2021",
+  "normativeReference_es": "Resolución 2115 de 2007; Decreto 1076 de 2015, arts. 2.2.3.3.9.5 a 2.2.3.3.9.8 (antes Decreto 1594 de 1984); Resolución 1256 de 2021",
   "sectors": {
     "agua_potable": {
       "name": "Agua para Consumo Humano (Resolución 2115 de 2007)",
@@ -34,78 +34,110 @@
       ]
     },
     "uso_agricola": {
-      "name": "Criterios de Calidad para Uso Agrícola (Decreto 1594 de 1984, Art. 41)",
-      "normativeReference": "Decreto 1594 de 1984",
-      "normativeReference_url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=18617",
+      "name": "Criterios de Calidad para Uso Agrícola (Decreto 1076 de 2015, art. 2.2.3.3.9.5; antes Decreto 1594 de 1984, art. 40)",
+      "normativeReference": "Decreto 1076 de 2015, art. 2.2.3.3.9.5 (transitorio; compila el art. 40 del Decreto 1594 de 1984)",
+      "normativeReference_url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=78153",
       "parameters": [
-        {
-          "parametro": "Coliformes totales",
-          "limite": "(para riego de frutas y hortalizas)"
-        },
-        {
-          "parametro": "Coliformes fecales",
-          "limite": "(para riego de frutas y hortalizas)"
-        },
+        { "parametro": "Aluminio", "limite": "5,0 mg/L" },
         { "parametro": "Arsénico", "limite": "0,1 mg/L" },
+        { "parametro": "Berilio", "limite": "0,1 mg/L" },
         { "parametro": "Cadmio", "limite": "0,01 mg/L" },
-        { "parametro": "Cromo", "limite": "0,1 mg/L" },
+        { "parametro": "Cinc", "limite": "2,0 mg/L" },
+        { "parametro": "Cobalto", "limite": "0,05 mg/L" },
+        { "parametro": "Cobre", "limite": "0,2 mg/L" },
+        { "parametro": "Cromo (Cr⁶⁺)", "limite": "0,1 mg/L" },
+        { "parametro": "Flúor", "limite": "1,0 mg/L" },
+        { "parametro": "Hierro", "limite": "5,0 mg/L" },
+        { "parametro": "Litio", "limite": "2,5 mg/L" },
+        { "parametro": "Manganeso", "limite": "0,2 mg/L" },
+        { "parametro": "Molibdeno", "limite": "0,01 mg/L" },
+        { "parametro": "Níquel", "limite": "0,2 mg/L" },
+        { "parametro": "pH", "limite": "4,5 - 9,0 unidades" },
         { "parametro": "Plomo", "limite": "5,0 mg/L" },
-        { "parametro": "Mercurio", "limite": "0,001 mg/L" },
         { "parametro": "Selenio", "limite": "0,02 mg/L" },
-        {
-          "parametro": "Boro",
-          "limite": "0,3 - 4,0 mg/L (depende del cultivo)"
-        }
+        { "parametro": "Vanadio", "limite": "0,1 mg/L" },
+        { "parametro": "Boro", "limite": "0,3 - 4,0 mg/L (según suelo y cultivo)" },
+        { "parametro": "Coliformes totales", "limite": "≤ 5.000 NMP, solo para riego de frutas que se consuman sin quitar la cáscara y hortalizas de tallo corto" },
+        { "parametro": "Coliformes fecales", "limite": "≤ 1.000 NMP, solo para riego de frutas que se consuman sin quitar la cáscara y hortalizas de tallo corto" }
       ]
     },
     "uso_pecuario": {
-      "name": "Criterios de Calidad para Uso Pecuario (Decreto 1594 de 1984, Art. 42)",
-      "normativeReference": "Decreto 1594 de 1984",
-      "normativeReference_url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=18617",
+      "name": "Criterios de Calidad para Uso Pecuario (Decreto 1076 de 2015, art. 2.2.3.3.9.6; antes Decreto 1594 de 1984, art. 41)",
+      "normativeReference": "Decreto 1076 de 2015, art. 2.2.3.3.9.6 (transitorio; compila el art. 41 del Decreto 1594 de 1984)",
+      "normativeReference_url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=78153",
       "parameters": [
-        { "parametro": "Coliformes totales", "limite": "5.000 NMP/100 ml" },
+        { "parametro": "Aluminio", "limite": "5,0 mg/L" },
         { "parametro": "Arsénico", "limite": "0,2 mg/L" },
+        { "parametro": "Boro", "limite": "5,0 mg/L" },
         { "parametro": "Cadmio", "limite": "0,05 mg/L" },
-        { "parametro": "Plomo", "limite": "0,1 mg/L" },
+        { "parametro": "Cinc", "limite": "25,0 mg/L" },
+        { "parametro": "Cobre", "limite": "0,5 mg/L" },
         { "parametro": "Cromo", "limite": "1,0 mg/L" },
-        { "parametro": "Mercurio", "limite": "0,002 mg/L" },
+        { "parametro": "Mercurio", "limite": "0,01 mg/L" },
         { "parametro": "Nitratos + Nitritos", "limite": "100 mg/L" },
-        { "parametro": "Sólidos disueltos totales", "limite": "3.000 mg/L" }
+        { "parametro": "Nitrito (como N)", "limite": "10,0 mg/L" },
+        { "parametro": "Plomo", "limite": "0,1 mg/L" },
+        { "parametro": "Contenido de sales (peso total)", "limite": "3.000 mg/L" }
       ]
     },
     "recreacion": {
-      "name": "Criterios de Calidad para Fines Recreativos (Contacto Primario) (Decreto 1594 de 1984, Art. 43)",
-      "normativeReference": "Decreto 1594 de 1984",
-      "normativeReference_url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=18617",
+      "name": "Criterios de Calidad para Fines Recreativos (Contacto Primario) (Decreto 1076 de 2015, art. 2.2.3.3.9.7; antes Decreto 1594 de 1984, art. 42)",
+      "normativeReference": "Decreto 1076 de 2015, art. 2.2.3.3.9.7 (transitorio; compila el art. 42 del Decreto 1594 de 1984)",
+      "normativeReference_url": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=78153",
       "parameters": [
-        { "parametro": "Coliformes totales", "limite": "NMP/100 ml" },
-        { "parametro": "Coliformes fecales", "limite": "NMP/100 ml" },
+        { "parametro": "Coliformes totales", "limite": "1.000 NMP/100 ml" },
+        { "parametro": "Coliformes fecales", "limite": "200 NMP/100 ml" },
         { "parametro": "pH", "limite": "5,0 - 9,0" },
-        { "parametro": "Oxígeno Disuelto", "limite": "mg/L" },
-        {
-          "parametro": "Grasas y aceites",
-          "limite": "Ausencia de película visible"
-        }
+        { "parametro": "Oxígeno Disuelto", "limite": "70 % de la concentración de saturación" },
+        { "parametro": "Grasas y aceites", "limite": "Ausencia de película visible" },
+        { "parametro": "Compuestos fenólicos (como fenol)", "limite": "0,002 mg/L" },
+        { "parametro": "Tensoactivos (SAAM)", "limite": "0,5 mg/L" },
+        { "parametro": "Nitrógeno y fósforo", "limite": "En proporción que no cause eutrofización" }
       ]
     },
     "reuso_agricola": {
-      "name": "Criterios de Calidad para el Reúso de Aguas Residuales en Uso Agrícola (Resolución 1256 de 2021)",
-      "normativeReference": "Resolucion 1256 de 2021",
+      "name": "Criterios de Calidad para el Reúso de Aguas Residuales en Uso Agrícola (Resolución 1256 de 2021, art. 5, y Decreto 1076 de 2015, art. 2.2.3.3.9.5)",
+      "normativeReference": "Resolución 1256 de 2021; Decreto 1076 de 2015, art. 2.2.3.3.9.5",
       "normativeReference_url": "https://www.minambiente.gov.co/wp-content/uploads/2021/12/Resolucion-1256-de-2021.pdf",
       "parameters": [
-        { "parametro": "Escherichia coli", "limite": "1000 UFC/100 mL" },
-        { "parametro": "Huevos de Helmintos", "limite": "1 Huevos/L" },
-        { "parametro": "pH", "limite": "5,0 - 9,0" },
-        { "parametro": "Sólidos Suspendidos Totales", "limite": "30 mg/L" },
-        { "parametro": "DBO5", "limite": "30 mg/L" },
+        { "parametro": "Aluminio", "limite": "5,0 mg/L" },
         { "parametro": "Arsénico", "limite": "0,1 mg/L" },
+        { "parametro": "Berilio", "limite": "0,1 mg/L" },
         { "parametro": "Cadmio", "limite": "0,01 mg/L" },
-        { "parametro": "Cromo", "limite": "0,1 mg/L" },
-        { "parametro": "Mercurio", "limite": "0,001 mg/L" },
+        { "parametro": "Cinc", "limite": "2,0 mg/L" },
+        { "parametro": "Cobalto", "limite": "0,05 mg/L" },
+        { "parametro": "Cobre", "limite": "0,2 mg/L" },
+        { "parametro": "Cromo (Cr⁶⁺)", "limite": "0,1 mg/L" },
+        { "parametro": "Flúor", "limite": "1,0 mg/L" },
+        { "parametro": "Hierro", "limite": "5,0 mg/L" },
+        { "parametro": "Litio", "limite": "2,5 mg/L" },
+        { "parametro": "Manganeso", "limite": "0,2 mg/L" },
+        { "parametro": "Molibdeno", "limite": "0,01 mg/L" },
         { "parametro": "Níquel", "limite": "0,2 mg/L" },
-        { "parametro": "Plomo", "limite": "0,01 mg/L" },
-        { "parametro": "Conductividad Eléctrica", "limite": "2 dS/m" },
-        { "parametro": "Razón de Adsorción de Sodio (RAS)", "limite": "10" }
+        { "parametro": "pH", "limite": "4,5 - 9,0 unidades" },
+        { "parametro": "Plomo", "limite": "5,0 mg/L" },
+        { "parametro": "Selenio", "limite": "0,02 mg/L" },
+        { "parametro": "Vanadio", "limite": "0,1 mg/L" },
+        { "parametro": "Boro", "limite": "0,3 - 4,0 mg/L (según suelo y cultivo)" },
+        { "parametro": "Coliformes totales", "limite": "≤ 5.000 NMP, solo para riego de frutas que se consuman sin quitar la cáscara y hortalizas de tallo corto" },
+        { "parametro": "Coliformes fecales", "limite": "≤ 1.000 NMP, solo para riego de frutas que se consuman sin quitar la cáscara y hortalizas de tallo corto" },
+        { "parametro": "Conductividad", "limite": "1.500 µS/cm" },
+        { "parametro": "Fenoles totales", "limite": "0,2 mg/L" },
+        { "parametro": "Hidrocarburos totales", "limite": "1,0 mg/L" },
+        { "parametro": "Cianuro libre", "limite": "0,20 mg CN⁻/L" },
+        { "parametro": "Cloruros", "limite": "300,0 mg Cl⁻/L" },
+        { "parametro": "Sulfatos", "limite": "500,0 mg SO₄²⁻/L" },
+        { "parametro": "Mercurio", "limite": "0,001 mg Hg/L" },
+        { "parametro": "Sodio", "limite": "200,0 mg Na/L" },
+        { "parametro": "Antimonio", "limite": "0,1 mg Sb/L" },
+        { "parametro": "Cloro total residual", "limite": "< 1,0 mg Cl₂/L (≥ 30 min de contacto)" },
+        { "parametro": "Nitratos (como N)", "limite": "11,0 mg/L" },
+        { "parametro": "Razón de adsorción de sodio (RAS)", "limite": "Medición exigida, sin valor límite" },
+        { "parametro": "Porcentaje de sodio posible", "limite": "Medición exigida, sin valor límite" },
+        { "parametro": "Salinidad efectiva", "limite": "Medición exigida, sin valor límite" },
+        { "parametro": "Salinidad potencial", "limite": "Medición exigida, sin valor límite" },
+        { "parametro": "Carbonato de sodio residual", "limite": "Medición exigida, sin valor límite" },
+        { "parametro": "Radionucleidos", "limite": "Solo si el agua proviene de procesos con materiales radiactivos" }
       ]
     }
   }
