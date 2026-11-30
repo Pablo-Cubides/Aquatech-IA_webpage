@@ -204,7 +204,7 @@ const FileInput = ({
         <div className="space-y-6">
           {showGroupNameInput && (
             <div>
-              <label className="block mb-3 text-2xl font-medium text-white">
+              <label className="block mb-3 text-2xl font-medium text-[color:var(--text-primary)]">
                 Nombre del grupo:
               </label>
               <input
@@ -218,7 +218,7 @@ const FileInput = ({
           )}
 
           <div>
-            <label className="block mb-3 text-2xl font-medium text-white">
+            <label className="block mb-3 text-2xl font-medium text-[color:var(--text-primary)]">
               Archivo de preguntas:
             </label>
             <div className="flex items-center space-x-6">
@@ -235,14 +235,14 @@ const FileInput = ({
               >
                 Seleccionar archivo
               </label>
-              {file && <span className="text-2xl text-white">{file.name}</span>}
+              {file && <span className="text-2xl text-[color:var(--text-primary)]">{file.name}</span>}
             </div>
           </div>
 
           {error && <p className="text-2xl text-red-500">{error}</p>}
 
           {isLoading && (
-            <p className="text-xl text-white">Procesando archivo...</p>
+            <p className="text-xl text-[color:var(--text-primary)]">Procesando archivo...</p>
           )}
 
           {!isLoading && questionsPreview.length > 0 && (
@@ -252,7 +252,7 @@ const FileInput = ({
               </h3>
               <div className="space-y-4">
                 {questionsPreview.slice(0, 10).map((question, index) => (
-                  <p key={index} className="text-xl text-white">
+                  <p key={index} className="text-xl text-[color:var(--text-primary)]">
                     {index + 1}. {question}
                   </p>
                 ))}
