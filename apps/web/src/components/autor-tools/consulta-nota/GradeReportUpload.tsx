@@ -47,9 +47,9 @@ export default function GradeReportUpload() {
     }
   }
   return (
-    <section className="mt-10 space-y-4 rounded-xl border border-white/15 bg-white/[0.03] p-5">
+    <section className="mt-10 space-y-4 rounded-xl border border-[color:var(--grade-border)] bg-[color:var(--grade-card)] p-5">
       <h2 className="font-semibold">Administración de calificaciones</h2>
-      <p className="text-sm text-slate-400">
+      <p className="text-sm text-[color:var(--grade-secondary)]">
         Importa el JSON de Colega para conservar actividades, escalas y
         justificaciones.
       </p>

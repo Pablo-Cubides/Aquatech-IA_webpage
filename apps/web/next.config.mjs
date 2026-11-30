@@ -270,11 +270,6 @@ const nextConfig = {
       },
       // Author tools - consolidate to IA portal (301 redirects)
       {
-        source: "/ambiental/autor/herramientas/consulta-nota",
-        destination: "/ia/autor/herramientas/consulta-nota",
-        permanent: true,
-      },
-      {
         source: "/ambiental/autor/herramientas/genealogia-app",
         destination: "/ia/autor/herramientas/genealogia-app",
         permanent: true,
