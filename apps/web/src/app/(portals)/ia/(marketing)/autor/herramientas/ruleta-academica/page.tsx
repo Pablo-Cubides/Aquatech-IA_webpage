@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePortalTheme } from "@/lib/hooks/usePortalTheme";
 import FileInput from "./FileInput";
+import { ToolWordmark } from "@/components/autor-tools/ToolWordmark";
 import "./styles.css";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -300,16 +301,9 @@ export default function RuletaAcademicaPage() {
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-[#10111A] to-gray-900 flex flex-col items-center py-12 px-4">
       {/* Logo */}
       <div className="mb-8">
-        <img
-          src="/images/portal-ia/autor/ruleta-academica.png"
-          alt="Ruleta Académica"
-          className="h-32 w-auto drop-shadow-lg"
-        />
+        <ToolWordmark name="Ruleta Académica" tagline="Aprender jugando en el aula" heading className="text-white" />
       </div>
 
-      <h1 className="text-3xl md:text-4xl font-bold text-white text-center mb-2">
-        Ruleta Académica
-      </h1>
       <p className="text-gray-400 text-center mb-10 max-w-md">
         Selecciona o carga un banco de preguntas para comenzar la dinámica de
         clase.

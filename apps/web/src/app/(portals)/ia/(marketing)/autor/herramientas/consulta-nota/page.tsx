@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ToolWordmark } from "@/components/autor-tools/ToolWordmark";
 import { getServerSession } from "next-auth";
 import { isAdminInDatabase } from "@/lib/security/admin-session";
 import type { Metadata } from "next";
@@ -23,6 +24,7 @@ export default async function ConsultaNotaIAPage() {
         >
           Aquatech IA / Herramientas
         </Link>
+        <ToolWordmark name="Consulta Nota" className="mt-8 text-white" />
         <header className="mb-8 mt-8">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-200">
             Consulta académica

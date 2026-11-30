@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
+import { ToolWordmark } from "@/components/autor-tools/ToolWordmark";
 import { usePortalTheme } from "@/lib/hooks/usePortalTheme";
 import { AddGroupModal } from "./components/AddGroupModal";
 import { CountdownModal } from "./components/CountdownModal";
@@ -92,14 +93,10 @@ export default function ClassificationPage() {
               <img
                 src="/images/logo-aquatech.png"
                 alt="Aquatech Logo"
-                className="h-8 w-auto brightness-0 invert opacity-70"
+                className={`h-8 w-auto ${theme.isAmbiental ? "" : "brightness-0 invert opacity-70"}`}
               />
               <div className="h-6 w-[1px] bg-white/20"></div>
-              <img 
-                src="/images/portal-ia/autor/aula-score.png" 
-                alt="Aula Score" 
-                className="h-10 md:h-14 w-auto object-contain"
-              />
+              <ToolWordmark name="Aula Score" className={theme.isAmbiental ? "text-[#082098]" : "text-[color:var(--foreground)]"} />
             </div>
             <p className="text-white text-xl font-bold tracking-tight ml-1">Clasificación en vivo</p>
           </div>
