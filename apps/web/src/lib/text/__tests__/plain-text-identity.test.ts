@@ -12,6 +12,8 @@
  * Recalculado el 2026-11-21 por cambio de CONTENIDO (CONT-011: articulo de riego reescrito), sobre main f1dec7c; plain-text.ts sin cambios.
  * Recalculado el 2026-11-29 por cambio de CONTENIDO (ING-003: la guia del DWQI deja de atribuir a la OMS valores que la OMS no fija),
  * sobre ddd98a8; comprobado que el unico cambio del corpus es esa entrada de guidesData y que plain-text.ts no se toco.
+ * Recalculado el 2026-11-30 sobre la base 8fe58c9: correcciones editoriales DWQI y atribución MEGIA;
+ * se revisaron ambas diferencias y se comprobó que el resto del corpus y plain-text.ts no cambiaron desde ddd98a8.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -19,7 +21,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "ec127f48544c9d55a3489f42165484936e2fe6808b8095d2887e82db5ab68873";
+const EXPECTED_SHA256 = "e80cf920fd6068c32b2fa78a811147d4cfc9a9ed995c442b4847d0fa311b8b25";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
