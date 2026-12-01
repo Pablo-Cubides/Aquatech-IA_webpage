@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { CountryStandards, Country } from "@/lib/types";
 import { DOMINIOS } from "./constants";
@@ -26,11 +26,9 @@ export function useExplorarState() {
   const router = useRouter();
 
   // Selections
-  const [selectedDomain, setSelectedDomain] = useState<string>("agua");
-  const [selectedCountry, setSelectedCountry] = useState<string>("");
-  const [selectedSector, setSelectedSector] = useState<string>("");
-  const isInitialLoad = useRef(true); // Track if this is the first load from URL
-  const urlSectorRef = useRef<string>(""); // Store the sector from URL to preserve it
+  const [selectedDomain, setSelectedDomain] = useState(() => (searchParams.get("dominio") || "agua").toLowerCase());
+  const [selectedCountry, setSelectedCountry] = useState(() => (searchParams.get("pais") || "").toLowerCase().replace(/\s+/g, "-"));
+  const [selectedSector, setSelectedSector] = useState(() => (searchParams.get("sector") || "").toLowerCase().replace(/_/g, "-").replace(/\s+/g, "-"));
 
   // Data containers
   const [availableCountries, setAvailableCountries] = useState<Country[]>([]);
@@ -49,37 +47,6 @@ export function useExplorarState() {
     setValue: setSearchQuery,
   } = useDebouncedSearch("", 300);
 
-  // Sync selections from URL params on mount only
-  useEffect(() => {
-    try {
-      // Normalize incoming params to a stable form (lowercase slugs)
-      const dominio = String(
-        searchParams.get("dominio") || "agua",
-      ).toLowerCase();
-      const paisRaw = searchParams.get("pais") || "";
-      const pais = String(paisRaw).toLowerCase().replace(/\s+/g, "-");
-      const rawSector = searchParams.get("sector");
-      const sectorFromUrl = rawSector
-        ? String(rawSector)
-            .toLowerCase()
-            .replace(/_/g, "-")
-            .replace(/\s+/g, "-")
-        : "";
-
-      setSelectedDomain(dominio);
-      setSelectedCountry(pais);
-      setSelectedSector(sectorFromUrl);
-      urlSectorRef.current = sectorFromUrl; // Store the URL sector
-
-      // Mark that initial load is complete
-      isInitialLoad.current = false;
-    } catch (err) {
-      console.error("Error syncing selections from URL:", err);
-      isInitialLoad.current = false;
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Only on mount - searchParams intentionally omitted
-
   // Helper: fetch using API_BASE
   const fetchWithFallback = useCallback(async (path: string) => {
     try {
@@ -93,6 +60,7 @@ export function useExplorarState() {
 
   // Fetch countries for selected domain
   useEffect(() => {
+    let cancelled = false;
     async function fetchCountries() {
       try {
         const res = await fetchWithFallback(
@@ -111,15 +79,16 @@ export function useExplorarState() {
             flag: getFlagEmoji(code, name) || "🏳️",
           } as Country;
         });
-        setAvailableCountries(countries);
-        setData(null);
+        if (!cancelled) setAvailableCountries(countries);
       } catch (e) {
+        if (cancelled) return;
         console.error("[explorar] fetchCountries ERROR", e);
         setAvailableCountries([]);
       }
     }
 
     fetchCountries();
+    return () => { cancelled = true; };
   }, [selectedDomain, fetchWithFallback]);
 
   // Fetch sectors for selected country + domain
@@ -130,6 +99,7 @@ export function useExplorarState() {
       return;
     }
 
+    let cancelled = false;
     async function fetchSectors() {
       try {
         const res = await fetchWithFallback(
@@ -172,46 +142,24 @@ export function useExplorarState() {
           })
           .filter(Boolean) as SectorItem[];
 
-        // Set empty array for domains without sectors (e.g., aire, residuos-solidos)
-        // This signals "sectors loaded, but none exist" vs null "not loaded yet"
-        setAvailableSectors(
-          normalizedSectors.length > 0 ? normalizedSectors : [],
-        );
-
-        // Only auto-select first sector if:
-        // 1. Not the initial load with a URL sector (user is navigating between countries)
-        // 2. OR no sector was specified in URL
-        // 3. AND the current sector doesn't exist in new sectors list
+        if (cancelled) return;
+        setAvailableSectors(normalizedSectors);
+        // Una petición explícita no se sustituye: si es inválida, se informa abajo.
         if (normalizedSectors.length > 0) {
-          const currentSectorExists =
-            selectedSector &&
-            normalizedSectors.find((s) => s.id === selectedSector);
-
-          // If there was a URL sector and this is first time loading sectors, keep the URL sector
-          if (urlSectorRef.current && isInitialLoad.current) {
-            // Don't change sector on initial load if one was specified in URL
-            isInitialLoad.current = false; // Mark as processed
-            return;
-          }
-
-          // If current sector doesn't exist in new country, select first available
-          if (!currentSectorExists) {
-            setSelectedSector(normalizedSectors[0].id);
-          }
-        } else {
-          // No sectors available for this domain (e.g., aire, residuos-solidos)
-          setSelectedSector("");
+          setSelectedSector((current) => current || normalizedSectors[0].id);
         }
       } catch (e) {
+        if (cancelled) return;
         console.error("[explorar] fetchSectors ERROR", e);
-        setAvailableSectors([]);
-        setSelectedSector("");
+        setAvailableSectors(null);
+        setData(null);
+        setError("No se pudieron cargar los sectores");
       }
     }
 
     fetchSectors();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCountry, selectedDomain, fetchWithFallback]); // selectedSector intentionally omitted to avoid loops
+    return () => { cancelled = true; };
+  }, [selectedCountry, selectedDomain, fetchWithFallback]);
 
   // Fetch norms/data when selections change
   useEffect(() => {
@@ -220,9 +168,17 @@ export function useExplorarState() {
       setLoading(false);
       return;
     }
-    // Wait for sectors to load (null = loading, [] = no sectors available, [...] = sectors exist)
+    // Wait for the sector list and never display unfiltered data for an invalid sector.
     if (availableSectors === null) return;
+    if (selectedSector && !availableSectors.some((s) => s.id === selectedSector)) {
+      setData(null);
+      setLoading(false);
+      setError(`Sector no encontrado: ${selectedSector}`);
+      return;
+    }
+    if (availableSectors.length > 0 && !selectedSector) return;
 
+    let cancelled = false;
     async function loadCountryData() {
       setLoading(true);
       setError("");
@@ -251,16 +207,19 @@ export function useExplorarState() {
           throw new Error(errorText || "No se pudieron cargar los datos");
         }
         const payload = await res.json();
-        setData(payload as CountryStandards);
+        if (!cancelled) setData(payload as CountryStandards);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Error desconocido");
-        setData(null);
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Error desconocido");
+          setData(null);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
 
     loadCountryData();
+    return () => { cancelled = true; };
   }, [selectedCountry, selectedDomain, selectedSector, availableSectors, fetchWithFallback]);
 
   const currentDominio = useMemo(
@@ -313,8 +272,10 @@ export function useExplorarState() {
     (domainId: string) => {
       setSelectedDomain(domainId);
       setSelectedCountry("");
-      setSelectedSector(""); // Clear sector when changing domain
+      setSelectedSector("");
+      setAvailableSectors(null);
       setData(null);
+      setError("");
       const params = new URLSearchParams(searchParams.toString());
       params.set("dominio", domainId);
       params.delete("pais");
@@ -329,7 +290,10 @@ export function useExplorarState() {
   const handleCountryChange = useCallback(
     (countryCode: string) => {
       setSelectedCountry(countryCode);
-      setSelectedSector(""); // Clear sector immediately when changing country
+      setSelectedSector("");
+      setAvailableSectors(null);
+      setData(null);
+      setError("");
       setSearchQuery("");
       const params = new URLSearchParams(searchParams.toString());
       params.set("pais", countryCode);
