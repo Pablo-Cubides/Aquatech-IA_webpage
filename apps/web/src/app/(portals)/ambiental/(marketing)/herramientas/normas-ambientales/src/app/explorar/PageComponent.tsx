@@ -454,7 +454,7 @@ function ExplorarContent() {
               <CardContent className="p-6">
                 <div className="flex items-center gap-3">
                   <AlertTriangle className="w-5 h-5 text-red-600" />
-                  <p className="text-red-800">{error}</p>
+                  <p role="alert" className="text-red-800">{error}</p>
                 </div>
               </CardContent>
             </Card>
