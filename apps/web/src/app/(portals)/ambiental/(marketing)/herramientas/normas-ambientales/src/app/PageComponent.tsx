@@ -10,7 +10,7 @@ import {
 } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import { NativeSelect } from "../components/ui/NativeSelect";
 import { Info, Zap } from "lucide-react";
 import { WATER_USE_SECTORS, WaterUseSector } from "@/lib/types";
 import { getSectorEmoji } from "../lib/sectorIcons";
@@ -18,19 +18,6 @@ import { useState } from "react";
 import { DOMINIOS, getFlagEmoji } from "../lib/constants";
 import { API_BASE } from "../lib/api";
 import { WebPageStructuredData } from "@/components/seo/StructuredData";
-
-// Convert country slug to ISO-2 code for flagcdn
-function slugToIso(slug: string): string | null {
-  const slugToIso: Record<string, string> = {
-    colombia: "co", mexico: "mx", peru: "pe", chile: "cl", argentina: "ar", brasil: "br",
-    "estados-unidos": "us", eeuu: "us", espana: "es", españa: "es", portugal: "pt",
-    ecuador: "ec", bolivia: "bo", uruguay: "uy", paraguay: "py", "el-salvador": "sv",
-    guatemala: "gt", honduras: "hn", nicaragua: "ni", "costa-rica": "cr", "republica-dominicana": "do",
-    venezuela: "ve", canada: "ca", australia: "au", japon: "jp", china: "cn", india: "in",
-    francia: "fr", alemania: "de", reino_unido: "gb", "united-kingdom": "gb"
-  };
-  return slugToIso[slug.toLowerCase()] || null;
-}
 
 // Data types
 interface ApiCountry {
@@ -57,7 +44,7 @@ function SectorCard({
     : `/ambiental/herramientas/normas-ambientales/explorar?dominio=${domain}&sector=${sector.id}`;
 
   return (
-    <Link href={href}>
+    <Link href={href} className="block rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
       <Card className="h-full transition-all duration-200 bg-white border-0 cursor-pointer hover:shadow-xl hover:bg-blue-50 group">
         <CardHeader className="pb-3">
           <div className="flex items-start gap-3">
@@ -84,12 +71,16 @@ export default function HomePage() {
   const [selectedDomain, setSelectedDomain] = useState<string>("");
   const [domainCountries, setDomainCountries] = useState<Country[]>([]);
   const [isLoadingCountries, setIsLoadingCountries] = useState(false);
+  const [countryError, setCountryError] = useState("");
+  const [sectorError, setSectorError] = useState("");
   const [selectedCountry, setSelectedCountry] = useState("");
   const [availableSectors, setAvailableSectors] = useState<string[]>([]);
   const [isLoadingSectors, setIsLoadingSectors] = useState(false);
 
   // Select a domain and fetch the list of available countries for it
   async function selectDomain(domain: string) {
+    setCountryError("");
+    setSectorError("");
     setSelectedDomain(domain);
     setSelectedCountry("");
     setAvailableSectors([]);
@@ -117,6 +108,7 @@ export default function HomePage() {
     } catch (e) {
       console.error(e);
       setDomainCountries([]);
+      setCountryError("No se pudieron cargar los países. Intenta seleccionar el dominio de nuevo.");
     } finally {
       setIsLoadingCountries(false);
     }
@@ -124,6 +116,7 @@ export default function HomePage() {
 
   // Select a country and fetch available sectors for that country
   async function selectCountry(countryCode: string) {
+    setSectorError("");
     setSelectedCountry(countryCode);
     if (!countryCode || !selectedDomain) return;
 
@@ -176,6 +169,7 @@ export default function HomePage() {
     } catch (e) {
       console.error(e);
       setAvailableSectors([]);
+      setSectorError("No se pudieron cargar los sectores. Elige otro país o vuelve a seleccionar el dominio.");
     } finally {
       setIsLoadingSectors(false);
     }
@@ -245,7 +239,8 @@ export default function HomePage() {
                   <button
                     key={dominio.id}
                     onClick={() => selectDomain(dominio.id)}
-                    className={`group relative p-6 rounded-xl border-2 transition-all duration-300 overflow-hidden ${
+                    aria-pressed={selectedDomain === dominio.id}
+                    className={`group relative p-6 rounded-xl border-2 transition-all duration-300 overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
                       selectedDomain === dominio.id
                         ? "border-blue-600 bg-gradient-to-br from-blue-600 to-blue-700 text-white shadow-2xl scale-105"
                         : "border-gray-200 bg-white hover:border-blue-400 hover:shadow-lg"
@@ -289,41 +284,13 @@ export default function HomePage() {
                   </p>
                 </div>
                 <div className="max-w-2xl p-6 mx-auto bg-white border border-gray-200 shadow-lg rounded-xl">
-                  <label className="block mb-4 text-sm font-bold tracking-wide text-gray-900 uppercase">
-                    País:
-                  </label>
-                  <Select
-                    value={selectedCountry || undefined}
-                    onValueChange={selectCountry}
-                    disabled={isLoadingCountries}
-                  >
-                    <SelectTrigger className="w-full p-6 text-base font-medium text-gray-900 transition-colors border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent hover:border-blue-400">
-                      <SelectValue placeholder="-- Selecciona un país --" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {domainCountries.map((c) => {
-                        const iso2 = slugToIso(c.code);
-                        return (
-                          <SelectItem key={c.code} value={c.code} className="cursor-pointer">
-                            <div className="flex items-center gap-2">
-                              {iso2 ? (
-                                <img
-                                  src={`https://flagcdn.com/w20/${iso2}.png`}
-                                  width={20}
-                                  height={15}
-                                  alt={c.name}
-                                  className="inline-block object-cover shadow-sm"
-                                />
-                              ) : (
-                                <span>{c.flag}</span>
-                              )}
-                              <span>{c.name}</span>
-                            </div>
-                          </SelectItem>
-                        );
-                      })}
-                    </SelectContent>
-                  </Select>
+                  <NativeSelect label="País" value={selectedCountry} onChange={(event) => selectCountry(event.target.value)} disabled={isLoadingCountries} aria-describedby={countryError ? "country-load-error" : undefined}>
+                    <option value="" disabled>-- Selecciona un país --</option>
+                    {domainCountries.map((country) => (
+                      <option key={country.code} value={country.code}>{country.flag} {country.name}</option>
+                    ))}
+                  </NativeSelect>
+                  {countryError && <p id="country-load-error" role="alert" className="mt-3 text-sm text-red-800">{countryError}</p>}
                   {isLoadingCountries && (
                     <p className="flex items-center gap-2 mt-3 text-sm text-gray-500">
                       <span className="animate-spin">⏳</span> Cargando
@@ -333,6 +300,8 @@ export default function HomePage() {
                 </div>
               </div>
             )}
+
+            {sectorError && <p role="alert" className="mb-6 text-center text-sm text-red-800">{sectorError}</p>}
 
             {/* Step 3: Show Sectors (shown only after country selected and for agua or vertimientos domains) */}
             {selectedCountry &&
@@ -394,7 +363,7 @@ export default function HomePage() {
                         );
                       })}
                     </div>
-                  ) : (
+                  ) : !sectorError ? (
                     <Card className="border-0 shadow-md bg-yellow-50">
                       <CardContent className="p-8 text-center">
                         <div className="mb-4 text-4xl">⚠️</div>
@@ -404,7 +373,7 @@ export default function HomePage() {
                         </p>
                       </CardContent>
                     </Card>
-                  )}
+                  ) : null}
                 </div>
               )}
 
