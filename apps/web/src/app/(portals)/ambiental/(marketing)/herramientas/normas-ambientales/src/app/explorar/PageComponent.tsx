@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/ca
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/badge";
 import { Input } from "../../components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "../../components/ui/select";
+import { NativeSelect } from "../../components/ui/NativeSelect";
 import {
   ArrowLeft,
   Search,
@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { LoadingSkeleton, TableSkeleton } from "../../components/LoadingSkeleton";
 import { useExplorarState } from "../../lib/hooks";
-import { DOMINIOS, REGULATORY_SOURCES, getCountryIsoCode } from "../../lib/constants";
+import { DOMINIOS, REGULATORY_SOURCES } from "../../lib/constants";
 
 type AnyRecord = Record<string, unknown>;
 
@@ -304,7 +304,8 @@ function ExplorarContent() {
                     <button
                       key={dominio.id}
                       onClick={() => handleDomainChange(dominio.id)}
-                      className={`group relative p-4 rounded-lg transition-all duration-200 overflow-hidden ${
+                      aria-pressed={selectedDomain === dominio.id}
+                      className={`group relative p-4 rounded-lg transition-all duration-200 overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
                         selectedDomain === dominio.id
                           ? "bg-gradient-to-br from-blue-600 to-blue-700 text-white shadow-lg scale-105"
                           : "bg-gray-50 border-2 border-gray-200 text-gray-900 hover:border-blue-400 hover:bg-blue-50"
@@ -329,95 +330,33 @@ function ExplorarContent() {
               <div
                 className={`grid gap-6 ${(availableSectors?.length || 0) > 1 ? "md:grid-cols-3" : "md:grid-cols-2"}`}
               >
-                {/* Country Selector - Dropdown */}
-                <div>
-                  <label className="block mb-3 text-sm font-semibold tracking-wide text-gray-900 uppercase">
-                    País
-                  </label>
-                  <Select
-                    value={countryInfo?.code || selectedCountry || undefined}
-                    onValueChange={handleCountryChange}
-                  >
-                    <SelectTrigger className="w-full px-4 py-6 text-base font-medium text-gray-900 transition-all bg-white border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                      {countryInfo ? (
-                        <div className="flex items-center gap-2">
-                          {getCountryIsoCode(countryInfo.code) ? (
-                            <img 
-                              src={`https://flagcdn.com/w20/${(getCountryIsoCode(countryInfo.code) || "").toLowerCase()}.png`} 
-                              width={20} 
-                              height={15} 
-                              alt={countryInfo.code} 
-                              className="inline-block object-cover shadow-sm" 
-                            />
-                          ) : (
-                            <span>{countryInfo.flag}</span>
-                          )}
-                          <span>{countryInfo.name}</span>
-                        </div>
-                      ) : (
-                        <span className="text-gray-500">-- Selecciona un país --</span>
-                      )}
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableCountries.map((country) => {
-                        const isoCode = getCountryIsoCode(country.code);
-                        return (
-                          <SelectItem key={country.code} value={country.code} className="cursor-pointer">
-                            <div className="flex items-center gap-2">
-                              {isoCode ? (
-                                <img 
-                                  src={`https://flagcdn.com/w20/${isoCode.toLowerCase()}.png`} 
-                                  width={20} 
-                                  height={15} 
-                                  alt={country.code} 
-                                  className="inline-block object-cover shadow-sm" 
-                                />
-                              ) : (
-                                <span>{country.flag}</span>
-                              )}
-                              <span>{country.name}</span>
-                            </div>
-                          </SelectItem>
-                        );
-                      })}
-                    </SelectContent>
-                  </Select>
-                </div>
+                {/* Native controls preserve the current value and keyboard interaction. */}
+                <NativeSelect label="País" value={countryInfo?.code || selectedCountry || ""} onChange={(event) => handleCountryChange(event.target.value)}>
+                  <option value="" disabled>-- Selecciona un país --</option>
+                  {selectedCountry && !availableCountries.some((country) => country.code.toLowerCase() === selectedCountry.toLowerCase()) && (
+                    <option value={selectedCountry} disabled>{selectedCountry} — país no disponible</option>
+                  )}
+                  {availableCountries.map((country) => (
+                    <option key={country.code} value={country.code}>{country.flag} {country.name}</option>
+                  ))}
+                </NativeSelect>
 
-                {/* Sector Selector - show if sectors exist (even if just 1) */}
                 {availableSectors && availableSectors.length >= 1 && (
-                  <div>
-                    <label className="block mb-3 text-sm font-semibold tracking-wide text-gray-900 uppercase">
-                      Sector
-                    </label>
-                    {availableSectors && availableSectors.length === 1 ? (
-                      // If only 1 sector, show as read-only display
-                      <div className="w-full px-4 py-3 text-sm font-medium text-gray-900 bg-gray-100 border border-gray-300 rounded-lg">
-                        {availableSectors[0].label}
-                      </div>
-                    ) : (
-                      // If multiple sectors, show dropdown
-                      <Select
-                        value={selectedSector || undefined}
-                        onValueChange={handleSectorChange}
-                      >
-                        <SelectTrigger className="w-full px-4 py-6 text-base font-medium text-gray-900 transition-all bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                          {selectedSector && availableSectors ? (
-                            <span>{availableSectors.find(s => s.id === selectedSector)?.label || selectedSector}</span>
-                          ) : (
-                            <span className="text-gray-500">-- Seleccionar Sector --</span>
-                          )}
-                        </SelectTrigger>
-                        <SelectContent>
-                          {availableSectors.map((sector) => (
-                            <SelectItem key={sector.id} value={sector.id} className="cursor-pointer">
-                              {sector.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                  <NativeSelect
+                    label="Sector"
+                    value={selectedSector || ""}
+                    onChange={(event) => handleSectorChange(event.target.value)}
+                    aria-invalid={Boolean(selectedSector && !availableSectors.some((sector) => sector.id === selectedSector)) || undefined}
+                    aria-describedby={error ? "normaglobal-error" : undefined}
+                  >
+                    <option value="" disabled>-- Seleccionar Sector --</option>
+                    {selectedSector && !availableSectors.some((sector) => sector.id === selectedSector) && (
+                      <option value={selectedSector} disabled>{selectedSector} — sector no disponible</option>
                     )}
-                  </div>
+                    {availableSectors.map((sector) => (
+                      <option key={sector.id} value={sector.id}>{sector.label}</option>
+                    ))}
+                  </NativeSelect>
                 )}
 
                 {/* Search */}
@@ -454,7 +393,7 @@ function ExplorarContent() {
               <CardContent className="p-6">
                 <div className="flex items-center gap-3">
                   <AlertTriangle className="w-5 h-5 text-red-600" />
-                  <p role="alert" className="text-red-800">{error}</p>
+                  <p id="normaglobal-error" role="alert" className="text-red-800">{error}</p>
                 </div>
               </CardContent>
             </Card>
