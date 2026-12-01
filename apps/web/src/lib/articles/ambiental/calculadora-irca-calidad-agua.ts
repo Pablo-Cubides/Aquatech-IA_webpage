@@ -8,7 +8,7 @@ const article: BlogArticle = blogArticleSchema.parse({
   title: "Cómo Calcular el IRCA y Otros Índices de Calidad del Agua: Guía Completa con Herramienta Gratuita",
   category: "Gestión Ambiental",
   date: "2024-12-09",
-  dateModified: "2026-10-26",
+  dateModified: "2026-11-30",
   readTime: 9,
   excerpt: "Cómo se calcula el IRCA según la Resolución 2115: fórmula, los 22 parámetros con su puntaje, ejemplo resuelto y calculadora gratuita.",
   heroImage: "/images/portal-ambiental/blog/irca-calidad-agua-potable.jpg",
@@ -50,8 +50,8 @@ const article: BlogArticle = blogArticleSchema.parse({
           },
           {
             id: "dwqi-internacional",
-            title: "DWQI (Drinking Water Quality Index)",
-            content: "El DWQI es un índice internacional que calcula la calidad del agua potable comparando las concentraciones medidas con estándares de la OMS. Utiliza 18 parámetros y una fórmula matemática basada en pesos inversamente proporcionales a los estándares.\n\n**Fórmula del DWQI:**\n• Qi = (|Ci - Vi| / |Si - Vi|) × 100\n• Wi = K / Si\n• DWQI = Σ(Qi × Wi)\n\nDonde:\n• Ci = concentración medida\n• Si = estándar permitido\n• Vi = valor ideal (generalmente 0)\n• K = constante de proporcionalidad\n\n**Categorías:**\n• <50: Excelente\n• 51-100: Buena\n• 101-200: Pobre\n• 201-300: Muy pobre\n• >300: No apta para consumo",
+            title: "DWQI (índice aritmético ponderado de calidad del agua)",
+            content: "El DWQI es el nombre que damos en este sitio al índice aritmético ponderado de calidad del agua (Tyagi et al., 2013, lo describen como Weighted Arithmetic Water Quality Index). Calcula un puntaje comparando cada concentración medida con un valor de referencia, con pesos inversamente proporcionales a esos valores. Nuestra herramienta lo calcula con hasta 18 parámetros: solo entran los que trae la muestra. Los valores de referencia están fijados en el código de la herramienta: solo tres de ellos (nitratos, fluoruros y cloro residual) son valores guía de la OMS para agua potable; otros se basan en umbrales de aceptabilidad o niveles prácticos que la OMS menciona sin establecer valores guía, y algunos no tienen una fuente oficial identificada. Tyagi et al. describen el método; no fijan esa lista de parámetros ni esos valores.\n\n**Fórmula del DWQI:**\n• Qi = (|Ci - Vi| / |Si - Vi|) × 100\n• Wi = K / Si\n• DWQI = Σ(Qi × Wi)\n\nDonde:\n• Ci = concentración medida\n• Si = valor de referencia\n• Vi = valor ideal (generalmente 0)\n• K = constante de proporcionalidad\n\n**Categorías (Tyagi et al., 2013, Tabla 2):**\n• 0-25: Excelente\n• 26-50: Buena\n• 51-75: Pobre\n• 76-100: Muy pobre\n• >100: No apta para consumo\n\nPara valores decimales entre los rangos enteros, la herramienta usa la categoría superior.",
           },
         ],
       },
@@ -81,7 +81,7 @@ const article: BlogArticle = blogArticleSchema.parse({
           {
             id: "caracteristicas-herramienta",
             title: "Características de la herramienta",
-            content: "✅ **Carga masiva de datos:** Importa múltiples muestras desde CSV\n✅ **Tres índices en uno:** Calcula IRCA, WQI y DWQI simultáneamente\n✅ **Validación automática:** Verifica que tus datos sean correctos\n✅ **Reportes descargables:** Exporta resultados en CSV con memoria de cálculo\n✅ **Gráficos interactivos:** Visualiza categorías de calidad con colores\n✅ **Normatividad incluida:** Compara con Resolución 2115/2007 y estándares OMS\n✅ **Reconocimiento inteligente:** Identifica parámetros aunque los nombres varíen\n✅ **Gratis y sin registro:** Úsala cuantas veces quieras",
+            content: "✅ **Carga masiva de datos:** Importa múltiples muestras desde CSV\n✅ **Tres índices en uno:** Calcula IRCA, WQI y DWQI simultáneamente\n✅ **Validación automática:** Verifica que tus datos sean correctos\n✅ **Reportes descargables:** Exporta resultados en CSV con memoria de cálculo\n✅ **Gráficos interactivos:** Visualiza categorías de calidad con colores\n✅ **Valores de referencia:** El IRCA se calcula con la Resolución 2115/2007; el DWQI, con valores fijados en la herramienta\n✅ **Reconocimiento inteligente:** Identifica parámetros aunque los nombres varíen\n✅ **Gratis y sin registro:** Úsala cuantas veces quieras",
           },
           {
             id: "formato-csv",
@@ -97,7 +97,7 @@ const article: BlogArticle = blogArticleSchema.parse({
         callout: {
           type: "warning",
           title: "¿Agua no apta? Actúa inmediatamente",
-          content: "Con un IRCA superior a 5% el agua deja de clasificarse como apta para consumo humano según la Resolución 2115, y con más de 35% (riesgo alto) o un DWQI mayor a 200 la situación es grave. Reporta a las autoridades sanitarias, busca fuentes alternativas y NO consumas el agua sin tratamiento.",
+          content: "Con un IRCA superior a 5% el agua deja de clasificarse como apta para consumo humano según la Resolución 2115, y con más de 35% (riesgo alto) o un DWQI mayor a 100 la situación es grave. Reporta a las autoridades sanitarias, busca fuentes alternativas y NO consumas el agua sin tratamiento.",
         },
         subsections: [
           {
@@ -152,7 +152,7 @@ const article: BlogArticle = blogArticleSchema.parse({
           {
             id: "faq-3",
             title: "¿En qué se diferencian el IRCA, el WQI y el DWQI?",
-            content: "El IRCA penaliza los incumplimientos de la norma colombiana. El WQI de la National Sanitation Foundation evalúa 9 parámetros con pesos ponderados y entrega un puntaje de 0 a 100 donde un valor alto indica mejor calidad. El DWQI compara las concentraciones medidas con los estándares de la OMS usando 18 parámetros.",
+            content: "El IRCA penaliza los incumplimientos de la norma colombiana. El WQI de la National Sanitation Foundation evalúa 9 parámetros con pesos ponderados y entrega un puntaje de 0 a 100 donde un valor alto indica mejor calidad. El DWQI compara las concentraciones medidas con valores de referencia fijados en la herramienta (solo tres son valores guía de la OMS), usando hasta 18 parámetros.",
           },
           {
             id: "faq-4",
@@ -171,6 +171,18 @@ const article: BlogArticle = blogArticleSchema.parse({
   },
   tags: ["IRCA", "WQI", "DWQI", "calidad agua", "potabilización", "Resolución 2115", "herramienta gratuita"],
   references: [
+    {
+      title: "Water Quality Assessment in Terms of Water Quality Index",
+      url: "https://doi.org/10.12691/ajwr-1-3-3",
+      source: "Tyagi, S., Sharma, B., Singh, P. y Dobhal, R. (2013), American Journal of Water Resources, 1(3), 34-38",
+      description: "Revisión del método aritmético ponderado y sus categorías (Tabla 2). Consultado el 28 de noviembre de 2026.",
+    },
+    {
+      title: "Guidelines for drinking-water quality: fourth edition incorporating the first and second addenda",
+      url: "https://iris.who.int/handle/10665/352532",
+      source: "Organización Mundial de la Salud (2022)",
+      description: "Valores guía, consideraciones de aceptabilidad y niveles prácticos para el agua de consumo. Consultado por Rigor técnico el 28 de noviembre de 2026.",
+    },
     {
       title: "Resolución 2115 de 2007: características, instrumentos básicos y frecuencias del sistema de control y vigilancia de la calidad del agua para consumo humano",
       url: "https://cancilleria.gov.co/normograma/compilacion/docs/resolucion_minproteccion_2115_2007.htm",
