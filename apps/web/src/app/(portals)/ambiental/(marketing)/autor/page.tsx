@@ -563,7 +563,7 @@ export default function AmbientalAutorPage() {
                   </div>
                 </div>
                 <Link
-                  href="/ia/autor/herramientas/consulta-nota"
+                  href="/ambiental/autor/herramientas/consulta-nota"
                   className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#0077B6] to-[#10B981] text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity"
                 >
                   <FileText className="w-4 h-4" />
@@ -600,7 +600,7 @@ export default function AmbientalAutorPage() {
                   </div>
                 </div>
                 <Link
-                  href="/ia/autor/herramientas/ruleta-academica"
+                  href="/ambiental/autor/herramientas/ruleta-academica"
                   className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#10B981] to-[#0077B6] text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity"
                 >
                   <RotateCcw className="w-4 h-4" />
@@ -643,6 +643,12 @@ export default function AmbientalAutorPage() {
                   <TrendingUp className="w-4 h-4" />
                   Abrir Aula Score
                 </Link>
+              </article>
+
+              <article className="bg-white rounded-2xl p-6 border border-gray-200 hover:border-[#0077B6] transition-all duration-300 hover:shadow-lg">
+                <h3 className="text-xl font-bold text-[#0D161C] mb-4">AquaQuiz</h3>
+                <p className="text-gray-600 mb-6 leading-relaxed">Preguntas y participación en vivo para clases.</p>
+                <Link href="/ambiental/autor/herramientas/aquaquiz" className="inline-flex items-center justify-center w-full rounded-lg bg-[#006390] text-white font-semibold py-3 px-4 hover:bg-[#004d70]">Abrir AquaQuiz</Link>
               </article>
 
               {/* Proyectos de Investigación */}

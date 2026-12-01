@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AquaQuizDashboard } from "./_components/teacher";
+import { AquaQuizDashboard } from "@/components/autor-tools/aquaquiz/teacher";
 
 export const metadata: Metadata = {
   title: "AquaQuiz | Aquatech",

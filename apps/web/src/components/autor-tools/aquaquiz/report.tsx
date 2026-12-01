@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import {
   ActionButton,
-  AQUAQUIZ_ROOT,
+  useAquaQuizRoot,
   AquaQuizFrame,
   aquaFetch,
   EmptyState,
@@ -92,6 +92,7 @@ function errorText(error: unknown) {
 }
 
 export function AquaQuizReport({ meetingId }: { meetingId: string }) {
+  const aquaQuizRoot = useAquaQuizRoot();
   const [report, setReport] = useState<MeetingReport | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -645,7 +646,7 @@ export function AquaQuizReport({ meetingId }: { meetingId: string }) {
                 </p>
               </div>
               <Link
-                href={`${AQUAQUIZ_ROOT}/sesiones/${session.id}`}
+                href={`${aquaQuizRoot}/sesiones/${session.id}`}
                 className="text-sm font-bold text-[#8EF5FF] hover:underline"
               >
                 Abrir partida

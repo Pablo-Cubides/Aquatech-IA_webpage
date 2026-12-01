@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useId, useState, useMemo } from "react";
 import type { WaterSample, Country } from "../types";
 import { IRCA_PARAMETERS } from "../data/irca-parameters";
 import { IRCA_OPTIONAL_INPUT_LABEL } from "../data/irca-scope";
@@ -26,6 +26,9 @@ export default function ManualDataEntry({
   onBack,
   onSubmit,
 }: ManualDataEntryProps) {
+  const baseId = useId();
+  const locationId = `${baseId}-ubicacion`;
+  const dateId = `${baseId}-fecha`;
   const [location, setLocation] = useState("");
   const [sampleDate, setSampleDate] = useState(
     new Date().toISOString().split("T")[0]
@@ -279,10 +282,11 @@ export default function ManualDataEntry({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor={locationId} className="block text-sm font-medium text-gray-700 mb-1">
                   Ubicación / Nombre de la muestra
                 </label>
                 <input
+                  id={locationId}
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
@@ -291,10 +295,11 @@ export default function ManualDataEntry({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor={dateId} className="block text-sm font-medium text-gray-700 mb-1">
                   Fecha de muestreo
                 </label>
                 <input
+                  id={dateId}
                   type="date"
                   value={sampleDate}
                   onChange={(e) => setSampleDate(e.target.value)}
@@ -406,12 +411,12 @@ export default function ManualDataEntry({
                             <span>{param.name}</span>
                           </div>
                           {hasCriticalError && (
-                            <p className="text-xs text-red-600 font-medium mt-0.5 animate-in fade-in">
+                            <p id={`${baseId}-msg-${index}`} className="text-xs text-red-600 font-medium mt-0.5 animate-in fade-in">
                               {statusInfo.message}
                             </p>
                           )}
                           {hasWarning && !hasCriticalError && (
-                            <p className="text-xs text-amber-700 mt-0.5">
+                            <p id={`${baseId}-msg-${index}`} className="text-xs text-amber-700 mt-0.5">
                               {statusInfo.message}
                             </p>
                           )}
@@ -420,6 +425,13 @@ export default function ManualDataEntry({
                           <input
                             type="number"
                             step="any"
+                            aria-label={param.unit ? `${param.name} (${param.unit})` : param.name}
+                            aria-invalid={hasCriticalError || undefined}
+                            aria-describedby={
+                              hasCriticalError || hasWarning
+                                ? `${baseId}-msg-${index}`
+                                : undefined
+                            }
                             value={param.value}
                             onChange={(e) =>
                               handleParameterChange(index, e.target.value)

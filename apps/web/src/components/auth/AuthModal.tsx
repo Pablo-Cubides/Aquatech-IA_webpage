@@ -152,6 +152,59 @@ function AuthModalContent({
     return () => setMounted(false);
   }, []);
 
+  // Teclado y lector de pantalla: Escape cierra, Tab no sale del dialogo y el foco
+  // vuelve al elemento que abrio la ventana (el boton "Iniciar sesion").
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+  const dialogOpen = isOpen && mounted;
+  useEffect(() => {
+    if (!dialogOpen) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const dialog = modalRef.current;
+    dialog?.focus({ preventScroll: true });
+
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== "Tab" || !dialog) return;
+      const items = Array.from(
+        dialog.querySelectorAll<HTMLElement>(focusableSelector),
+      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+      if (items.length === 0) {
+        event.preventDefault();
+        dialog.focus({ preventScroll: true });
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === dialog)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      } else if (!dialog.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      previouslyFocused?.focus?.({ preventScroll: true });
+    };
+  }, [dialogOpen]);
+
   if (!isOpen || !mounted) return null;
 
   // ... (maintain logic)
@@ -265,7 +318,9 @@ function AuthModalContent({
           ref={modalRef}
           role="dialog"
           aria-modal="true"
-          className={`relative w-full max-w-md rounded-2xl shadow-2xl ${
+          aria-label={session ? "Tu cuenta" : mode === "login" ? "Iniciar sesión" : "Crear cuenta"}
+          tabIndex={-1}
+          className={`relative w-full max-w-md rounded-2xl shadow-2xl focus:outline-none ${
             isDark
               ? "bg-[#10111A] border border-cyan-500/20"
               : "bg-white border border-gray-200"

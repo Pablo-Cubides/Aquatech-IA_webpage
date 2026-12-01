@@ -323,7 +323,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                   </h2>
 
                   <div
-                    className="text-gray-600 leading-7 mb-6"
+                    className="text-gray-600 leading-7 mb-6 [overflow-wrap:anywhere]"
                     dangerouslySetInnerHTML={{
                       __html: renderSafeRichText(
                         section.content,

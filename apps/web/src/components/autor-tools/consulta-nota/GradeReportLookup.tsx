@@ -82,9 +82,9 @@ export default function GradeReportLookup() {
     <section aria-label="Consulta de calificaciones" className="space-y-6">
       <form
         onSubmit={search}
-        className="grid gap-4 rounded-2xl border border-white/15 bg-white/[0.03] p-5 sm:grid-cols-2 lg:grid-cols-[minmax(12rem,1.2fr)_minmax(10rem,1fr)_minmax(9rem,1fr)_minmax(8rem,0.7fr)_auto]"
+        className="grid gap-4 rounded-2xl border border-[color:var(--grade-border)] bg-[color:var(--grade-card)] p-5 sm:grid-cols-2 lg:grid-cols-[minmax(12rem,1.2fr)_minmax(10rem,1fr)_minmax(9rem,1fr)_minmax(8rem,0.7fr)_auto]"
       >
-        <label className="text-sm text-slate-200">
+        <label className="text-sm text-[color:var(--grade-text)]">
           Código estudiantil
           <input
             data-testid="grade-code"
@@ -92,7 +92,7 @@ export default function GradeReportLookup() {
             inputMode="numeric"
             pattern="[0-9]{4,20}"
             autoComplete="off"
-            className="mt-2 block min-h-12 w-full rounded-lg border border-white/20 bg-slate-950 px-3 text-white focus:border-cyan-200 focus:outline-none"
+            className="mt-2 block min-h-12 w-full rounded-lg border border-[color:var(--grade-border)] bg-[color:var(--grade-bg)] px-3 text-[color:var(--grade-text)] focus:border-cyan-200 focus:outline-none"
             value={code}
             onChange={(e) => {
               setCode(e.target.value);
@@ -102,11 +102,11 @@ export default function GradeReportLookup() {
             placeholder="Ingresa tu código completo"
           />
         </label>
-        <label className="text-sm text-slate-200">
+        <label className="text-sm text-[color:var(--grade-text)]">
           Curso
           <select
             data-testid="grade-course"
-            className="mt-2 block min-h-12 w-full rounded-lg border border-white/20 bg-slate-950 px-3 text-white"
+            className="mt-2 block min-h-12 w-full rounded-lg border border-[color:var(--grade-border)] bg-[color:var(--grade-bg)] px-3 text-[color:var(--grade-text)]"
             value={course}
             onChange={(e) => {
               setCourse(e.target.value);
@@ -129,11 +129,11 @@ export default function GradeReportLookup() {
             ))}
           </select>
         </label>
-        <label className="text-sm text-slate-200">
+        <label className="text-sm text-[color:var(--grade-text)]">
           Grupo
           <select
             data-testid="grade-group"
-            className="mt-2 block min-h-12 w-full rounded-lg border border-white/20 bg-slate-950 px-3 text-white"
+            className="mt-2 block min-h-12 w-full rounded-lg border border-[color:var(--grade-border)] bg-[color:var(--grade-bg)] px-3 text-[color:var(--grade-text)]"
             value={group}
             onChange={(e) => {
               setGroup(e.target.value);
@@ -157,11 +157,11 @@ export default function GradeReportLookup() {
             ))}
           </select>
         </label>
-        <label className="text-sm text-slate-200">
+        <label className="text-sm text-[color:var(--grade-text)]">
           Corte
           <select
             data-testid="grade-cut"
-            className="mt-2 block min-h-12 w-full rounded-lg border border-white/20 bg-slate-950 px-3 text-white"
+            className="mt-2 block min-h-12 w-full rounded-lg border border-[color:var(--grade-border)] bg-[color:var(--grade-bg)] px-3 text-[color:var(--grade-text)]"
             value={cut}
             onChange={(e) => {
               setCut(e.target.value);
@@ -184,35 +184,35 @@ export default function GradeReportLookup() {
         </button>
       </form>
       {catalogError ? (
-        <p className="text-sm text-slate-400">{catalogError}</p>
+        <p className="text-sm text-[color:var(--grade-secondary)]">{catalogError}</p>
       ) : null}
-      <p role="status" className="text-sm text-slate-200">
+      <p role="status" className="text-sm text-[color:var(--grade-text)]">
         {message}
       </p>
       {reports.map((report) => (
         <article
           key={`${report.period}:${report.courseId}:${report.cut}`}
-          className="rounded-2xl border border-white/15 bg-slate-900/50 p-5 sm:p-6"
+          className="rounded-2xl border border-[color:var(--grade-border)] bg-[color:var(--grade-card)] p-5 sm:p-6"
           data-testid="grade-report"
         >
           <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-sm text-cyan-100">
+              <p className="text-sm text-[color:var(--grade-accent)]">
                 Código {report.studentCode}
               </p>
-              <h2 className="mt-1 text-lg font-semibold text-white">
+              <h2 className="mt-1 text-lg font-semibold text-[color:var(--grade-text)]">
                 {report.courseTitle}
               </h2>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-[color:var(--grade-secondary)]">
                 Grupo {report.group} · {report.period} · Corte {report.cut}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-xs text-slate-400">Total del corte</p>
-              <p className="mt-1 text-xl font-semibold text-white">
+              <p className="text-xs text-[color:var(--grade-secondary)]">Total del corte</p>
+              <p className="mt-1 text-xl font-semibold text-[color:var(--grade-text)]">
                 {score(report.cutTotal, 0)}
                 {report.cutTotal !== null ? (
-                  <span className="text-sm font-normal text-slate-400">
+                  <span className="text-sm font-normal text-[color:var(--grade-secondary)]">
                     {" "}
                     /{report.cutMax}
                   </span>
@@ -220,29 +220,29 @@ export default function GradeReportLookup() {
               </p>
             </div>
           </div>
-          <div className="mb-2 grid grid-cols-[minmax(0,1fr)_6rem_3rem] gap-2 border-b border-white/15 pb-2 text-xs uppercase tracking-wide text-slate-400">
+          <div className="mb-2 grid grid-cols-[minmax(0,1fr)_6rem_3rem] gap-2 border-b border-[color:var(--grade-border)] pb-2 text-xs uppercase tracking-wide text-[color:var(--grade-secondary)]">
             <span>Actividad</span>
             <span className="text-right">Nota</span>
             <span className="text-center">Detalle</span>
           </div>
-          <ul className="divide-y divide-white/10">
+          <ul className="divide-y divide-[color:var(--grade-border)]">
             {report.grades.map((row) => (
               <li
                 key={row.activityId}
                 className="grid grid-cols-[minmax(0,1fr)_6rem_3rem] items-center gap-2 py-2.5"
               >
                 <div className="min-w-0 pr-2">
-                  <p className="text-sm text-slate-100">{row.title}</p>
+                  <p className="text-sm text-[color:var(--grade-text)]">{row.title}</p>
                   {!row.countsTowardAggregate ? (
-                    <p className="mt-1 text-xs text-slate-400">
+                    <p className="mt-1 text-xs text-[color:var(--grade-secondary)]">
                       Solo seguimiento
                     </p>
                   ) : null}
                 </div>
-                <p className="text-right text-sm font-semibold tabular-nums text-white">
+                <p className="text-right text-sm font-semibold tabular-nums text-[color:var(--grade-text)]">
                   {score(row.grade)}
                   {row.grade !== null && row.max !== null ? (
-                    <span className="ml-1 font-normal text-slate-400">
+                    <span className="ml-1 font-normal text-[color:var(--grade-secondary)]">
                       /{row.max}
                     </span>
                   ) : null}
@@ -255,7 +255,7 @@ export default function GradeReportLookup() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs text-slate-400">
+          <p className="mt-4 text-xs text-[color:var(--grade-secondary)]">
             Pendiente indica que falta una nota. Pasa sobre el icono de detalle
             o púlsalo para ver el motivo.
           </p>

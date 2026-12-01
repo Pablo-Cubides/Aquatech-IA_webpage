@@ -141,13 +141,6 @@ export default function IAHerramientasPage() {
                       <PlayIcon />
                       Abrir módulo
                     </Link>
-                    <Link
-                      href="/ia/herramientas/como-funcionan-llm"
-                      className="inline-flex items-center gap-2 px-6 py-3 bg-[#0095FF] text-white rounded-lg font-semibold hover:bg-blue-600 transition-colors"
-                    >
-                      <DocIcon />
-                      Documentación
-                    </Link>
                   </div>
                 </div>
                 <div className="h-64 lg:h-full min-h-[400px] overflow-hidden order-1 lg:order-2 relative">
@@ -221,13 +214,6 @@ export default function IAHerramientasPage() {
                       <PlayIcon />
                       Abrir módulo
                     </Link>
-                    <Link
-                      href="/ia/herramientas/parametros-decodificacion"
-                      className="inline-flex items-center gap-2 px-6 py-3 bg-[#0095FF] text-white rounded-lg font-semibold hover:bg-blue-600 transition-colors"
-                    >
-                      <DocIcon />
-                      Documentación
-                    </Link>
                   </div>
                 </div>
               </div>
@@ -275,13 +261,6 @@ export default function IAHerramientasPage() {
                     >
                       <PlayIcon />
                       Abrir módulo
-                    </Link>
-                    <Link
-                      href="/ia/herramientas/filtrado-ia"
-                      className="inline-flex items-center gap-2 px-6 py-3 bg-[#0095FF] text-white rounded-lg font-semibold hover:bg-blue-600 transition-colors"
-                    >
-                      <DocIcon />
-                      Documentación
                     </Link>
                   </div>
                 </div>
@@ -355,13 +334,6 @@ export default function IAHerramientasPage() {
                       <PlayIcon />
                       Abrir módulo
                     </Link>
-                    <Link
-                      href="/ia/herramientas/visor-difusion"
-                      className="inline-flex items-center gap-2 px-6 py-3 bg-[#0095FF] text-white rounded-lg font-semibold hover:bg-blue-600 transition-colors"
-                    >
-                      <DocIcon />
-                      Documentación
-                    </Link>
                   </div>
                 </div>
               </div>
@@ -407,13 +379,6 @@ export default function IAHerramientasPage() {
                     >
                       <PlayIcon />
                       Explorar recursos
-                    </Link>
-                    <Link
-                      href="/ia/herramientas/papers-ia"
-                      className="inline-flex items-center gap-2 px-6 py-3 bg-[#0095FF] text-white rounded-lg font-semibold hover:bg-blue-600 transition-colors"
-                    >
-                      <DocIcon />
-                      Documentación
                     </Link>
                   </div>
                 </div>
@@ -481,13 +446,6 @@ export default function IAHerramientasPage() {
                     >
                       <PlayIcon />
                       Abrir módulo
-                    </Link>
-                    <Link
-                      href="/ia/herramientas/modelos-tendencia"
-                      className="inline-flex items-center gap-2 px-6 py-3 bg-[#0095FF] text-white rounded-lg font-semibold hover:bg-blue-600 transition-colors"
-                    >
-                      <DocIcon />
-                      Documentación
                     </Link>
                   </div>
                 </div>
@@ -737,19 +695,6 @@ function PlayIcon() {
       aria-hidden="true"
     >
       <path d="M8 5v14l11-7L8 5z" />
-    </svg>
-  );
-}
-
-function DocIcon() {
-  return (
-    <svg
-      className="w-5 h-5"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zM13 9h5v11H6V4h7v5z" />
     </svg>
   );
 }

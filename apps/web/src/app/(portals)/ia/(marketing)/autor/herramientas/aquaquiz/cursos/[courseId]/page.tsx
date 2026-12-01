@@ -1,4 +1,4 @@
-import { AquaQuizCourse } from "../../_components/teacher";
+import { AquaQuizCourse } from "@/components/autor-tools/aquaquiz/teacher";
 
 export default async function AquaQuizCoursePage({
   params,

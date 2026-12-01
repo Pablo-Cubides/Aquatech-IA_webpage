@@ -1,0 +1,74 @@
+/* Portal Ambiental: los componentes son los mismos; solo cambian sus superficies y tintas. */
+.aquaquiz-theme[data-portal="ambiental"] { background: #f8fafc; color: #0f172a; }
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#00C9DF]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#00EFFF]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#62EAF5]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#657188]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#66EAF5]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#70EBF5]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#73DCE8]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#748198]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#75BDFF]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#75F2FE]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#76EFFB]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#76F3FF]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#77839B]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#7C8AA1]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#7E93AC]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#7EEBF4]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#7F8BA0]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#8190A8]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#83BFC9]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#8491A8]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#8492A9]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#8593AA]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#8794AA]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#8B99B1]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#8C9BB7]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#8D9BB2]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#8EF5FF]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#8F9CB2]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#91A0B7]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#93A0B7]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#94A1B8]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#94A3BA]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#95A2B8]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#97A4BA]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#98A5BC]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#99A6BD]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#9BA8BF]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#9BF5FF]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#9DAAC1]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#9EAAC0]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#9EABC1]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#A2F7FF]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#A7FBFF]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#B8C5DD]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#B8FAFF]"] { color: #075985; }
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#A8F2D1]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#BCE8D8]"] { color: #065f46; }
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#AAB5CA]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#B6C2D7]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#C4D2E7]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#C5D1E3]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#CDD8EA]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#D3DDED]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#D4DEEF]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#DCE5F5]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#E3ECFA]"],
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#EAF3FF]"] { color: #334155; }
+.aquaquiz-theme[data-portal="ambiental"] [class~="text-[#FFD76E]"] { color: #854d0e; }
+.aquaquiz-theme[data-portal="ambiental"] .text-white,
+.aquaquiz-theme[data-portal="ambiental"] .text-slate-200,
+.aquaquiz-theme[data-portal="ambiental"] .text-cyan-100 { color: #0f172a; }
+.aquaquiz-theme[data-portal="ambiental"] .text-rose-100, .aquaquiz-theme[data-portal="ambiental"] .text-rose-200 { color: #9f1239; }
+.aquaquiz-theme[data-portal="ambiental"] .text-emerald-100, .aquaquiz-theme[data-portal="ambiental"] .text-emerald-200, .aquaquiz-theme[data-portal="ambiental"] .text-emerald-300 { color: #065f46; }
+.aquaquiz-theme[data-portal="ambiental"] [class*="bg-[#080A12]"] { background-color: #ffffff; }
+.aquaquiz-theme[data-portal="ambiental"] [class*="bg-[#090C14]"] { background-color: #ffffff; }
+.aquaquiz-theme[data-portal="ambiental"] [class*="bg-[#0A0D15]"] { background-color: #ffffff; }
+.aquaquiz-theme[data-portal="ambiental"] [class*="bg-[#10131E]"] { background-color: #ffffff; }
+.aquaquiz-theme[data-portal="ambiental"] [class*="bg-[#0B0E17]"] { background-color: #ffffff; }
+.aquaquiz-theme[data-portal="ambiental"] [class*="bg-[#101925]"] { background-color: #ffffff; }
+.aquaquiz-theme[data-portal="ambiental"] [class*="bg-[linear-gradient"] { background: #ffffff; }
+.aquaquiz-theme[data-portal="ambiental"] [class*="bg-white/"], .aquaquiz-theme[data-portal="ambiental"] [class*="bg-black/"] { background-color: #f1f5f9; }
+.aquaquiz-theme[data-portal="ambiental"] [class*="border-white/"] { border-color: #cbd5e1; }

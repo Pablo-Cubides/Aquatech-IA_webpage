@@ -1,0 +1,2 @@
+.grade-tool { --grade-bg: #020617; --grade-card: #0f172a; --grade-text: #f8fafc; --grade-secondary: #cbd5e1; --grade-accent: #a5f3fc; --grade-border: #475569; }
+.grade-tool[data-portal="ambiental"] { --grade-bg: #f8fafc; --grade-card: #fff; --grade-text: #0f172a; --grade-secondary: #475569; --grade-accent: #075985; --grade-border: #94a3b8; }

@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import {
   ActionButton,
-  AQUAQUIZ_ROOT,
+  useAquaQuizRoot,
   AquaQuizFrame,
   aquaFetch,
   EmptyState,
@@ -91,6 +91,7 @@ function dateLabel(value: string) {
 }
 
 export function AquaQuizDashboard() {
+  const aquaQuizRoot = useAquaQuizRoot();
   const { data: session } = useSession();
   const [authOpen, setAuthOpen] = useState(false);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -125,7 +126,7 @@ export function AquaQuizDashboard() {
         method: "POST",
         body: JSON.stringify({ title, groupName: group || "General" }),
       });
-      window.location.assign(`${AQUAQUIZ_ROOT}/cursos/${result.course.id}`);
+      window.location.assign(`${aquaQuizRoot}/cursos/${result.course.id}`);
     } catch (caught) {
       setError(messageOf(caught));
     } finally {
@@ -139,7 +140,7 @@ export function AquaQuizDashboard() {
       subtitle="Crea un curso, prepara preguntas y pasa asistencia mientras el grupo participa en vivo."
       action={
         <Link
-          href={`${AQUAQUIZ_ROOT}/entrar`}
+          href={`${aquaQuizRoot}/entrar`}
           className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#00EFFF]/30 bg-[#00EFFF]/10 px-4 py-2.5 text-sm font-bold text-[#B8FAFF] hover:bg-[#00EFFF]/15"
         >
           Tengo un PIN <ArrowRight size={16} />
@@ -188,7 +189,7 @@ export function AquaQuizDashboard() {
                 {courses.map((course) => (
                   <Link
                     key={course.id}
-                    href={`${AQUAQUIZ_ROOT}/cursos/${course.id}`}
+                    href={`${aquaQuizRoot}/cursos/${course.id}`}
                     className="group rounded-xl border border-white/[0.09] bg-[#0B0E17] p-4 transition hover:border-[#00C9DF]/55 hover:bg-[#101925] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00EFFF]"
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -283,7 +284,7 @@ export function AquaQuizDashboard() {
       <AuthModal
         isOpen={authOpen}
         onClose={() => setAuthOpen(false)}
-        theme="dark"
+        theme={aquaQuizRoot.startsWith("/ambiental/") ? "light" : "dark"}
       />
     </AquaQuizFrame>
   );
@@ -518,6 +519,7 @@ function QuestionEditor({
 }
 
 export function AquaQuizCourse({ courseId }: { courseId: string }) {
+  const aquaQuizRoot = useAquaQuizRoot();
   const router = useRouter();
   const [course, setCourse] = useState<Course | null>(null);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
@@ -679,7 +681,7 @@ export function AquaQuizCourse({ courseId }: { courseId: string }) {
           speedBonus,
         }),
       });
-      router.push(`${AQUAQUIZ_ROOT}/sesiones/${result.session.id}`);
+      router.push(`${aquaQuizRoot}/sesiones/${result.session.id}`);
     } catch (caught) {
       setError(messageOf(caught));
     } finally {
@@ -850,7 +852,7 @@ export function AquaQuizCourse({ courseId }: { courseId: string }) {
                         </p>
                       </div>
                       <Link
-                        href={`${AQUAQUIZ_ROOT}/clases/${meeting.id}`}
+                        href={`${aquaQuizRoot}/clases/${meeting.id}`}
                         className="inline-flex items-center gap-1 text-sm font-bold text-[#8EF5FF] hover:underline"
                       >
                         Ver reporte <ArrowRight size={15} />

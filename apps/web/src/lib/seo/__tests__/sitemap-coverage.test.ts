@@ -46,7 +46,7 @@ const EXCLUDED: Record<string, string> = {
   "/ia/autor/herramientas/ruleta-academica/juego": "pendiente: herramienta de aula",
   "/ia/autor/herramientas/proyectos-investigacion": "pendiente: herramienta del autor sin metadata propia",
   "/ia/autor/herramientas/proyectos-investigacion/[id]": "pendiente: herramienta del autor sin metadata propia",
-  "/ambiental/autor/herramientas/*": "espejo del Portal IA: la canonica apunta a /ia/autor/herramientas/* (consulta-nota y ruleta-academica redirigen 301 a /ia)",
+  "/ambiental/autor/herramientas/*": "herramientas de autor fuera del sitemap mediante noindex",
 };
 
 /** Rutas dinamicas y como las cubre el sitemap (por datos). */

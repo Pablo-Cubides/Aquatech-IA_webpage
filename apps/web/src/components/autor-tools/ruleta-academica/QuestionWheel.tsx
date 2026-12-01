@@ -45,7 +45,7 @@ const QuestionWheel = ({ questions }: QuestionWheelProps) => {
 
   useEffect(() => {
     const handleResize = () => {
-      setWheelSize(window.innerWidth < 768 ? 360 : 600);
+      setWheelSize(window.innerWidth < 768 ? Math.min(360, Math.max(200, window.innerWidth - 40)) : 600);
     };
     handleResize();
     window.addEventListener("resize", handleResize);
@@ -267,7 +267,7 @@ const QuestionWheel = ({ questions }: QuestionWheelProps) => {
         </div>
       </div>
 
-      <div className="flex justify-center gap-4 mt-6">
+      <div className="flex flex-wrap justify-center gap-4 mt-6">
         <button
           className="px-8 py-3 text-xl font-bold rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
@@ -322,8 +322,9 @@ const QuestionWheel = ({ questions }: QuestionWheelProps) => {
               </h2>
               <button
                 ref={closeButtonRef}
-                className="text-white/80 hover:text-white px-3 py-1 rounded-md"
-                style={{ backgroundColor: "rgba(255,255,255,0.1)" }}
+                className="px-3 py-1 rounded-md"
+                aria-label="Cerrar pregunta"
+                style={{ color: "var(--text-primary)", backgroundColor: "rgba(128,128,128,0.15)" }}
                 onClick={() => setIsModalOpen(false)}
               >
                 ✕
@@ -337,7 +338,7 @@ const QuestionWheel = ({ questions }: QuestionWheelProps) => {
                 {selectedQuestion}
               </p>
             </div>
-            <div className="mt-6 flex gap-3 justify-end">
+            <div className="mt-6 flex flex-wrap gap-3 justify-end">
               <button
                 className="px-4 py-2 rounded-lg font-semibold disabled:opacity-50"
                 style={{

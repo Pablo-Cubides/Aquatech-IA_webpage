@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ToolWordmark } from "@/components/autor-tools/ToolWordmark";
 import { usePortalTheme } from "@/lib/hooks/usePortalTheme";
 import { validateGroupNames } from "./lib/utils";
 import { ThemeToggle } from "./components/ThemeToggle";
@@ -79,14 +80,10 @@ export default function ConfigurationPage() {
             <img
               src="/images/logo-aquatech.png"
               alt="Aquatech Logo"
-              className="h-10 md:h-12 w-auto brightness-0 invert opacity-80"
+              className="aula-score-brand-icon h-10 md:h-12 w-auto"
             />
             <div className="h-8 w-[1px] bg-white/20"></div>
-            <img
-              src="/images/portal-ia/autor/aula-score.png"
-              alt="Aula Score"
-              className="h-14 md:h-20 w-auto object-contain"
-            />
+            <ToolWordmark name="Aula Score" className="text-[color:var(--wordmark-color)]" />
           </div>
           <div className="h-1 w-32 bg-gradient-to-r from-primary-color via-success-color to-primary-color rounded-full blur-[1px]"></div>
         </div>

@@ -1,4 +1,4 @@
-import { AquaQuizJoin } from "../_components/session";
+import { AquaQuizJoin } from "@/components/autor-tools/aquaquiz/session";
 
 export default function AquaQuizJoinPage() {
   return <AquaQuizJoin />;
