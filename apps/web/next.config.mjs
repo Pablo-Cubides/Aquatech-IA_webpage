@@ -257,6 +257,9 @@ const nextConfig = {
         destination: "/ia",
         permanent: true,
       },
+      // Las versiones por portal duplicaban la pagina comun de enlaces.
+      { source: "/ia/links", destination: "/links", permanent: true },
+      { source: "/ambiental/links", destination: "/links", permanent: true },
       // /ia/productos era un catalogo de productos que nunca existieron (CONT-011, 2026-11-21).
       {
         source: "/ia/productos",

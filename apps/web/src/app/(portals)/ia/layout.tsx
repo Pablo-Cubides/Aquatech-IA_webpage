@@ -4,9 +4,9 @@ import FooterIA from "../../../components/nav/FooterIA";
 import { SITE_URL, DEFAULT_LOCALE, TWITTER_HANDLE } from "@/lib/site-config";
 
 export const metadata: Metadata = {
-  title: "Portal de Inteligencia Artificial | Modelos, Herramientas y Cursos",
+  title: "Portal de Inteligencia Artificial | Modelos, Herramientas y Blog",
   description:
-    "Explora modelos generativos, visualizaciones y herramientas prácticas de inteligencia artificial aplicadas al agua y ambiente. Productos, blog, cursos y recursos especializados para profesionales.",
+    "Explora modelos generativos, visualizaciones y herramientas prácticas de inteligencia artificial aplicadas al agua y ambiente. Herramientas, blog y recursos especializados para profesionales.",
   keywords: [
     "inteligencia artificial",
     "IA",

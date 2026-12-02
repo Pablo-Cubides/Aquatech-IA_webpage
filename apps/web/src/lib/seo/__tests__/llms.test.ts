@@ -7,11 +7,12 @@ vi.mock("@/lib/services/blog-store", () => ({
   getStoredArticlesSync: () => [],
 }));
 
-import { getAllArticles } from "@/lib/blog-articles";
+import { getAllArticles, getStaticArticles } from "@/lib/blog-articles";
 import { getToolsByPortal } from "@/lib/services/tools-registry";
 import { toPlainText } from "@/lib/text/plain-text";
 import { TOOL_SPECS } from "../tool-specs";
-import { buildLlmsFullTxt, buildLlmsTxt } from "../llms";
+import { buildLlmsFullTxt, buildLlmsTxt, renderArticle } from "../llms";
+import { GET as getLlms } from "@/app/llms.txt/route";
 
 const BASE = "https://aquatechia.com";
 
@@ -85,6 +86,36 @@ describe("llms.txt y llms-full.txt", () => {
       }
     }
     expect(index).toContain("Para citar, usa la URL canónica sin `.md`");
+  });
+
+  it("el endpoint conserva completas las descripciones de todas las herramientas", async () => {
+    const response = await getLlms();
+    expect(response.status).toBe(200);
+    const text = await response.text();
+    for (const portal of ["ia", "ambiental"] as const) {
+      for (const tool of getToolsByPortal(portal)) {
+        expect(text).toContain(`- [${toPlainText(tool.name)}](${BASE}${tool.url}): ${toPlainText(tool.description)}`);
+      }
+    }
+  });
+
+  it("conserva la fecha al final de una referencia larga en articulo y documento completo", () => {
+    const article = getStaticArticles("ambiental").find((item) => item.slug === "superpoder-borra-cafe-limpiar-agua");
+    const description = article?.references?.[0]?.description;
+    if (!article || !description) throw new Error("Falta la referencia de la borra de café");
+    expect(description.length).toBeGreaterThan(300);
+    expect(description).toContain("Consultado el 2026-11-21.");
+    expect(renderArticle(article, "ambiental", BASE)).toContain(description);
+    expect(full).toContain(description);
+  });
+
+  it("trunca resúmenes largos por palabras e indica que están incompletos", () => {
+    const article = getStaticArticles("ia")[0];
+    const excerpt = `${"palabra ".repeat(75)}extraordinaria final`;
+    const output = renderArticle({ ...article, excerpt }, "ia", BASE);
+    const summary = output.split(String.fromCharCode(10)).find((line) => line.startsWith("Resumen: ")) ?? "";
+    expect(summary).toMatch(/palabra…$/);
+    expect(summary).not.toContain("extraord");
   });
 
   it("llms.txt es un indice breve que apunta a llms-full.txt", () => {

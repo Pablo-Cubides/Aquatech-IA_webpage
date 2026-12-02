@@ -21,7 +21,15 @@ type Portal = "ia" | "ambiental";
 const PORTALS: Portal[] = ["ia", "ambiental"];
 const PORTAL_NAME: Record<Portal, string> = { ia: "Portal IA", ambiental: "Portal Ambiental" };
 
-const oneLine = (text: string | undefined, max = 400) => toPlainText(text).slice(0, max);
+const oneLine = (text: string | undefined, max = 400) => {
+  const plain = toPlainText(text);
+  if (plain.length <= max) return plain;
+  const cut = plain.slice(0, max);
+  const boundary = cut.lastIndexOf(" ");
+  const firstWordEnd = plain.indexOf(" ");
+  const prefix = boundary > 0 ? cut.slice(0, boundary) : plain.slice(0, firstWordEnd < 0 ? plain.length : firstWordEnd);
+  return `${prefix.replace(/[\s,;:.]+$/, "")}…`;
+};
 
 /** Desplaza los encabezados Markdown del contenido `by` niveles hacia abajo (maximo h6) para que cuelguen del titulo del articulo. */
 function shiftHeadings(markdown: string, by: number): string {
@@ -89,7 +97,7 @@ export function renderArticle(article: BlogArticle, portal: Portal, baseUrl: str
   if (article.references?.length) {
     out.push("#### Referencias", "");
     for (const ref of article.references) {
-      const detail = ref.description ? ` — ${oneLine(ref.description, 300)}` : "";
+      const detail = ref.description ? ` — ${toPlainText(ref.description)}` : "";
       out.push(`- ${toPlainText(ref.title)} (${toPlainText(ref.source)}): ${ref.url}${detail}`);
     }
     out.push("");
@@ -148,7 +156,7 @@ export async function buildLlmsTxt(baseUrl: string): Promise<string> {
   ];
   for (const portal of PORTALS) {
     for (const tool of getToolsByPortal(portal)) {
-      lines.push(`- [${toPlainText(tool.name)}](${baseUrl}${tool.url}): ${oneLine(tool.description, 140)}`);
+      lines.push(`- [${toPlainText(tool.name)}](${baseUrl}${tool.url}): ${toPlainText(tool.description)}`);
     }
   }
   for (const portal of PORTALS) {
