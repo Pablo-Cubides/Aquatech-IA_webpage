@@ -10,7 +10,7 @@ overrides:
   glob@>=9.0.0 <=14.0.5: 14.0.6
   cross-spawn@>=7.0.0 <7.1.0: 7.1.0
   minimatch@<11.0.8: 11.0.8
-  websocket-driver@<0.8.1: 0.8.1
+  websocket-driver@<0.8.2: 0.8.2
   ws@>=8.0.0 <8.23.0: 8.23.0
   terser@>=5.0.0 <5.51.3: 5.51.3
   uuid@>=9 <10: 11.1.1
@@ -5494,7 +5494,7 @@ packages:
     resolution: {integrity: sha512-CzbClwlXAuiRQAlUyfqPgvPoNKTckTPGfwZV4ZdAhVcP2lh9KUxJg2b5GkE7XbjKQ3YJnQ9z6D9ntLAlB+tP8g==}
     engines: {node: '>=0.8.0'}
     dependencies:
-      websocket-driver: 0.8.1
+      websocket-driver: 0.8.2
     dev: false
 
   /fdir@6.5.0(picomatch@4.0.7):
@@ -9768,8 +9768,8 @@ packages:
       - uglify-js
     dev: false
 
-  /websocket-driver@0.8.1:
-    resolution: {integrity: sha512-Pp2Dio/XE6xCI5if9noFTRpnFsHI6g/bC2IPzKWWtjHodk9v8v8xOHE/XQl64fLiNuJlDSK7gsFdVB+W08Z7Zw==}
+  /websocket-driver@0.8.2:
+    resolution: {integrity: sha512-ibgpDbtuNYeh1AAm5iJvtGDMKMFGytmQ5wT7Ti6idUI/qbuITYxkyrHVEYNpl58VBbjvlGz3eNFKStiuZGuLNg==}
     engines: {node: '>=0.10.0'}
     dependencies:
       http-parser-js: 0.5.10

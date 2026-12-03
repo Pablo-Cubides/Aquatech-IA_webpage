@@ -5,11 +5,11 @@ import { NextRequest } from "next/server";
  * SEC-004b (ADR-0016): publicar por la API exige el contrato canónico; los borradores siguen siendo
  * laxos; editar un artículo ya publicado solo exige lo que el PATCH toca.
  */
-const { authorizeMock, createMock, updateMock, getStoredMock } = vi.hoisted(() => ({
+const { authorizeMock, createMock, updateMock, getStoredStrictMock } = vi.hoisted(() => ({
   authorizeMock: vi.fn(),
   createMock: vi.fn(),
   updateMock: vi.fn(),
-  getStoredMock: vi.fn(),
+  getStoredStrictMock: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -19,7 +19,7 @@ vi.mock("@ia-next/database", () => ({ prisma: {} }));
 vi.mock("@/lib/services/blog-store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/services/blog-store")>()),
   createStoredArticle: createMock,
-  getStoredArticles: getStoredMock,
+  getStoredArticlesStrict: getStoredStrictMock,
   updateStoredArticle: updateMock,
   deleteStoredArticle: vi.fn(),
 }));
@@ -73,7 +73,7 @@ beforeEach(() => {
   authorizeMock.mockResolvedValue({ ok: true, via: "agent" });
   createMock.mockResolvedValue({ portal: "ia", slug: "x" });
   updateMock.mockResolvedValue({ portal: "ia", slug: "x" });
-  getStoredMock.mockResolvedValue([legacy]);
+  getStoredStrictMock.mockResolvedValue([legacy]);
 });
 
 describe("POST: publicar exige el contrato canónico", () => {
@@ -121,7 +121,7 @@ describe("POST: publicar exige el contrato canónico", () => {
 
 describe("PATCH: el resultado visible cumple el contrato", () => {
   it("reanudar (PAUSED -> PUBLISHED) un artículo con 2 etiquetas se rechaza y dice por qué", async () => {
-    getStoredMock.mockResolvedValue([{ ...legacy, status: "PAUSED" }]);
+    getStoredStrictMock.mockResolvedValue([{ ...legacy, status: "PAUSED" }]);
     const response = await PATCH(req("PATCH", { status: "PUBLISHED" }), ctx("abc123"));
     const body = await response.json();
     expect(response.status).toBe(400);
@@ -130,9 +130,9 @@ describe("PATCH: el resultado visible cumple el contrato", () => {
   });
 
   it("mientras está en pausa se pueden corregir las etiquetas y después reanudarlo", async () => {
-    getStoredMock.mockResolvedValue([{ ...legacy, status: "PAUSED" }]);
+    getStoredStrictMock.mockResolvedValue([{ ...legacy, status: "PAUSED" }]);
     expect((await PATCH(req("PATCH", { tags: ["a", "b", "c"] }), ctx("abc123"))).status).toBe(200);
-    getStoredMock.mockResolvedValue([{ ...legacy, status: "PAUSED", tags: ["a", "b", "c"] }]);
+    getStoredStrictMock.mockResolvedValue([{ ...legacy, status: "PAUSED", tags: ["a", "b", "c"] }]);
     expect((await PATCH(req("PATCH", { status: "PUBLISHED" }), ctx("abc123"))).status).toBe(200);
   });
 
@@ -151,7 +151,7 @@ describe("PATCH: el resultado visible cumple el contrato", () => {
   });
 
   it("un artículo que no existe pasa al almacén (que responde 404)", async () => {
-    getStoredMock.mockResolvedValue([]);
+    getStoredStrictMock.mockResolvedValue([]);
     updateMock.mockResolvedValue(null);
     expect((await PATCH(req("PATCH", { status: "PUBLISHED" }), ctx("nope"))).status).toBe(404);
   });
@@ -173,7 +173,7 @@ describe("PATCH: el resultado visible cumple el contrato", () => {
   });
 
   it("SEC-005b: el mismo texto corto sobre un borrador se acepta (laxo)", async () => {
-    getStoredMock.mockResolvedValue([{ ...legacy, status: "DRAFT" }]);
+    getStoredStrictMock.mockResolvedValue([{ ...legacy, status: "DRAFT" }]);
     expect((await PATCH(req("PATCH", { content: "## Intro\ntexto" }), ctx("abc123"))).status).toBe(200);
   });
 });

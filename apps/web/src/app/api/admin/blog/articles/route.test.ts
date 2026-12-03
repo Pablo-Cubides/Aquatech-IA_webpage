@@ -1,28 +1,30 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-const { authorizeMock, createMock, updateMock } = vi.hoisted(() => ({
+const { authorizeMock, createMock, updateMock, getStoredStrictMock, getStaticArticlesMock } = vi.hoisted(() => ({
   authorizeMock: vi.fn(),
   createMock: vi.fn(),
   updateMock: vi.fn(),
+  getStoredStrictMock: vi.fn(),
+  getStaticArticlesMock: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/security/blog-admin-auth", () => ({ authorizeBlogAdmin: authorizeMock }));
-vi.mock("@/lib/blog-articles", () => ({ getAllArticles: vi.fn() }));
+vi.mock("@/lib/blog-articles", () => ({ getAllArticles: vi.fn(), getStaticArticles: getStaticArticlesMock }));
 vi.mock("@ia-next/database", () => ({ prisma: {} }));
 // Las funciones puras del store (valores por defecto, markdown, estado) son las reales: la validación
 // de publicación (SEC-004b) las usa. Solo se sustituyen las que tocan la base de datos.
 vi.mock("@/lib/services/blog-store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/services/blog-store")>()),
   createStoredArticle: createMock,
-  getStoredArticles: vi.fn().mockResolvedValue([]),
+  getStoredArticlesStrict: getStoredStrictMock,
   updateStoredArticle: updateMock,
   deleteStoredArticle: vi.fn(),
 }));
 
 import { PATCH } from "./[id]/route";
-import { POST } from "./route";
+import { GET, POST } from "./route";
 
 const req = (method: string, body: unknown, raw = false) =>
   new NextRequest("http://localhost/api/admin/blog/articles", {
@@ -48,10 +50,27 @@ const validPost = {
   tags: ["a", "b", "c"],
 };
 
+const existingArticle = {
+  id: "abc123",
+  ...validPost,
+  slug: "articulo-prueba",
+  category: "Inteligencia Artificial",
+  date: "2025-01-01",
+  readTime: 1,
+  heroImage: "/images/portal-ia/blog/llm-transformers-architecture.jpg",
+  author: { name: "Pablo", avatar: "/a.png", bio: "bio" },
+  status: "DRAFT",
+  source: "ADMIN",
+  publishedAt: "2025-01-01T00:00:00.000Z",
+  createdAt: "2025-01-01T00:00:00.000Z",
+  updatedAt: "2025-01-01T00:00:00.000Z",
+};
+
 describe("POST /api/admin/blog/articles", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     authorizeMock.mockResolvedValue({ ok: true, via: "session" });
+    getStoredStrictMock.mockResolvedValue([existingArticle]);
     createMock.mockResolvedValue({ portal: "ia", slug: "un-articulo" });
   });
 
@@ -118,6 +137,7 @@ describe("PATCH /api/admin/blog/articles/[id]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     authorizeMock.mockResolvedValue({ ok: true, via: "session" });
+    getStoredStrictMock.mockResolvedValue([existingArticle]);
     updateMock.mockResolvedValue({ portal: "ia", slug: "x" });
   });
 
@@ -154,5 +174,58 @@ describe("PATCH /api/admin/blog/articles/[id]", () => {
       nextArticle: { slug: "otro", title: "Otro" },
     };
     expect((await PATCH(req("PATCH", body), ctx("abc123"))).status).toBe(200);
+  });
+
+  it("rechaza actualizar artículos CODE aunque se invoque el endpoint directamente", async () => {
+    getStoredStrictMock.mockResolvedValue([{ ...existingArticle, source: "CODE" }]);
+    const response = await PATCH(req("PATCH", { title: "Cambio" }), ctx("abc123"));
+    expect(response.status).toBe(400);
+    expect(updateMock).not.toHaveBeenCalled();
+  });
+
+  it("devuelve 503 si PostgreSQL falla y no anuncia un guardado local", async () => {
+    updateMock.mockRejectedValue(new Error("database unavailable"));
+    const response = await PATCH(req("PATCH", { status: "PAUSED" }), ctx("abc123"));
+    const body = await response.json();
+    expect(response.status).toBe(503);
+    expect(body.error).toContain("No se pudo confirmar el guardado");
+  });
+});
+
+describe("GET /api/admin/blog/articles", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    authorizeMock.mockResolvedValue({ ok: true, via: "session" });
+  });
+
+  it("incluye artículos CODE cuando includeCode=true sin duplicar slugs dinámicos", async () => {
+    getStoredStrictMock.mockResolvedValue([existingArticle]);
+    getStaticArticlesMock.mockReturnValue([{
+      ...validPost,
+      title: "Artículo CODE de prueba",
+      slug: "articulo-code",
+      category: "Inteligencia Artificial",
+      date: "2025-02-01",
+      readTime: 2,
+      heroImage: "/images/code.png",
+      author: { name: "Autora", avatar: "/a.png", bio: "bio" },
+    }]);
+
+    const response = await GET(new NextRequest("http://localhost/api/admin/blog/articles?portal=ia&includeCode=true"));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.articles).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: "code_ia_articulo-code", source: "CODE", status: "PUBLISHED" }),
+      expect.objectContaining({ id: "abc123", source: "ADMIN" }),
+    ]));
+    expect(getStaticArticlesMock).toHaveBeenCalledWith("ia");
+  });
+
+  it("informa si falla la base en vez de presentar artículos de respaldo como lista completa", async () => {
+    getStoredStrictMock.mockRejectedValue(new Error("database unavailable"));
+    const response = await GET(new NextRequest("http://localhost/api/admin/blog/articles?includeCode=true"));
+    expect(response.status).toBe(503);
+    expect((await response.json()).error).toContain("desde PostgreSQL");
   });
 });

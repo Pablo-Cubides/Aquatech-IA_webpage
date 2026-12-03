@@ -1,0 +1,351 @@
+"use client";
+// Client-side hooks and interactive draft editing require this component to run on the client.
+
+import { useMemo, useState } from "react";
+import { AlertCircle, Check, LoaderCircle, RotateCcw, X } from "lucide-react";
+import { applyArticleReviewProposal, buildArticleEditPatch, findArticleReviewCandidates, type ArticleReviewCandidate, type ArticleReviewResult, type ProposalSearch } from "@/lib/admin/article-editing";
+import { ARTICLE_REVIEW_GUIDES } from "@/lib/admin/article-review-guides";
+
+export type EditableContent = {
+  introduction: string;
+  sections: Array<{
+    id: string;
+    title: string;
+    content: string;
+    subsections?: Array<{ id: string; title: string; content: string }>;
+    image?: string;
+    callout?: { type: "info" | "warning" | "success"; title: string; content: string };
+    [key: string]: unknown;
+  }>;
+  conclusion?: string;
+  [key: string]: unknown;
+};
+
+type Reference = { title: string; url: string; source: string; description?: string };
+type Fields = { title: string; excerpt: string; content: EditableContent | string; references?: Reference[] };
+
+export type EditableArticleRecord = {
+  id: string;
+  slug: string;
+  portal: "ia" | "ambiental";
+  title: string;
+  excerpt: string;
+  content: EditableContent | string;
+  references?: Reference[];
+  source?: "AGENT" | "ADMIN" | "CODE";
+};
+
+type TextChange = { path: string; before: string; after: string };
+
+function collectChanges(before: unknown, after: unknown, path: string): TextChange[] {
+  if (before === after) return [];
+  if (typeof before === "string" && typeof after === "string") return [{ path, before, after }];
+  if (Array.isArray(before) && Array.isArray(after)) {
+    return Array.from({ length: Math.max(before.length, after.length) }, (_, index) =>
+      collectChanges(before[index], after[index], `${path}[${index + 1}]`),
+    ).flat();
+  }
+  if (before && after && typeof before === "object" && typeof after === "object") {
+    const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+    return [...keys].flatMap((key) =>
+      collectChanges(
+        (before as Record<string, unknown>)[key],
+        (after as Record<string, unknown>)[key],
+        `${path}.${key}`,
+      ),
+    );
+  }
+  return [{ path, before: JSON.stringify(before) ?? "(vacío)", after: JSON.stringify(after) ?? "(vacío)" }];
+}
+
+function fieldClass() {
+  return "mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none";
+}
+
+export default function ArticleEditModal({
+  article,
+  onClose,
+  onSaved,
+}: {
+  article: EditableArticleRecord;
+  onClose: () => void;
+  onSaved: (article: EditableArticleRecord) => void;
+}) {
+  const initial = useMemo<Fields>(() => ({
+    title: article.title,
+    excerpt: article.excerpt,
+    content: structuredClone(article.content),
+    references: article.references ? structuredClone(article.references) : undefined,
+  }), [article]);
+  const [original, setOriginal] = useState<Fields>(() => structuredClone(initial));
+  const [edited, setEdited] = useState<Fields>(() => structuredClone(initial));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [reviewResults, setReviewResults] = useState<Record<string, ArticleReviewResult>>({});
+  const [proposalSearches, setProposalSearches] = useState<Record<string, ProposalSearch>>({});
+  const [selectedCandidates, setSelectedCandidates] = useState<Record<string, string>>({});
+  const [confirmingSave, setConfirmingSave] = useState(false);
+  const guide = ARTICLE_REVIEW_GUIDES.find((item) => item.portal === article.portal && item.slug === article.slug);
+  const patch = useMemo(() => buildArticleEditPatch(original, edited), [original, edited]);
+  const changes = useMemo(() => collectChanges(original, edited, "Artículo"), [original, edited]);
+  const content = edited.content;
+
+  const changeContent = (transform: (value: Fields["content"]) => Fields["content"]) => {
+    setEdited((current) => ({ ...current, content: transform(current.content) }));
+  };
+  const changeSection = (index: number, key: "title" | "content", value: string) => {
+    changeContent((current) => {
+      if (typeof current === "string") return current;
+      const sections = current.sections.map((section, sectionIndex) =>
+        sectionIndex === index ? { ...section, [key]: value } : section,
+      );
+      return { ...current, sections };
+    });
+  };
+  const searchProposal = (proposalId: string) => {
+    const proposal = guide?.changes.find((item) => item.id === proposalId);
+    if (!proposal) return;
+    const search = findArticleReviewCandidates(original, proposal);
+    setProposalSearches((current) => ({ ...current, [proposalId]: search }));
+    setSelectedCandidates((current) => ({ ...current, [proposalId]: search.status === "unique" ? search.candidates[0]?.id ?? "" : "" }));
+    setReviewResults((current) => ({ ...current, [proposalId]: { id: proposalId, status: search.status, matches: search.candidates.length } }));
+    setNotice(null);
+    setError(null);
+  };
+  const applyProposal = (proposalId: string) => {
+    const proposal = guide?.changes.find((item) => item.id === proposalId);
+    const search = proposalSearches[proposalId];
+    const selectedId = selectedCandidates[proposalId];
+    const candidate: ArticleReviewCandidate | undefined = search?.candidates.find((item) => item.id === selectedId);
+    if (!proposal || !candidate) {
+      setError("Selecciona un fragmento del registro original antes de aplicar la propuesta.");
+      return;
+    }
+    const result = applyArticleReviewProposal(edited, proposal, candidate);
+    if (!result.ok) {
+      setReviewResults((current) => ({ ...current, [proposalId]: { id: proposalId, status: result.reason, matches: result.matches } }));
+      setError("El fragmento original cambió o ya no aparece de forma única en el borrador; no se aplicó esta propuesta.");
+      return;
+    }
+    setEdited(result.value as Fields);
+    setReviewResults((current) => ({ ...current, [proposalId]: { id: proposalId, status: "applied", matches: 1 } }));
+    setError(null);
+    setNotice("Propuesta aplicada solo al borrador local. Revisa el diff; no se ha guardado nada.");
+  };
+  const restoreOriginal = () => {
+    setEdited(structuredClone(original));
+    setReviewResults({});
+    setProposalSearches({});
+    setSelectedCandidates({});
+    setConfirmingSave(false);
+    setError(null);
+    setNotice("Se restauró el contenido cargado; aún no se ha guardado nada.");
+  };
+  const save = async () => {
+    if (Object.keys(patch).length === 0) return;
+    setSaving(true);
+    setConfirmingSave(false);
+    setError(null);
+    setNotice(null);
+    try {
+      const response = await fetch(`/api/admin/blog/articles/${article.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "No se pudo guardar el artículo.");
+      const saved = result.article as EditableArticleRecord;
+      setOriginal({
+        title: saved.title,
+        excerpt: saved.excerpt,
+        content: structuredClone(saved.content),
+        references: saved.references ? structuredClone(saved.references) : undefined,
+      });
+      setEdited({
+        title: saved.title,
+        excerpt: saved.excerpt,
+        content: structuredClone(saved.content),
+        references: saved.references ? structuredClone(saved.references) : undefined,
+      });
+      onSaved(saved);
+      setReviewResults({});
+      setProposalSearches({});
+      setSelectedCandidates({});
+      setNotice("Guardado en PostgreSQL.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No se pudo guardar el artículo.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm" role="presentation">
+      <section
+        aria-labelledby="article-edit-title"
+        aria-modal="true"
+        className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl"
+        role="dialog"
+      >
+        <header className="flex items-start justify-between gap-4 border-b border-slate-800 p-5">
+          <div>
+            <h2 id="article-edit-title" className="text-xl font-bold text-white">Editar artículo dinámico</h2>
+            <p className="mt-1 text-xs text-slate-400">/{article.portal}/blog/{article.slug} · solo se guardan los campos modificados</p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Cerrar editor" className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white"><X className="h-5 w-5" /></button>
+        </header>
+
+        <div className="grid min-h-0 flex-1 gap-0 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_350px]">
+          <div className="space-y-5 p-5">
+            <label className="block text-sm font-medium text-slate-200">
+              Título
+              <input className={fieldClass()} maxLength={200} value={edited.title} onChange={(event) => setEdited((current) => ({ ...current, title: event.target.value }))} />
+            </label>
+            <label className="block text-sm font-medium text-slate-200">
+              Extracto
+              <textarea className={fieldClass()} rows={3} maxLength={500} value={edited.excerpt} onChange={(event) => setEdited((current) => ({ ...current, excerpt: event.target.value }))} />
+            </label>
+
+            {typeof content === "string" ? (
+              <label className="block text-sm font-medium text-slate-200">
+                Contenido Markdown
+                <p className="mt-1 text-xs font-normal text-amber-300">Este registro está guardado como Markdown de texto; se conserva el formato.</p>
+                <textarea className={`${fieldClass()} font-mono`} rows={18} value={content} onChange={(event) => changeContent(() => event.target.value)} />
+              </label>
+            ) : (
+              <div className="space-y-4">
+                <label className="block text-sm font-medium text-slate-200">
+                  Introducción
+                  <textarea className={fieldClass()} rows={5} value={content.introduction} onChange={(event) => changeContent((current) => typeof current === "string" ? current : { ...current, introduction: event.target.value })} />
+                </label>
+                {content.sections.map((section, index) => (
+                  <fieldset key={`${section.id}-${index}`} className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/50 p-4">
+                    <legend className="px-2 text-sm font-semibold text-emerald-300">Sección {index + 1}</legend>
+                    <label className="block text-sm text-slate-200">Encabezado<input className={fieldClass()} value={section.title} onChange={(event) => changeSection(index, "title", event.target.value)} /></label>
+                    <label className="block text-sm text-slate-200">Texto / Markdown<textarea className={`${fieldClass()} font-mono`} rows={8} value={section.content} onChange={(event) => changeSection(index, "content", event.target.value)} /></label>
+                    {section.subsections?.map((subsection, subsectionIndex) => (
+                      <div key={subsection.id} className="space-y-2 rounded-lg border border-slate-800 p-3">
+                        <p className="text-xs font-semibold text-slate-400">Subsección {subsectionIndex + 1}</p>
+                        <label className="block text-sm text-slate-200">Encabezado<input className={fieldClass()} value={subsection.title} onChange={(event) => changeContent((current) => typeof current === "string" ? current : ({ ...current, sections: current.sections.map((item, itemIndex) => itemIndex !== index ? item : ({ ...item, subsections: item.subsections?.map((sub, subIndex) => subIndex === subsectionIndex ? { ...sub, title: event.target.value } : sub) })) }))} /></label>
+                        <label className="block text-sm text-slate-200">Texto / Markdown<textarea className={`${fieldClass()} font-mono`} rows={4} value={subsection.content} onChange={(event) => changeContent((current) => typeof current === "string" ? current : ({ ...current, sections: current.sections.map((item, itemIndex) => itemIndex !== index ? item : ({ ...item, subsections: item.subsections?.map((sub, subIndex) => subIndex === subsectionIndex ? { ...sub, content: event.target.value } : sub) })) }))} /></label>
+                      </div>
+                    ))}
+                    {section.callout && (
+                      <div className="space-y-2 rounded-lg border border-amber-700/50 bg-amber-950/20 p-3">
+                        <p className="text-xs font-semibold text-amber-300">Recuadro destacado · {section.callout.type}</p>
+                        <label className="block text-sm text-slate-200">Título<input className={fieldClass()} value={section.callout.title} onChange={(event) => changeContent((current) => typeof current === "string" ? current : ({ ...current, sections: current.sections.map((item, itemIndex) => itemIndex === index && item.callout ? { ...item, callout: { ...item.callout, title: event.target.value } } : item) }))} /></label>
+                        <label className="block text-sm text-slate-200">Texto<textarea className={fieldClass()} rows={3} value={section.callout.content} onChange={(event) => changeContent((current) => typeof current === "string" ? current : ({ ...current, sections: current.sections.map((item, itemIndex) => itemIndex === index && item.callout ? { ...item, callout: { ...item.callout, content: event.target.value } } : item) }))} /></label>
+                      </div>
+                    )}
+                    {section.image && <p className="text-xs text-slate-500">Imagen preservada: {section.image}</p>}
+                  </fieldset>
+                ))}
+                {content.conclusion !== undefined && (
+                  <label className="block text-sm font-medium text-slate-200">
+                    Conclusión
+                    <textarea className={fieldClass()} rows={4} value={content.conclusion} onChange={(event) => changeContent((current) => typeof current === "string" ? current : { ...current, conclusion: event.target.value })} />
+                  </label>
+                )}
+              </div>
+            )}
+
+            <section className="space-y-3 border-t border-slate-800 pt-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold text-slate-200">Referencias ({edited.references?.length ?? 0})</h3>
+                <button type="button" className="text-xs text-emerald-300 hover:text-emerald-200" onClick={() => setEdited((current) => ({ ...current, references: [...(current.references ?? []), { title: "", url: "", source: "" }] }))}>Añadir referencia</button>
+              </div>
+              {(edited.references ?? []).map((reference, index) => (
+                <fieldset key={`ref-${index}`} className="grid gap-2 rounded-lg border border-slate-800 p-3 sm:grid-cols-2">
+                  <legend className="px-2 text-xs text-slate-400">Referencia {index + 1}</legend>
+                  {(["title", "source", "url", "description"] as const).map((key) => (
+                    <label key={key} className="block text-xs text-slate-400">{key === "title" ? "Título" : key === "source" ? "Fuente" : key === "url" ? "URL" : "Descripción"}
+                      <input className={fieldClass()} value={reference[key] ?? ""} onChange={(event) => setEdited((current) => ({ ...current, references: (current.references ?? []).map((item, itemIndex) => itemIndex === index ? { ...item, [key]: event.target.value } : item) }))} />
+                    </label>
+                  ))}
+                  <button type="button" className="text-left text-xs text-red-300 hover:text-red-200 sm:col-span-2" onClick={() => setEdited((current) => ({ ...current, references: (current.references ?? []).filter((_, itemIndex) => itemIndex !== index) }))}>Quitar esta referencia</button>
+                </fieldset>
+              ))}
+            </section>
+          </div>
+
+          <aside className="space-y-4 border-t border-slate-800 bg-slate-950/60 p-5 lg:border-l lg:border-t-0">
+            {guide && (
+              <section className="space-y-3 rounded-xl border border-cyan-800/60 bg-cyan-950/20 p-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-cyan-300">Guía de Redacción</p>
+                  <h3 className="mt-1 font-semibold text-white">{guide.title}</h3>
+                </div>
+                <ul className="space-y-2 text-xs leading-relaxed text-slate-300">
+                  {guide.changes.map((item) => {
+                    const result = reviewResults[item.id];
+                    const search = proposalSearches[item.id];
+                    const candidates = search?.candidates ?? [];
+                    const selectedId = selectedCandidates[item.id] ?? "";
+                    const selectedCandidate = candidates.find((candidate) => candidate.id === selectedId);
+                    const stateLabel = result?.status === "applied" ? "Aplicado localmente" : result?.status === "missing" ? "Conflicto: fragmento no localizado" : result?.status === "ambiguous" ? `Conflicto: ${result.matches} candidatos` : result?.status === "unsafe" ? "Conflicto: no delimitable con seguridad" : result?.status === "unique" ? "Ubicación única localizada" : result?.status === "pending" || item.status === "pending_source" ? "Pendiente de fuente" : "Pendiente de vincular";
+                    const tone = result?.status === "applied" || result?.status === "unique" ? "text-emerald-300" : result?.status === "missing" || result?.status === "ambiguous" || result?.status === "unsafe" || result?.status === "pending" ? "text-amber-300" : "text-cyan-300";
+                    return <li key={item.id} className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
+                      <p className="font-semibold text-white">{item.label} <span className={tone}>{stateLabel}</span></p>
+                      <p className="mt-1">{item.rationale}</p>
+                      <details className="mt-2 rounded border border-slate-800 p-2">
+                        <summary className="cursor-pointer text-cyan-200">Ver localizador y propuesta</summary>
+                        <p className="mt-2 text-[11px] text-slate-500">Localización semántica · {item.field} · {item.location}</p>
+                        <p className="mt-2 text-[11px] text-slate-500">Operación: {item.intent === "remove" ? "retirar fragmento completo" : "reemplazar fragmento"}</p>
+                        {item.proposedText !== undefined && <><p className="mt-2 text-[11px] text-slate-500">Texto propuesto</p><pre className="max-h-32 overflow-auto whitespace-pre-wrap break-words rounded bg-slate-900 p-2 text-[11px]">{item.proposedText}</pre></>}
+                        {item.intent === "remove" && <p className="mt-2 text-[11px] text-amber-200">La vista previa mostrará el fragmento original exacto que se retiraría.</p>}
+                      </details>
+                      {item.sourceUrls.length > 0 && <p className="mt-2 break-all">Fuentes: {item.sourceUrls.map((source) => <a className="text-cyan-300 underline" href={source} key={source} target="_blank" rel="noreferrer">{new URL(source).hostname} </a>)}</p>}
+                      {item.status === "ready_to_bind" && result?.status !== "applied" && <button type="button" onClick={() => searchProposal(item.id)} className="mt-3 rounded-lg border border-cyan-700 px-3 py-2 text-xs font-semibold text-cyan-100 hover:bg-cyan-900/50">Buscar fragmento en el original</button>}
+                      {search?.status === "missing" && <p role="note" className="mt-2 text-xs text-amber-200">Conflicto: no se encontró un fragmento candidato en la zona indicada del original cargado. No se modificó el borrador.</p>}
+                      {search?.status === "pending" && <p role="note" className="mt-2 text-xs text-amber-200">Propuesta pendiente de evidencia; no se puede aplicar.</p>}
+                      {(search?.status === "unsafe" || selectedCandidate?.safeToApply === false) && <p role="note" className="mt-2 text-xs text-amber-200">Conflicto: no se pudo delimitar una oración con seguridad. El fragmento original se muestra, pero la operación guiada está bloqueada; ajusta manualmente el texto del borrador para preservar el contexto.</p>}
+                      {candidates.length > 0 && <fieldset className="mt-3 space-y-2 rounded-lg border border-slate-800 p-3">
+                        <legend className="px-1 text-[11px] text-slate-400">{search?.status === "ambiguous" ? "Conflicto: elige el fragmento del original" : "Fragmento obtenido del original cargado"}</legend>
+                        {candidates.map((candidate, index) => <label key={candidate.id} className="block cursor-pointer rounded border border-slate-800 p-2">
+                          {search?.status === "ambiguous" && <span className="mb-1 flex items-center gap-2 text-[11px] text-cyan-200"><input type="radio" name={`candidate-${item.id}`} checked={selectedId === candidate.id} onChange={() => setSelectedCandidates((current) => ({ ...current, [item.id]: candidate.id }))} />Candidato {index + 1} · {candidate.path || "contenido Markdown"}</span>}
+                          {search?.status === "unique" && <span className="mb-1 block text-[11px] text-slate-500">{candidate.path || "contenido Markdown"}</span>}
+                          <pre className="max-h-28 overflow-auto whitespace-pre-wrap break-words text-[11px] text-slate-200">{candidate.text}</pre>
+                        </label>)}
+                        {result?.status !== "applied" && search?.status !== "unsafe" && <button type="button" disabled={!selectedId || selectedCandidate?.safeToApply === false} onClick={() => applyProposal(item.id)} className="rounded-lg bg-cyan-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">Aplicar esta propuesta al borrador</button>}
+                      </fieldset>}
+                    </li>;
+                  })}
+                </ul>
+                <p className="text-[11px] text-slate-500">Los candidatos se leen del registro cargado desde el servidor. Si hay varias ubicaciones, puedes elegir el fragmento exacto del original; el diff es local y el PATCH requiere confirmación explícita.</p>
+              </section>
+            )}
+
+            <section className="space-y-3 rounded-xl border border-slate-800 p-4">
+              <div className="flex items-center justify-between"><h3 className="font-semibold text-white">Vista previa de cambios</h3><span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300">{changes.length}</span></div>
+              {changes.length === 0 ? <p className="text-xs text-slate-500">Sin cambios pendientes.</p> : (
+                <div className="max-h-[48vh] space-y-3 overflow-y-auto pr-1">
+                  {changes.map((change) => <details key={change.path} className="rounded-lg border border-slate-800 bg-slate-900 p-3" open={changes.length <= 4}>
+                    <summary className="cursor-pointer text-xs font-semibold text-emerald-300">{change.path}</summary>
+                    <p className="mt-2 text-[11px] text-slate-500">Antes</p><pre className="max-h-28 overflow-auto whitespace-pre-wrap break-words rounded bg-red-950/30 p-2 text-[11px] text-red-200">{change.before}</pre>
+                    <p className="mt-2 text-[11px] text-slate-500">Propuesta</p><pre className="max-h-28 overflow-auto whitespace-pre-wrap break-words rounded bg-emerald-950/30 p-2 text-[11px] text-emerald-200">{change.after}</pre>
+                  </details>)}
+                </div>
+              )}
+            </section>
+          </aside>
+        </div>
+
+        {confirmingSave && <div className="mx-5 mb-3 rounded-lg border border-amber-700 bg-amber-950/40 p-3 text-sm text-amber-100" role="alertdialog" aria-label="Confirmar guardado">
+          <p>¿Confirmas guardar {changes.length} campo(s) modificado(s) en PostgreSQL? El PATCH solo incluirá los campos modificados.</p>
+          <div className="mt-3 flex justify-end gap-2"><button type="button" onClick={() => setConfirmingSave(false)} className="rounded-lg border border-slate-700 px-3 py-2 text-sm">Seguir revisando</button><button type="button" onClick={save} disabled={saving} className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold">Sí, guardar</button></div>
+        </div>}
+        {(error || notice) && <div className={`mx-5 mb-3 flex items-start gap-2 rounded-lg border p-3 text-sm ${error ? "border-red-800 bg-red-950/40 text-red-200" : "border-emerald-800 bg-emerald-950/30 text-emerald-200"}`} role={error ? "alert" : "status"}>{error ? <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> : <Check className="mt-0.5 h-4 w-4 shrink-0" />}{error || notice}</div>}
+
+        <footer className="flex flex-wrap justify-between gap-2 border-t border-slate-800 bg-slate-950 p-4">
+          <button type="button" onClick={restoreOriginal} disabled={changes.length === 0 || saving} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 disabled:opacity-50"><RotateCcw className="h-4 w-4" />Restaurar original</button>
+          <div className="flex gap-2">
+            <button type="button" onClick={onClose} disabled={saving} className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300">Cerrar</button>
+            <button type="button" onClick={() => setConfirmingSave(true)} disabled={saving || changes.length === 0 || confirmingSave} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}{saving ? "Guardando…" : "Guardar cambios"}</button>
+          </div>
+        </footer>
+      </section>
+    </div>
+  );
+}

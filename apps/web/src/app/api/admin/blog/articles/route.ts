@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { authorizeBlogAdmin } from "@/lib/security/blog-admin-auth";
 import {
   createArticleSchema,
@@ -8,11 +9,17 @@ import {
 } from "@/lib/schemas/blog-article.zod";
 import {
   createStoredArticle,
-  getStoredArticles,
   CreateArticleInput,
+  getStoredArticlesStrict,
 } from "@/lib/services/blog-store";
-import { getAllArticles } from "@/lib/blog-articles";
+import { getStaticArticles } from "@/lib/blog-articles";
 import { checkCreateForPublication, describePublicationFailure } from "@/lib/services/blog-publication";
+
+const articleListQuerySchema = z.object({
+  portal: z.enum(["ia", "ambiental"]).optional(),
+  status: z.enum(["ALL", "PUBLISHED", "SCHEDULED", "PAUSED", "ARCHIVED", "DRAFT"]).optional(),
+  includeCode: z.enum(["true", "false"]).optional(),
+}).strict();
 
 // GET /api/admin/blog/articles
 export async function GET(req: NextRequest) {
@@ -20,29 +27,24 @@ export async function GET(req: NextRequest) {
   if (!auth.ok) return auth.response;
 
   const { searchParams } = new URL(req.url);
-  const portal = searchParams.get("portal") as "ia" | "ambiental" | null;
-  const status = searchParams.get("status");
-  const includeCode = searchParams.get("includeCode") === "true";
-
-  let dynamicArticles = await getStoredArticles();
-
-  if (portal) {
-    dynamicArticles = dynamicArticles.filter((a) => a.portal === portal);
+  const query = articleListQuerySchema.safeParse(Object.fromEntries(searchParams));
+  if (!query.success) {
+    return NextResponse.json({ error: "Parámetros de consulta inválidos." }, { status: 400 });
   }
+  const { portal, status, includeCode } = query.data;
 
-  if (status && status !== "ALL") {
-    dynamicArticles = dynamicArticles.filter((a) => a.status === status);
-  }
+  try {
+    let dynamicArticles = await getStoredArticlesStrict();
 
-  const allResults = [...dynamicArticles];
+    if (portal) dynamicArticles = dynamicArticles.filter((a) => a.portal === portal);
+    if (status && status !== "ALL") dynamicArticles = dynamicArticles.filter((a) => a.status === status);
 
-  if (includeCode) {
-    const portalsToFetch: ("ia" | "ambiental")[] = portal ? [portal] : ["ia", "ambiental"];
-    for (const p of portalsToFetch) {
-      const staticList = (await getAllArticles(p, true))
-
-        .filter((a) => a.source === "CODE")
-        .map((a) => ({
+    const allResults = [...dynamicArticles];
+    if (includeCode) {
+      const portalsToFetch: ("ia" | "ambiental")[] = portal ? [portal] : ["ia", "ambiental"];
+      for (const p of portalsToFetch) {
+        const dynamicSlugs = new Set(allResults.filter((article) => article.portal === p).map((article) => article.slug));
+        const staticList = getStaticArticles(p).filter((article) => !dynamicSlugs.has(article.slug)).map((a) => ({
           ...a,
           id: `code_${p}_${a.slug}`,
           portal: p,
@@ -52,18 +54,19 @@ export async function GET(req: NextRequest) {
           createdAt: `${a.date}T12:00:00.000Z`,
           updatedAt: `${a.date}T12:00:00.000Z`,
         }));
-      allResults.push(...staticList);
+        allResults.push(...staticList);
+      }
     }
+
+    allResults.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return NextResponse.json({ success: true, total: allResults.length, articles: allResults });
+  } catch (error) {
+    console.error("[API Blog Articles] PostgreSQL list failed:", error);
+    return NextResponse.json(
+      { error: "No fue posible cargar artículos desde PostgreSQL. Intenta de nuevo más tarde." },
+      { status: 503 },
+    );
   }
-
-  // Sort newest first
-  allResults.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-  return NextResponse.json({
-    success: true,
-    total: allResults.length,
-    articles: allResults,
-  });
 }
 
 // POST /api/admin/blog/articles
