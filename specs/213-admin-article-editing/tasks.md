@@ -17,5 +17,6 @@
 - [x] T015 — Grammar agreement in the water conclusion (`water-conclusion` makes the verb singular, new `water-conclusion-verb` repairs «El caso de Chile muestran», whole-word «ya aplicada») and render the IA introduction in a `<div>` instead of `<p>`.
 - [x] T016 — «Aceptar todas y guardar» returned 400 «Cuerpo inválido» on a stored record the closed PATCH schema rejects: show the server's `issues`/`rejectedKeys`, validate client-side first (nothing sent on failure), and tolerate unchanged legacy values inside `content` only (`parseUpdateBody`).
 - [x] T017 — Show pending state on open (`describeGuideState`): «Nada pendiente»/«Pendientes: K», disabled button, folded «Ya aplicadas (N)» block; add `guide-intro-fenomeno` for the guide introduction.
+- [x] T018 — Edit tags in the editor (`tags` in the PATCH, client-validated) and explain/route to the editor when publishing fails by the 3-tag contract; the contract is unchanged.
 
 > Keep the spec in `implementing` until the change is reviewed and merged; production articles are not modified by this implementation.

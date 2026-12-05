@@ -345,6 +345,48 @@ ${proposed("water-tsmc")}` },
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  describe("Etiquetas (SPEC-213 T018)", () => {
+    const withTags = (tags?: string[]): EditableArticleRecord => ({ ...wastewaterArticle("Definición (que actualizó y complementó la Resolución 1207 de 2014)."), tags });
+    const echo = (article: EditableArticleRecord) => vi.fn(async (_url: string, init: { body: string }) => ({ ok: true, json: async () => ({ article: { ...article, ...JSON.parse(init.body) } }) }));
+
+    it("preloads the current tags, normalizes what is typed and PATCHes only tags", async () => {
+      const article = withTags(["fundamentos-inteligencia-artificial", "IA"]);
+      const fetchMock = echo(article); vi.stubGlobal("fetch", fetchMock);
+      render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+      const input = screen.getByLabelText("Etiquetas") as HTMLInputElement;
+      expect(input.value).toBe("fundamentos-inteligencia-artificial, IA");
+      expect(screen.getByText(/2 de 7; para publicar se necesitan al menos 3/)).toBeTruthy();
+      fireEvent.change(input, { target: { value: "fundamentos-inteligencia-artificial,  IA , agua, ia, sostenibilidad," } });
+      expect(screen.getByText(/4 de 7/)).toBeTruthy();
+      confirmSave();
+      expect(await screen.findByText("Guardado en PostgreSQL.")).toBeTruthy();
+      expect(fetchMock).toHaveBeenCalledOnce();
+      expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ tags: ["fundamentos-inteligencia-artificial", "IA", "agua", "sostenibilidad"] });
+    });
+
+    it("does not send an invalid list (more than 7, or a tag over 40 characters) and says why", async () => {
+      const article = withTags(["a", "b"]);
+      const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
+      render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+      fireEvent.change(screen.getByLabelText("Etiquetas"), { target: { value: "a,b,c,d,e,f,g,h" } });
+      expect(screen.getByText("Máximo 7 etiquetas.")).toBeTruthy();
+      confirmSave();
+      expect(await screen.findByRole("alert")).toHaveTextContent("No se envió nada.");
+      fireEvent.change(screen.getByLabelText("Etiquetas"), { target: { value: `a,${"x".repeat(41)}` } });
+      expect(screen.getByText("Cada etiqueta admite hasta 40 caracteres.")).toBeTruthy();
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("works on a record that has no tags yet and leaves the patch empty until something changes", () => {
+      const article = withTags(undefined);
+      render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+      expect((screen.getByLabelText("Etiquetas") as HTMLInputElement).value).toBe("");
+      expect((screen.getByRole("button", { name: "Guardar cambios" }) as HTMLButtonElement).disabled).toBe(true);
+      fireEvent.change(screen.getByLabelText("Etiquetas"), { target: { value: "IA, agua, datos" } });
+      expect((screen.getByRole("button", { name: "Guardar cambios" }) as HTMLButtonElement).disabled).toBe(false);
+    });
+  });
+
   it("applies Article 4's confirmed transition locally while excluding Portafolio and saving nothing", () => {
     const article: EditableArticleRecord = {
       id: "db-guide", portal: "ia", slug: "guia-practica-implementacion-ia-empresas", title: "Guía práctica para implementar IA en empresas", excerpt: "Extracto actual",

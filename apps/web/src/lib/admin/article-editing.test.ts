@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ARTICLE_REVIEW_GUIDES } from "./article-review-guides";
 import type { ArticleReviewChange } from "./article-review-guides";
-import { acceptAllReviewProposals, applyArticleReviewProposal, buildArticleEditPatch, findArticleReviewCandidates, replaceUniqueText } from "./article-editing";
+import { acceptAllReviewProposals, applyArticleReviewProposal, buildArticleEditPatch, explainPublicationFailure, normalizeTags, findArticleReviewCandidates, replaceUniqueText } from "./article-editing";
 
 function getChange(slug: string, id: string) {
   const proposal = ARTICLE_REVIEW_GUIDES.find((guide) => guide.slug === slug)?.changes.find((change) => change.id === id);
@@ -499,6 +499,36 @@ describe("article admin editing helpers", () => {
       expect(outcome.applied).toEqual([]);
       expect(outcome.skipped).toEqual([expect.objectContaining({ id: "guide-intro-fenomeno", reason: expect.stringContaining("2 candidatos") })]);
       expect(outcome.value).toBe(twice);
+    });
+  });
+
+  describe("tags and publication hints (SPEC-213 T018)", () => {
+    it("normalizeTags trims, drops empties and duplicates (case-insensitive) and keeps order", () => {
+      expect(normalizeTags(" IA , agua,, Agua ; sostenibilidad\n  datos   abiertos ")).toEqual(["IA", "agua", "sostenibilidad", "datos abiertos"]);
+      expect(normalizeTags("")).toEqual([]);
+    });
+
+    it("the patch carries only tags when only tags changed", () => {
+      const before = { title: "T", excerpt: "E", content: { introduction: "i" }, tags: ["a", "b"] };
+      expect(buildArticleEditPatch(before, { ...before, tags: ["a", "b", "c"] })).toEqual({ tags: ["a", "b", "c"] });
+      expect(buildArticleEditPatch(before, { ...before, tags: ["a", "b"] })).toEqual({});
+      expect(buildArticleEditPatch({ ...before, tags: undefined }, { ...before, tags: undefined })).toEqual({});
+    });
+
+    it("explains what is missing when the publication contract rejects the article, and sends the owner to the editor", () => {
+      const failure = { error: "El artículo no cumple el contrato de publicación: tags: Must have at least 3 tags", contract: "blogArticleSchema", issues: ["tags: Must have at least 3 tags"] };
+      const explained = explainPublicationFailure(failure);
+      expect(explained.openEditor).toBe(true);
+      expect(explained.message).toContain("Agrega al menos 3 etiquetas");
+      expect(explained.message).toContain("tags: Must have at least 3 tags");
+    });
+
+    it("keeps unrelated errors as they are and does not open the editor", () => {
+      expect(explainPublicationFailure({ error: "No se encontró el artículo" })).toEqual({ message: "No se encontró el artículo", openEditor: false });
+      expect(explainPublicationFailure({})).toEqual({ message: "No se pudo actualizar el estado.", openEditor: false });
+      const other = explainPublicationFailure({ contract: "blogArticleSchema", issues: ["heroImage: URL no permitida"] });
+      expect(other.openEditor).toBe(false);
+      expect(other.message).toContain("heroImage: URL no permitida");
     });
   });
 
