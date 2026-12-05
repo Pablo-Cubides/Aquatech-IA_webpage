@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ARTICLE_REVIEW_GUIDES } from "@/lib/admin/article-review-guides";
+import { acceptAllReviewProposals } from "@/lib/admin/article-editing";
 import ArticleEditModal, { type EditableArticleRecord } from "./ArticleEditModal";
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
@@ -108,7 +109,9 @@ describe("ArticleEditModal", () => {
       content: { introduction: "Sin los fragmentos revisados.", sections: [] },
     };
     render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
-    expect(screen.getAllByText(/Pendiente de vincular/).length).toBe(16);
+    // Los cinco retiros sin rastro en este registro cuentan como ya aplicados y van al bloque plegado.
+    expect(screen.getAllByText(/Pendiente de vincular/).length).toBe(11);
+    expect(screen.getByText("Ya aplicadas (5)")).toBeTruthy();
     expect(screen.getByText("Galones por centro de datos")).toBeTruthy();
     expect(screen.getByText("Agua para chips")).toBeTruthy();
     expect(screen.getByText("Caso Cerrillos")).toBeTruthy();
@@ -225,9 +228,47 @@ ${proposed("water-tsmc")}` },
         const cerrillosCard = screen.getAllByText("Caso Cerrillos").map((node) => node.closest("li")).find((item) => item?.textContent?.includes("Buscar fragmento"));
         expect(cerrillosCard && within(cerrillosCard).getByText("Ya aplicada")).toBeTruthy();
 
-        clickAcceptAll();
-        expect(screen.getByRole("status")).toHaveTextContent("No hay nada nuevo que guardar: todas las propuestas ya estaban aplicadas.");
+        // Nothing left: the panel says so and the button is off, so a second click is impossible.
+        expect(screen.getByText("Nada pendiente: las 16 propuestas ya están en el artículo.")).toBeTruthy();
+        const done = screen.getByRole("button", { name: "Nada pendiente" });
+        expect((done as HTMLButtonElement).disabled).toBe(true);
+        expect(screen.getByText("Ya aplicadas (16)")).toBeTruthy();
         expect(fetchMock).toHaveBeenCalledOnce();
+      });
+
+      it("on open shows what is pending and folds the already-applied proposals (closed by default)", () => {
+        const article = waterArticle();
+        render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+        expect(screen.getByText("Pendientes: 5")).toBeTruthy();
+        expect(screen.getByText(/5 se aplican con un clic · 0 requieren revisión manual · 11 ya aplicadas/)).toBeTruthy();
+        expect((screen.getByRole("button", { name: "Aceptar todas y guardar" }) as HTMLButtonElement).disabled).toBe(false);
+        const folded = screen.getByLabelText("Propuestas ya aplicadas") as HTMLDetailsElement;
+        expect(folded.open).toBe(false);
+        expect(within(folded).getByText("Ya aplicadas (11)")).toBeTruthy();
+        expect(within(folded).getByText("Caso Cerrillos")).toBeTruthy();
+        const pending = screen.getByLabelText("Propuestas pendientes");
+        expect(within(pending).getAllByRole("listitem").filter((item) => item.matches("ul[aria-label='Propuestas pendientes'] > li"))).toHaveLength(5);
+        expect(within(pending).getByText("Cálculo diario")).toBeTruthy();
+        expect(within(pending).queryByText("Caso Cerrillos")).toBeNull();
+      });
+
+      it("on open with every proposal already in the article says «Nada pendiente» and disables the button", () => {
+        const corrected = acceptAllReviewProposals(waterArticle(), waterArticle(), ARTICLE_REVIEW_GUIDES.find((guide) => guide.slug === slug)?.changes ?? []).value;
+        render(<ArticleEditModal article={corrected} onClose={vi.fn()} onSaved={vi.fn()} />);
+        expect(screen.getByText("Nada pendiente: las 16 propuestas ya están en el artículo.")).toBeTruthy();
+        expect((screen.getByRole("button", { name: "Nada pendiente" }) as HTMLButtonElement).disabled).toBe(true);
+        expect(screen.queryByLabelText("Propuestas pendientes")).toBeNull();
+        expect((screen.getByLabelText("Propuestas ya aplicadas") as HTMLDetailsElement).open).toBe(false);
+      });
+
+      it("keeps ambiguous records visible as pending manual work", () => {
+        const base = waterArticle();
+        const content = base.content as { sections: Array<Record<string, unknown>> };
+        const twin = { ...base, content: { ...content, sections: [...content.sections, { id: "otra", title: "Otras cifras de huella hídrica", content: "Usar un modelo. Riverside dio 519 ml por un correo de 100 palabras." }] } };
+        render(<ArticleEditModal article={twin} onClose={vi.fn()} onSaved={vi.fn()} />);
+        const pending = screen.getByLabelText("Propuestas pendientes");
+        expect(within(pending).getByText("Uso del modelo")).toBeTruthy();
+        expect(screen.getByText(/requieren revisión manual/).textContent).toContain("1 requieren revisión manual");
       });
     });
 

@@ -389,6 +389,30 @@ export function acceptAllReviewProposals<T extends { title: string; excerpt: str
   return { value: working, applied, alreadyApplied, skipped, total: proposals.length };
 }
 
+export type GuideState = {
+  /** Proposals whose end state is already in the loaded record. */
+  already: AcceptAllSkipped[];
+  /** Proposals «Aceptar todas» would apply right now with one click. */
+  applicable: string[];
+  /** Proposals that still need a manual choice (ambiguous, unsafe, missing candidate, pending source). */
+  manual: AcceptAllSkipped[];
+  total: number;
+  /** Nothing left to do: every proposal is already in the article. */
+  nothingPending: boolean;
+};
+
+/** State of every proposal against the loaded record, with the same idempotent logic as accept-all (no changes made). */
+export function describeGuideState<T extends { title: string; excerpt: string; content: unknown }>(record: T, proposals: ArticleReviewChange[]): GuideState {
+  const outcome = acceptAllReviewProposals(record, record, proposals);
+  return {
+    already: outcome.alreadyApplied,
+    applicable: outcome.applied,
+    manual: outcome.skipped,
+    total: outcome.total,
+    nothingPending: outcome.applied.length === 0 && outcome.skipped.length === 0,
+  };
+}
+
 export type TextReplacement = { find: string; replace: string };
 export function replaceUniqueText<T>(value: T, replacement: TextReplacement): ReplacementResult<T> {
   let matches = 0;
