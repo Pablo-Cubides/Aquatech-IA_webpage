@@ -132,6 +132,67 @@ export const updateArticleSchema = z
   .strict()
   .refine((value) => Object.keys(value).length > 0, "Sin campos que actualizar");
 
+type UpdateArticleInput = z.infer<typeof updateArticleSchema>;
+type IssuePath = ReadonlyArray<PropertyKey>;
+
+function valueAt(root: unknown, path: IssuePath): { found: boolean; value?: unknown } {
+  let node: unknown = root;
+  for (const key of path) {
+    if (node === null || typeof node !== "object" || !Object.prototype.hasOwnProperty.call(node, key as string)) return { found: false };
+    node = (node as Record<PropertyKey, unknown>)[key];
+  }
+  return { found: true, value: node };
+}
+
+function sameJson(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  return keysA.length === keysB.length && keysA.every((key) => sameJson((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));
+}
+
+/**
+ * Valida un PATCH con el esquema cerrado (SEC-002), pero sin bloquear el guardado por datos
+ * heredados que ya están en la fila y que el cliente NO cambió: un problema dentro de `content`
+ * se tolera solo si el valor ofensivo (clave extra, id largo, URL de imagen antigua...) es idéntico,
+ * en la misma ruta, al contenido ya guardado. Una clave o un valor NUEVO sigue siendo un 400.
+ * Fuera de `content` no se tolera nada.
+ */
+export function parseUpdateBody(
+  body: unknown,
+  stored?: { content?: unknown },
+): { success: true; data: UpdateArticleInput } | { success: false; error: z.ZodError } {
+  const strict = updateArticleSchema.safeParse(body);
+  if (strict.success) return strict;
+  if (stored?.content === undefined || body === null || typeof body !== "object") return strict;
+  const tolerated = strict.error.issues.every((issue) => {
+    if (issue.path[0] !== "content") return false;
+    if (issue.code === "unrecognized_keys") {
+      return issue.keys.every((key) => {
+        const incoming = valueAt(body, [...issue.path, key]);
+        const previous = valueAt(stored, [...issue.path, key]);
+        return incoming.found && previous.found && sameJson(incoming.value, previous.value);
+      });
+    }
+    if (issue.path.length < 2) return false;
+    const incoming = valueAt(body, issue.path);
+    const previous = valueAt(stored, issue.path);
+    return incoming.found && previous.found && sameJson(incoming.value, previous.value);
+  });
+  return tolerated ? { success: true, data: body as UpdateArticleInput } : strict;
+}
+
+/** Texto único para mostrar un 400 (servidor o validación previa del cliente): causa, rutas y claves rechazadas. */
+export function formatInvalidBody(details: { error?: unknown; issues?: unknown; rejectedKeys?: unknown }): string {
+  const issues = Array.isArray(details.issues) ? details.issues.filter((item): item is string => typeof item === "string") : [];
+  const keys = Array.isArray(details.rejectedKeys) ? details.rejectedKeys.filter((item): item is string => typeof item === "string") : [];
+  const head = typeof details.error === "string" && details.error ? details.error : "No se pudo guardar el artículo.";
+  const parts = [issues.length ? `Problemas: ${issues.join("; ")}.` : "", keys.length ? `Claves rechazadas: ${keys.join(", ")}.` : ""].filter(Boolean);
+  return parts.length ? `${head}. ${parts.join(" ")}` : head;
+}
+
 /** Claves rechazadas por el esquema cerrado + resumen de problemas, para el cuerpo del 400. */
 export function describeInvalidBody(error: z.ZodError) {
   const rejectedKeys = error.issues.flatMap((issue) =>

@@ -3,7 +3,8 @@
 
 import { useMemo, useState } from "react";
 import { AlertCircle, Check, LoaderCircle, RotateCcw, X } from "lucide-react";
-import { acceptAllReviewProposals, applyArticleReviewProposal, buildArticleEditPatch, findArticleReviewCandidates, type AcceptAllSkipped, type ArticleReviewCandidate, type ArticleReviewResult, type ProposalSearch } from "@/lib/admin/article-editing";
+import { formatInvalidBody, parseUpdateBody } from "@/lib/schemas/blog-article.zod";
+import { acceptAllReviewProposals, describeGuideState, applyArticleReviewProposal, buildArticleEditPatch, findArticleReviewCandidates, type AcceptAllSkipped, type ArticleReviewCandidate, type ArticleReviewResult, type ProposalSearch } from "@/lib/admin/article-editing";
 import { ARTICLE_REVIEW_GUIDES } from "@/lib/admin/article-review-guides";
 
 export type EditableContent = {
@@ -101,6 +102,8 @@ export default function ArticleEditModal({
   const [undoSnapshot, setUndoSnapshot] = useState<UndoSnapshot | null>(null);
   const guide = ARTICLE_REVIEW_GUIDES.find((item) => item.portal === article.portal && item.slug === article.slug);
   const patch = useMemo(() => buildArticleEditPatch(original, edited), [original, edited]);
+  // State of every proposal against the record loaded from the server (same idempotent logic as «Aceptar todas»).
+  const guideState = useMemo(() => (guide ? describeGuideState(original, guide.changes) : null), [original, guide]);
   const changes = useMemo(() => collectChanges(original, edited, "Artículo"), [original, edited]);
   const content = edited.content;
 
@@ -155,6 +158,23 @@ export default function ArticleEditModal({
     setError(null);
     setNotice("Se restauró el contenido cargado; aún no se ha guardado nada.");
   };
+  // Same closed schema as the server (SEC-002), checked first: if it fails nothing is sent and the cause is shown.
+  const patchArticle = async (body: Record<string, unknown>): Promise<EditableArticleRecord> => {
+    const check = parseUpdateBody(body, { content: original.content });
+    if (!check.success) {
+      const rejectedKeys = check.error.issues.flatMap((issue) => (issue.code === "unrecognized_keys" ? [...issue.keys] : []));
+      const issues = check.error.issues.slice(0, 10).map((issue) => `${issue.path.join(".") || "(raíz)"}: ${issue.message}`);
+      throw new Error(`No se envió nada. ${formatInvalidBody({ error: "Cuerpo inválido", issues, rejectedKeys })}`);
+    }
+    const response = await fetch(`/api/admin/blog/articles/${article.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(formatInvalidBody(result));
+    return result.article as EditableArticleRecord;
+  };
   const save = async () => {
     if (Object.keys(patch).length === 0) return;
     setSaving(true);
@@ -162,14 +182,7 @@ export default function ArticleEditModal({
     setError(null);
     setNotice(null);
     try {
-      const response = await fetch(`/api/admin/blog/articles/${article.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(patch),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "No se pudo guardar el artículo.");
-      const saved = result.article as EditableArticleRecord;
+      const saved = await patchArticle(patch);
       setOriginal({
         title: saved.title,
         excerpt: saved.excerpt,
@@ -193,16 +206,6 @@ export default function ArticleEditModal({
     } finally {
       setSaving(false);
     }
-  };
-  const patchArticle = async (body: Record<string, unknown>): Promise<EditableArticleRecord> => {
-    const response = await fetch(`/api/admin/blog/articles/${article.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "No se pudo guardar el artículo.");
-    return result.article as EditableArticleRecord;
   };
   // One click, no second confirmation (owner's request): apply every unique+safe proposal, then PATCH only the changed fields.
   // Unsaved manual edits already in the draft are included in the same save and reported in the summary.
@@ -366,7 +369,10 @@ export default function ArticleEditModal({
                   <h3 className="mt-1 font-semibold text-white">{guide.title}</h3>
                 </div>
                 <div className="space-y-2 rounded-lg border border-emerald-800/60 bg-emerald-950/20 p-3">
-                  <button type="button" onClick={acceptAll} disabled={saving} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}Aceptar todas y guardar</button>
+                  {guideState && (guideState.nothingPending
+                    ? <p role="status" className="rounded-lg border border-emerald-700 bg-emerald-950/40 p-2 text-sm font-semibold text-emerald-200">Nada pendiente: las {guideState.total} propuestas ya están en el artículo.</p>
+                    : <p role="status" className="rounded-lg border border-amber-700 bg-amber-950/30 p-2 text-sm font-semibold text-amber-200">Pendientes: {guideState.applicable.length + guideState.manual.length}<span className="block text-xs font-normal text-amber-100/80">{guideState.applicable.length} se aplican con un clic · {guideState.manual.length} requieren revisión manual · {guideState.already.length} ya aplicadas</span></p>)}
+                  <button type="button" onClick={acceptAll} disabled={saving || guideState?.nothingPending === true} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}{guideState?.nothingPending ? "Nada pendiente" : "Aceptar todas y guardar"}</button>
                   <p className="text-[11px] text-slate-400">Aplica todas las propuestas con un único fragmento seguro y guarda de inmediato, sin segundo paso de confirmación. Las demás se omiten y se listan abajo para revisarlas a mano. Si hay cambios manuales sin guardar, se guardan en el mismo paso.</p>
                   {acceptSummary && <div role="region" aria-label="Resumen de Aceptar todas" className="space-y-2 text-xs text-slate-200">
                     <p className="font-semibold text-white">Aplicadas {acceptSummary.applied} de {acceptSummary.total}{acceptSummary.applied > 0 && !acceptSummary.saved ? " (sin guardar)" : ""}</p>
@@ -376,15 +382,16 @@ export default function ArticleEditModal({
                     {undoSnapshot && acceptSummary.saved && <button type="button" onClick={undoAcceptAll} disabled={saving} className="rounded-lg border border-amber-700 px-3 py-2 text-xs font-semibold text-amber-100 hover:bg-amber-900/40 disabled:opacity-50">Deshacer</button>}
                   </div>}
                 </div>
-                <ul className="space-y-2 text-xs leading-relaxed text-slate-300">
-                  {guide.changes.map((item) => {
+                {(() => {
+                  const alreadyIds = new Set(guideState?.already.map((done) => done.id));
+                  const renderProposal = (item: (typeof guide.changes)[number]) => {
                     const result = reviewResults[item.id];
                     const search = proposalSearches[item.id];
                     const candidates = search?.candidates ?? [];
                     const selectedId = selectedCandidates[item.id] ?? "";
                     const selectedCandidate = candidates.find((candidate) => candidate.id === selectedId);
                     const accepted = acceptedIds.includes(item.id);
-                    const alreadyDone = acceptSummary?.already.some((done) => done.id === item.id) ?? false;
+                    const alreadyDone = alreadyIds.has(item.id) || (acceptSummary?.already.some((done) => done.id === item.id) ?? false);
                     const stateLabel = accepted ? "Aplicada y guardada" : alreadyDone ? "Ya aplicada" : result?.status === "applied" ? "Aplicado localmente" : result?.status === "missing" ? "Conflicto: fragmento no localizado" : result?.status === "ambiguous" ? `Conflicto: ${result.matches} candidatos` : result?.status === "unsafe" ? "Conflicto: no delimitable con seguridad" : result?.status === "unique" ? "Ubicación única localizada" : result?.status === "pending" || item.status === "pending_source" ? "Pendiente de fuente" : "Pendiente de vincular";
                     const tone = accepted || alreadyDone || result?.status === "applied" || result?.status === "unique" ? "text-emerald-300" : result?.status === "missing" || result?.status === "ambiguous" || result?.status === "unsafe" || result?.status === "pending" ? "text-amber-300" : "text-cyan-300";
                     return <li key={item.id} className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
@@ -412,8 +419,17 @@ export default function ArticleEditModal({
                         {result?.status !== "applied" && search?.status !== "unsafe" && <button type="button" disabled={!selectedId || selectedCandidate?.safeToApply === false} onClick={() => applyProposal(item.id)} className="rounded-lg bg-cyan-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">Aplicar esta propuesta al borrador</button>}
                       </fieldset>}
                     </li>;
-                  })}
-                </ul>
+                  };
+                  const pendingItems = guide.changes.filter((item) => !alreadyIds.has(item.id));
+                  const doneItems = guide.changes.filter((item) => alreadyIds.has(item.id));
+                  return <>
+                    {pendingItems.length > 0 && <ul aria-label="Propuestas pendientes" className="space-y-2 text-xs leading-relaxed text-slate-300">{pendingItems.map(renderProposal)}</ul>}
+                    {doneItems.length > 0 && <details aria-label="Propuestas ya aplicadas" className="rounded-lg border border-emerald-900/60 p-2 text-xs text-slate-300">
+                      <summary className="cursor-pointer font-semibold text-emerald-200">Ya aplicadas ({doneItems.length})</summary>
+                      <ul className="mt-2 space-y-2 leading-relaxed">{doneItems.map(renderProposal)}</ul>
+                    </details>}
+                  </>;
+                })()}
                 <p className="text-[11px] text-slate-500">Los candidatos se leen del registro cargado desde el servidor. Si hay varias ubicaciones, puedes elegir el fragmento exacto del original; el diff es local y el PATCH requiere confirmación explícita.</p>
               </section>
             )}

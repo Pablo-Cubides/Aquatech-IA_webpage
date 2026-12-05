@@ -23,6 +23,7 @@ vi.mock("@/lib/services/blog-store", async (importOriginal) => ({
   deleteStoredArticle: vi.fn(),
 }));
 
+import { updateArticleSchema } from "@/lib/schemas/blog-article.zod";
 import { PATCH } from "./[id]/route";
 import { GET, POST } from "./route";
 
@@ -181,6 +182,51 @@ describe("PATCH /api/admin/blog/articles/[id]", () => {
     const response = await PATCH(req("PATCH", { title: "Cambio" }), ctx("abc123"));
     expect(response.status).toBe(400);
     expect(updateMock).not.toHaveBeenCalled();
+  });
+
+  describe("contenido heredado que el cliente no tocó (SPEC-213 T016)", () => {
+    const section = existingArticle.content.sections[0];
+    // Forma guardada que el esquema cerrado de hoy no aceptaría: clave extra en la raíz y en la sección,
+    // id de 90 caracteres y una imagen con http plano.
+    const legacy = {
+      ...existingArticle.content,
+      faqs: [{ question: "¿Qué?" }],
+      sections: [{ ...section, id: "s".repeat(90), customMetadata: { keep: true }, image: "http://example.com/a.png" }],
+    };
+    const stored = { ...existingArticle, content: legacy };
+
+    it("rechaza el contenido heredado en un PATCH sin tolerancia de referencia (control)", () => {
+      expect(updateArticleSchema.safeParse({ content: legacy }).success).toBe(false);
+    });
+
+    it("guarda cuando lo rechazado ya estaba guardado idéntico y solo cambió el texto", async () => {
+      getStoredStrictMock.mockResolvedValue([stored]);
+      const edited = { ...legacy, sections: [{ ...legacy.sections[0], content: "Texto corregido de la sección con más de cincuenta caracteres de longitud." }] };
+      const response = await PATCH(req("PATCH", { content: edited }), ctx("abc123"));
+      expect(response.status).toBe(200);
+      expect(updateMock).toHaveBeenCalledWith("abc123", { content: edited });
+    });
+
+    it("sigue rechazando una clave nueva, un valor heredado modificado y claves fuera de content", async () => {
+      getStoredStrictMock.mockResolvedValue([stored]);
+      const withNewKey = { ...legacy, sections: [{ ...legacy.sections[0], nueva: "x" }] };
+      const newKey = await PATCH(req("PATCH", { content: withNewKey }), ctx("abc123"));
+      expect(newKey.status).toBe(400);
+      expect((await newKey.json()).rejectedKeys).toContain("nueva");
+      const changedLegacy = { ...legacy, sections: [{ ...legacy.sections[0], customMetadata: { keep: false } }] };
+      expect((await PATCH(req("PATCH", { content: changedLegacy }), ctx("abc123"))).status).toBe(400);
+      const outside = await PATCH(req("PATCH", { content: legacy, foo: "x" }), ctx("abc123"));
+      expect(outside.status).toBe(400);
+      expect(updateMock).not.toHaveBeenCalled();
+    });
+
+    it("el 400 nombra la ruta y la causa para que el panel pueda mostrarlas", async () => {
+      const response = await PATCH(req("PATCH", { content: legacy }), ctx("abc123"));
+      const body = await response.json();
+      expect(response.status).toBe(400);
+      expect(body.rejectedKeys).toEqual(expect.arrayContaining(["faqs", "customMetadata"]));
+      expect(body.issues.join(" ")).toContain("content.sections.0.id");
+    });
   });
 
   it("devuelve 503 si PostgreSQL falla y no anuncia un guardado local", async () => {

@@ -172,7 +172,7 @@ describe("article admin editing helpers", () => {
       ["consumo-de-agua-de-la-inteligencia-artificial", 16],
       ["agentes-de-inteligencia-artificial-para-negocios", 10],
       ["tratamiento-de-aguas-residuales-industriales-en-colombia", 1],
-      ["guia-practica-implementacion-ia-empresas", 1],
+      ["guia-practica-implementacion-ia-empresas", 2],
     ]);
     expect(ARTICLE_REVIEW_GUIDES.flatMap((guide) => guide.changes).every((change) =>
       change.location.length > 0 && change.intent && change.status === "ready_to_bind" && !("find" in change),
@@ -454,6 +454,51 @@ describe("article admin editing helpers", () => {
       const faq = findArticleReviewCandidates(partial(), getChange(slug, "water-faq-519"));
       expect(faq.status).toBe("unique");
       expect(faq.candidates[0].path).not.toMatch(/title|question/);
+    });
+  });
+
+  describe("guide introduction: sentence without referent (SPEC-213 T016)", () => {
+    const slug = "guia-practica-implementacion-ia-empresas";
+    const approved = "La adopción de tecnologías avanzadas en el entorno corporativo latinoamericano ha dejado de ser una opción experimental para convertirse en un imperativo de eficiencia operativa. Sin embargo, la brecha entre la expectativa ejecutiva y el despliegue efectivo en entornos de producción sigue siendo considerable. El paso del piloto a producción requiere seleccionar casos de uso con criterios claros, gobernar los datos y alinearlos con la arquitectura de la organización. A continuación, presentamos una metodología para abordar esos aspectos.";
+    const orphan = "Este fenómeno no responde a deficiencias intrínsecas de los modelos algorítmicos, sino a la falta de una metodología rigurosa de priorización, gobernanza de datos y alineación con la arquitectura transaccional de la organización.";
+    const record = (introduction: string, extra: Array<{ id: string; title: string; content: string }> = []) => ({
+      title: "Guía", excerpt: "Resumen", content: { introduction, sections: [{ id: "uno", title: "Primera parte", content: "Texto de la primera parte." }, ...extra] },
+    });
+
+    it("removes only that sentence from the published introduction, keeping the previous period and the rest byte for byte", () => {
+      const article = record(`${approved} ${orphan}`);
+      const proposal = getChange(slug, "guide-intro-fenomeno");
+      const search = findArticleReviewCandidates(article, proposal);
+      expect(search.status).toBe("unique");
+      expect(search.candidates[0].text).toBe(orphan);
+      const outcome = acceptAllReviewProposals(article, article, guideChanges(slug));
+      expect(outcome.applied).toEqual(["guide-intro-fenomeno"]);
+      expect(outcome.alreadyApplied.map((item) => item.id)).toEqual(["implementation-intro"]);
+      expect(outcome.skipped).toEqual([]);
+      expect(outcome.value.content.introduction).toBe(approved);
+      expect(outcome.value.content.sections).toEqual(article.content.sections);
+      const second = acceptAllReviewProposals(outcome.value, outcome.value, guideChanges(slug));
+      expect(second.applied).toEqual([]);
+      expect(second.skipped).toEqual([]);
+      expect(second.alreadyApplied.map((item) => item.id)).toEqual(["implementation-intro", "guide-intro-fenomeno"]);
+      expect(second.value.content.introduction).toBe(approved);
+    });
+
+    it("never touches the same sentence outside the introduction", () => {
+      const body = record(approved, [{ id: "dos", title: "Cuerpo", content: `Contexto. ${orphan} Cierre.` }]);
+      const outcome = acceptAllReviewProposals(body, body, [getChange(slug, "guide-intro-fenomeno")]);
+      expect(outcome.applied).toEqual([]);
+      expect(outcome.value.content.sections[1].content).toBe(`Contexto. ${orphan} Cierre.`);
+      expect(outcome.value.content.introduction).toBe(approved);
+    });
+
+    it("omits it when several introduction sentences match instead of guessing", () => {
+      const twice = record(`${approved} ${orphan} Este fenómeno también aparece por deficiencias intrínsecas del proceso.`);
+      expect(findArticleReviewCandidates(twice, getChange(slug, "guide-intro-fenomeno")).status).toBe("ambiguous");
+      const outcome = acceptAllReviewProposals(twice, twice, [getChange(slug, "guide-intro-fenomeno")]);
+      expect(outcome.applied).toEqual([]);
+      expect(outcome.skipped).toEqual([expect.objectContaining({ id: "guide-intro-fenomeno", reason: expect.stringContaining("2 candidatos") })]);
+      expect(outcome.value).toBe(twice);
     });
   });
 

@@ -104,6 +104,8 @@ export const ARTICLE_REVIEW_GUIDES: ArticleReviewGuide[] = [
     portal: "ia",
     slug: guideSlug,
     title: "Guía práctica para implementar IA en empresas",
-    changes: [ready(guideSlug, { id: "implementation-intro", label: "Introducción: transición sin cifras", field: "content", location: "intro.failure_rate_and_experimentation", intent: "replace", proposedText: "El paso del piloto a producción requiere seleccionar casos de uso con criterios claros, gobernar los datos y alinearlos con la arquitectura de la organización. A continuación, presentamos una metodología para abordar esos aspectos.", sourceUrls: [], rationale: "Retira ANDI/Fedesoft y las cifras 29 %/33 %/80 %; no enlaza Portafolio ni convierte sus cifras en propuesta.", matchTerms: ["ANDI", "Fedesoft", "80 %"] })],
+    changes: [ready(guideSlug, { id: "implementation-intro", label: "Introducción: transición sin cifras", field: "content", location: "intro.failure_rate_and_experimentation", intent: "replace", proposedText: "El paso del piloto a producción requiere seleccionar casos de uso con criterios claros, gobernar los datos y alinearlos con la arquitectura de la organización. A continuación, presentamos una metodología para abordar esos aspectos.", sourceUrls: [], rationale: "Retira ANDI/Fedesoft y las cifras 29 %/33 %/80 %; no enlaza Portafolio ni convierte sus cifras en propuesta.", matchTerms: ["ANDI", "Fedesoft", "80 %"] }),
+      ready(guideSlug, { id: "guide-intro-fenomeno", label: "Introducción: oración sin referente", field: "content", location: "intro.fenomeno", intent: "remove", sourceUrls: [], rationale: "Tras la transición queda sin referente, repite la idea de metodología y afirma una causa sin fuente que dependía del 80 % ya retirado.", matchTerms: ["Este fenómeno", "deficiencias intrínsecas"] }),
+    ],
   },
 ];
