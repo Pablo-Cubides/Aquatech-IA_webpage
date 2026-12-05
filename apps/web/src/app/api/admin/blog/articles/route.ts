@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { authorizeBlogAdmin } from "@/lib/security/blog-admin-auth";
 import {
@@ -13,6 +12,7 @@ import {
   getStoredArticlesStrict,
 } from "@/lib/services/blog-store";
 import { getStaticArticles } from "@/lib/blog-articles";
+import { revalidateBlogSurfaces } from "@/lib/services/blog-revalidation";
 import { checkCreateForPublication, describePublicationFailure } from "@/lib/services/blog-publication";
 
 const articleListQuerySchema = z.object({
@@ -120,14 +120,8 @@ export async function POST(req: NextRequest) {
 
     const created = await createStoredArticle(input);
 
-    // Instant cache invalidation
-    try {
-      revalidatePath(`/${created.portal}/blog`);
-      revalidatePath(`/${created.portal}/blog/${created.slug}`);
-      revalidatePath(`/admin/content`);
-    } catch (e) {
-      console.warn("[API Blog Articles] Notice: revalidatePath:", e);
-    }
+    // Instant cache invalidation: página, índice, sitemap, llms.txt, llms-full.txt y .md.
+    revalidateBlogSurfaces(created);
 
     return NextResponse.json(
 
