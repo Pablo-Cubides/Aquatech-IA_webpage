@@ -35,7 +35,8 @@ type ReplacementResult<T> = { ok: true; value: T } | { ok: false; reason: "missi
 
 const SCOPE_TERMS: Record<string, string[]> = {
   energy_transfer: ["energy", "energía", "transfer", "datos", "memoria"],
-  water_footprint: ["huella", "agua", "footprint"],
+  // "agua" is deliberately absent: it appears in nearly every passage of a water article and would defeat the scope.
+  water_footprint: ["huella", "footprint"],
   cooling: ["cooling", "enfriamiento", "refrigeración", "refrigeracion"],
   latin_america: ["américa", "america", "latino", "chile", "cerrillos"],
   architecture: ["arquitectura", "mcp", "protocolo"],
@@ -130,20 +131,27 @@ function collectCandidates(value: unknown, location: string): CandidateSpan[] {
   visit(value, "", "");
   return out;
 }
-function scopeMatches(candidate: CandidateSpan, location: string): boolean {
-  const [kind, scopeKey] = location.split(".");
+function inZone(candidate: CandidateSpan, zone: "intro" | "conclusion" | "faq"): boolean {
   const pathParts = candidate.path.split(/[.\[\]]+/).filter(Boolean);
   const hasPathPart = (pattern: RegExp) => pathParts.some((part) => pattern.test(part));
-  if (kind === "intro") {
+  if (zone === "intro") {
     return hasPathPart(/^(?:introduction|intro|short[_-]?answer)$/i) || /\b(?:introduction|introducci[oó]n|respuesta corta|markdown introduction)\b/i.test(candidate.scope);
   }
-  if (kind === "conclusion") {
+  if (zone === "conclusion") {
     return hasPathPart(/^(?:conclusion|final)$/i) || /\b(?:conclusi[oó]n|final)\b/i.test(candidate.scope);
   }
-  if (kind === "faq") {
-    return hasPathPart(/^(?:faq|faqs|frequentlyAskedQuestions|preguntasFrecuentes)$/i) || /\b(?:faq|frequently asked questions|preguntas frecuentes)\b/i.test(candidate.scope);
-  }
+  return hasPathPart(/^(?:faq|faqs|frequentlyAskedQuestions|preguntasFrecuentes)$/i) || /\b(?:faq|frequently asked questions|preguntas frecuentes)\b/i.test(candidate.scope);
+}
+function scopeMatches(candidate: CandidateSpan, location: string): boolean {
+  const [kind, scopeKey] = location.split(".");
+  if (kind === "intro" || kind === "conclusion" || kind === "faq") return inZone(candidate, kind);
   if (kind !== "section") return true;
+  // A body-section proposal never reaches into the introduction, the FAQ or the conclusion. Structural evidence only
+  // (field names, the Markdown lead-in, an FAQ section title): a body heading that merely says "final" stays in scope.
+  const structuralParts = candidate.path.split(/[.\[\]]+/).filter(Boolean);
+  if (structuralParts.some((part) => /^(?:introduction|intro|short[_-]?answer|conclusion|final)$/i.test(part))) return false;
+  if (/^markdown introduction/i.test(candidate.scope.trim())) return false;
+  if (inZone(candidate, "faq")) return false;
   const aliases = SCOPE_TERMS[scopeKey] ?? [];
   return aliases.length > 0 && (hasTerm(`${candidate.path} ${candidate.scope}`, aliases) || hasTerm(candidate.text, aliases));
 }
@@ -216,6 +224,7 @@ export function findArticleReviewCandidates<T extends { title: string; excerpt: 
   if (!terms.length) return { status: "missing", candidates: [] };
   const candidates = collectCandidates(fields.content, proposal.location)
     .filter((candidate) => scopeMatches(candidate, proposal.location) && hasTerm(candidate.text, terms))
+    .filter((candidate) => (proposal.requiredTerms ?? []).every((required) => hasTerm(candidate.text, [required])))
     .flatMap((candidate) => specializeCandidate(candidate, proposal));
   const unsafeOnly = candidates.length > 0 && candidates.every((candidate) => candidate.safeToApply === false);
   return {
@@ -286,12 +295,26 @@ export function applyArticleReviewProposal<T extends { title: string; excerpt: s
 }
 
 export type AcceptAllSkipped = { id: string; label: string; reason: string };
-export type AcceptAllResult<T> = { value: T; applied: string[]; skipped: AcceptAllSkipped[]; total: number };
+export type AcceptAllResult<T> = { value: T; applied: string[]; alreadyApplied: AcceptAllSkipped[]; skipped: AcceptAllSkipped[]; total: number };
+
+/**
+ * True when the draft already holds the proposed text inside the proposal's own scope (same zone,
+ * same section), so a proposal that shares its wording with another one (Gartner intro/FAQ) is never
+ * mistaken for "done" because of the other location.
+ */
+function proposalAlreadyApplied(fields: { title: string; excerpt: string; content: unknown }, proposal: ArticleReviewChange): boolean {
+  if (proposal.intent !== "replace" || !proposal.proposedText) return false;
+  if (proposal.field !== "content") return fields[proposal.field] === proposal.proposedText;
+  const proposed = proposal.proposedText;
+  return collectCandidates(fields.content, proposal.location).some((candidate) => scopeMatches(candidate, proposal.location) && candidate.text.includes(proposed));
+}
 
 /**
  * Applies, in guide order, every proposal whose candidate is unique and safe in the loaded
- * original AND still occurs uniquely in the evolving draft. Anything else is skipped with a
- * reason; nothing is guessed. Reuses the single-proposal search/apply functions unchanged.
+ * original AND still occurs uniquely in the evolving draft. Idempotent over a partly corrected
+ * record: a proposal whose end state is already in the draft is reported as "already applied"
+ * (never blocks the others); anything else that is not safe is skipped with a reason and nothing is guessed.
+ * Reuses the single-proposal search/apply functions unchanged.
  */
 export function acceptAllReviewProposals<T extends { title: string; excerpt: string; content: unknown }>(
   original: T,
@@ -300,22 +323,33 @@ export function acceptAllReviewProposals<T extends { title: string; excerpt: str
 ): AcceptAllResult<T> {
   let working = draft;
   const applied: string[] = [];
+  const alreadyApplied: AcceptAllSkipped[] = [];
   const skipped: AcceptAllSkipped[] = [];
   for (const proposal of proposals) {
     const skip = (reason: string) => skipped.push({ id: proposal.id, label: proposal.label, reason });
+    const already = (reason: string) => alreadyApplied.push({ id: proposal.id, label: proposal.label, reason });
     if (proposal.status === "pending_source") { skip("pendiente de fuente o confirmación editorial"); continue; }
+    if (proposalAlreadyApplied(working, proposal)) { already("el texto propuesto ya está en el artículo"); continue; }
     const search = findArticleReviewCandidates(original, proposal);
-    if (search.status === "missing") { skip("no se encontró un fragmento candidato en el original cargado"); continue; }
+    if (search.status === "missing") {
+      if (proposal.intent === "remove") already("el fragmento ya no aparece en la zona indicada");
+      else skip("no se encontró un fragmento candidato en el original cargado");
+      continue;
+    }
     if (search.status === "ambiguous") { skip(`${search.candidates.length} candidatos en el original; elige el fragmento manualmente`); continue; }
     if (search.status === "unsafe") { skip("no se pudo delimitar una oración con seguridad; ajusta el texto manualmente"); continue; }
     if (search.status !== "unique") { skip("sin candidato aplicable"); continue; }
     const result = applyArticleReviewProposal(working, proposal, search.candidates[0]);
-    if (!result.ok) { skip("el fragmento ya no aparece de forma única en el borrador (lo cambió otra propuesta o una edición manual)"); continue; }
-    if (JSON.stringify(result.value) === JSON.stringify(working)) { skip("el texto ya coincide con la propuesta"); continue; }
+    if (!result.ok) {
+      if (proposal.intent === "remove" && result.reason === "missing") already("el fragmento ya no aparece en el borrador");
+      else skip("el fragmento ya no aparece de forma única en el borrador (lo cambió otra propuesta o una edición manual)");
+      continue;
+    }
+    if (JSON.stringify(result.value) === JSON.stringify(working)) { already("el texto ya coincide con la propuesta"); continue; }
     working = result.value;
     applied.push(proposal.id);
   }
-  return { value: working, applied, skipped, total: proposals.length };
+  return { value: working, applied, alreadyApplied, skipped, total: proposals.length };
 }
 
 export type TextReplacement = { find: string; replace: string };

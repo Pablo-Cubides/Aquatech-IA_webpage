@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { isSafeLinkUrl, renderSafeRichText } from "@/lib/security/safe-rich-text";
 
@@ -117,5 +119,28 @@ describe("isSafeLinkUrl", () => {
   it("un ':' dentro de la query o del path de una ruta relativa no la bloquea", () => {
     expect(isSafeLinkUrl("/buscar?q=a:b")).toBe(true);
     expect(isSafeLinkUrl("#a:b")).toBe(true);
+  });
+});
+
+describe("renderSafeRichText: introducción y conclusión (SPEC-213 T014)", () => {
+  it("convierte los enlaces Markdown de la respuesta corta con los mismos atributos que las secciones", () => {
+    const html = render("Se estima 500 ml ([Li et al., 2023](https://arxiv.org/abs/2304.03271)) y más ([Ren](https://sentientmedia.org/?p=52568)).");
+    expect(html).not.toContain("](");
+    expect(html).toContain('<a href="https://arxiv.org/abs/2304.03271"');
+    expect(html).toContain('target="_blank" rel="noopener noreferrer"');
+    expect(hrefsOf(html)).toEqual(["https://arxiv.org/abs/2304.03271", "https://sentientmedia.org/?p=52568"]);
+  });
+
+  it("degrada a texto un enlace con protocolo no permitido en la introducción", () => {
+    const html = render("Ver ([fuente](javascript:alert(1)))");
+    expect(hrefsOf(html)).toEqual([]);
+    expect(html).not.toContain("<a ");
+  });
+
+  it("el portal IA pinta introducción y conclusión con renderSafeRichText, no como texto plano", () => {
+    const page = fs.readFileSync(path.resolve(__dirname, "../../../app/(portals)/ia/(marketing)/blog/[slug]/page.tsx"), "utf8");
+    expect(page).toContain('renderSafeRichText(article.content.introduction, "text-white")');
+    expect(page).toContain('renderSafeRichText(article.content.conclusion, "text-white")');
+    expect(page).not.toMatch(/\{article\.content\.(introduction|conclusion)\}/);
   });
 });

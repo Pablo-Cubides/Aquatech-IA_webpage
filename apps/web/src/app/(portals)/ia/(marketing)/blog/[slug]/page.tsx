@@ -307,11 +307,12 @@ export default async function BlogArticlePage({ params }: PageProps) {
             <div className="prose prose-lg max-w-none prose-invert">
               {/* Introducción con optimización GEO */}
               <p
-                className="text-xl leading-relaxed text-gray-300 mb-8 font-medium"
+                className="text-xl leading-relaxed text-gray-300 mb-8 font-medium [overflow-wrap:anywhere]"
                 data-geo-summary="true"
-              >
-                {article.content.introduction}
-              </p>
+                dangerouslySetInnerHTML={{
+                  __html: renderSafeRichText(article.content.introduction, "text-white"),
+                }}
+              />
 
               {/* Secciones */}
               {article.content.sections.map((section) => (
@@ -431,9 +432,12 @@ export default async function BlogArticlePage({ params }: PageProps) {
                   >
                     Conclusión
                   </h2>
-                  <p className="text-gray-300 leading-7 text-lg">
-                    {article.content.conclusion}
-                  </p>
+                  <div
+                    className="text-gray-300 leading-7 text-lg [overflow-wrap:anywhere]"
+                    dangerouslySetInnerHTML={{
+                      __html: renderSafeRichText(article.content.conclusion, "text-white"),
+                    }}
+                  />
                 </section>
               )}
 

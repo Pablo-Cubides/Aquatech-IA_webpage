@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ARTICLE_REVIEW_GUIDES } from "@/lib/admin/article-review-guides";
 import ArticleEditModal, { type EditableArticleRecord } from "./ArticleEditModal";
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
@@ -107,7 +108,7 @@ describe("ArticleEditModal", () => {
       content: { introduction: "Sin los fragmentos revisados.", sections: [] },
     };
     render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
-    expect(screen.getAllByText(/Pendiente de vincular/).length).toBe(14);
+    expect(screen.getAllByText(/Pendiente de vincular/).length).toBe(15);
     expect(screen.getByText("Galones por centro de datos")).toBeTruthy();
     expect(screen.getByText("Agua para chips")).toBeTruthy();
     expect(screen.getByText("Caso Cerrillos")).toBeTruthy();
@@ -153,8 +154,9 @@ describe("ArticleEditModal", () => {
       expect(patch.content.sections[0].customMetadata).toEqual({ keep: true });
       const summary = screen.getByRole("region", { name: "Resumen de Aceptar todas" });
       expect(within(summary).getByText("Aplicadas 1 de 10")).toBeTruthy();
-      expect(within(summary).getByText("Omitidas 9:")).toBeTruthy();
-      expect(within(summary).getAllByText(/no se encontró un fragmento candidato/).length).toBe(9);
+      expect(within(summary).getByText("Ya aplicadas 2:")).toBeTruthy();
+      expect(within(summary).getByText("Omitidas 7:")).toBeTruthy();
+      expect(within(summary).getAllByText(/no se encontró un fragmento candidato/).length).toBe(7);
       expect(getProposalCard("Glean 100 millones").getByText("Aplicada y guardada")).toBeTruthy();
     });
 
@@ -163,12 +165,70 @@ describe("ArticleEditModal", () => {
       const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
       render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
       clickAcceptAll();
-      expect(screen.getByRole("alert")).toHaveTextContent("Ninguna propuesta se puede aplicar de forma segura; no se guardó nada.");
+      expect(screen.getByRole("alert")).toHaveTextContent("Ninguna propuesta nueva se puede aplicar de forma segura; no se guardó nada.");
       const summary = screen.getByRole("region", { name: "Resumen de Aceptar todas" });
       expect(within(summary).getByText("Aplicadas 0 de 10")).toBeTruthy();
       expect(within(summary).getByText(/2 candidatos en el original/)).toBeTruthy();
       expect(fetchMock).not.toHaveBeenCalled();
       expect((screen.getAllByLabelText("Texto / Markdown")[0] as HTMLTextAreaElement).value).toBe("Glean reportó 100 millones de acciones.");
+    });
+
+    describe("partial water record", () => {
+      const slug = "consumo-de-agua-de-la-inteligencia-artificial";
+      const proposed = (id: string) => {
+        const text = ARTICLE_REVIEW_GUIDES.find((guide) => guide.slug === slug)?.changes.find((change) => change.id === id)?.proposedText;
+        if (!text) throw new Error(`Missing proposed text for ${id}`);
+        return text;
+      };
+      const centerSentence = "Un centro de datos de gran escala puede consumir hasta 5 millones de galones de agua por día, un volumen equivalente al de una ciudad de unas 50.000 personas.";
+      const waterArticle = (): EditableArticleRecord => ({
+        id: "db-water", portal: "ia", slug, title: proposed("water-title"), excerpt: proposed("water-excerpt"),
+        content: {
+          introduction: proposed("water-short-answer"),
+          sections: [
+            { id: "energia", title: "Transferencia de energía y datos", content: proposed("water-rice") },
+            { id: "cifras", title: "Las Cifras de la Huella Hídrica: Entrenar, Usar y Fabricar", content: `Usar un modelo. El entrenamiento ocurre una vez. Riverside dio 519 ml por un correo de 100 palabras.
+
+Operar un centro de datos grande. ${centerSentence} Frase vecina.
+
+${proposed("water-tsmc")}` },
+            { id: "latam", title: "Caso en América Latina: Cerrillos", content: proposed("water-cerrillos") },
+            { id: "faq", title: "Preguntas frecuentes", content: "", subsections: [
+              { title: "¿Cuántos litros de agua consume la IA por consulta?", content: "Una consulta puede implicar alrededor de 519 mililitros de agua." },
+              { title: "¿Cuánta agua consume la IA al día y al año?", content: "Sin cifra por persona. Como ilustración (cálculo propio): 10 consultas de 100 palabras al día serían unos 5 litros, cerca de 1.894 litros al año. A escala global, hay estimaciones." },
+            ] },
+          ],
+          conclusion: `${proposed("water-conclusion")} ilustra el tema.`,
+        },
+      });
+
+      it("applies the four pending proposals, lists the rest as already applied and a second click is a no-op", async () => {
+        const article = waterArticle();
+        const fetchMock = echoFetch(article); vi.stubGlobal("fetch", fetchMock);
+        render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+        clickAcceptAll();
+        expect(await screen.findByText("Guardado en PostgreSQL.")).toBeTruthy();
+        expect(fetchMock).toHaveBeenCalledOnce();
+        const patch = JSON.parse(fetchMock.mock.calls[0][1].body);
+        expect(Object.keys(patch)).toEqual(["content"]);
+        const [, cifras, , faq] = patch.content.sections;
+        expect(cifras.content).toContain(proposed("water-model-use"));
+        expect(cifras.content).not.toContain("5 millones");
+        expect(cifras.content).toContain("Operar un centro de datos grande. Frase vecina.");
+        expect(faq.subsections[0]).toEqual({ title: "¿Cuántos litros de agua consume la IA por consulta?", content: proposed("water-faq-519") });
+        expect(faq.subsections[1].content).toBe("Sin cifra por persona. A escala global, hay estimaciones.");
+        const summary = screen.getByRole("region", { name: "Resumen de Aceptar todas" });
+        expect(within(summary).getByText("Aplicadas 4 de 15")).toBeTruthy();
+        expect(within(summary).getByText("Ya aplicadas 11:")).toBeTruthy();
+        expect(within(summary).queryByText(/Omitidas/)).toBeNull();
+        expect(getProposalCard("Cálculo diario").getByText("Aplicada y guardada")).toBeTruthy();
+        const cerrillosCard = screen.getAllByText("Caso Cerrillos").map((node) => node.closest("li")).find((item) => item?.textContent?.includes("Buscar fragmento"));
+        expect(cerrillosCard && within(cerrillosCard).getByText("Ya aplicada")).toBeTruthy();
+
+        clickAcceptAll();
+        expect(screen.getByRole("status")).toHaveTextContent("No hay nada nuevo que guardar: todas las propuestas ya estaban aplicadas.");
+        expect(fetchMock).toHaveBeenCalledOnce();
+      });
     });
 
     it("keeps the draft and never announces success when the save fails", async () => {

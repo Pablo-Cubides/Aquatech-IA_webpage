@@ -169,7 +169,7 @@ describe("article admin editing helpers", () => {
 
   it("covers every consolidated editorial operation independently", () => {
     expect(ARTICLE_REVIEW_GUIDES.map((guide) => [guide.slug, guide.changes.length])).toEqual([
-      ["consumo-de-agua-de-la-inteligencia-artificial", 14],
+      ["consumo-de-agua-de-la-inteligencia-artificial", 15],
       ["agentes-de-inteligencia-artificial-para-negocios", 10],
       ["tratamiento-de-aguas-residuales-industriales-en-colombia", 1],
       ["guia-practica-implementacion-ia-empresas", 1],
@@ -271,9 +271,10 @@ describe("article admin editing helpers", () => {
     it("applies only the unique safe proposals in one pass and lists every skipped one with a reason", () => {
       const article = { title: "Agua", excerpt: "Resumen", content: { introduction: "Intro", sections: [{ id: "footprint", title: "Huella de agua", content: "**Contexto** con [fuente](https://example.org/ref). El centro consume 5 millones de galones al día. La fabricación usa 100 litros de agua ultrapura. Fin con `código`." }] } };
       const outcome = acceptAllReviewProposals(article, article, waterGuide());
-      expect(outcome.total).toBe(14);
+      expect(outcome.total).toBe(15);
       expect(outcome.applied).toEqual(["water-title", "water-excerpt", "water-data-center", "water-chips"]);
-      expect(outcome.skipped).toHaveLength(10);
+      expect(outcome.skipped).toHaveLength(8);
+      expect(outcome.alreadyApplied.map((item) => item.id)).toEqual(["water-daily", "water-michigan", "water-queretaro"]);
       expect(outcome.value.title).toBe("¿Cuánta agua consume la IA? Lo que se sabe y lo que no");
       expect(outcome.skipped.every((item) => item.label && item.reason)).toBe(true);
       expect(outcome.value.content.sections[0].content).toBe("**Contexto** con [fuente](https://example.org/ref). Fin con `código`.");
@@ -311,6 +312,116 @@ describe("article admin editing helpers", () => {
       expect(outcome.applied).toEqual([]);
       expect(outcome.skipped.map((item) => item.id)).toEqual(["p", "m"]);
       expect(JSON.stringify(outcome.value)).toBe(JSON.stringify(article));
+    });
+  });
+
+  describe("partial water record (SPEC-213 T014)", () => {
+    const slug = "consumo-de-agua-de-la-inteligencia-artificial";
+    const changes = () => guideChanges(slug);
+    const text = (id: string) => {
+      const proposed = getChange(slug, id).proposedText;
+      if (!proposed) throw new Error(`Proposal ${id} has no proposed text`);
+      return proposed;
+    };
+    const dailyAnswer = "Las fuentes citadas no dan una cifra por persona. Como ilustración (cálculo propio, no una medición): 10 consultas de 100 palabras al día serían unos 5 litros diarios, cerca de 1.894 litros al año. A escala global, las estimaciones para 2025 van de 312.500 a 764.600 millones de litros al año, es decir, entre unos 856 y 2.095 millones de litros por día.";
+    const dailyKept = "Las fuentes citadas no dan una cifra por persona. A escala global, las estimaciones para 2025 van de 312.500 a 764.600 millones de litros al año, es decir, entre unos 856 y 2.095 millones de litros por día.";
+    const centerSentence = "Un centro de datos de gran escala puede consumir hasta 5 millones de galones de agua por día, un volumen equivalente al de una ciudad de unas 50.000 personas.";
+    const oldModelUse = "Usar un modelo. El entrenamiento ocurre una vez, pero el uso se repite. Una estimación de la Universidad de California en Riverside dio 519 ml por un correo de 100 palabras.";
+    const oldPerQuery = "Una sola consulta puede implicar alrededor de 519 mililitros de agua, según una estimación de prensa.";
+    const partial = () => ({
+      title: text("water-title"),
+      excerpt: text("water-excerpt"),
+      content: {
+        introduction: text("water-short-answer"),
+        sections: [
+          { id: "energia", title: "Transferencia de energía y datos", content: `Los chips consumen energía. ${text("water-rice")} El hardware importa.` },
+          {
+            id: "cifras",
+            title: "Las Cifras de la Huella Hídrica: Entrenar, Usar y Fabricar",
+            content: `Entrenar un modelo. Se evaporaron unos 700.000 litros.\n\n${oldModelUse}\n\nOperar un centro de datos grande. ${centerSentence} Esta frase vecina debe sobrevivir.\n\n${text("water-tsmc")}`,
+          },
+          { id: "latam", title: "Caso en América Latina: Cerrillos", content: text("water-cerrillos") },
+          {
+            id: "faq",
+            title: "Preguntas frecuentes",
+            content: "",
+            subsections: [
+              { title: "¿Cuántos litros de agua consume la IA por consulta?", content: oldPerQuery },
+              { title: "¿Cuánta agua consume la IA al día y al año?", content: dailyAnswer },
+            ],
+          },
+        ],
+        conclusion: `${text("water-conclusion")} ilustra el tema.`,
+      },
+    });
+
+    it("keeps the model-use paragraph unique and scopes section proposals away from the intro and FAQ", () => {
+      const article = partial();
+      const modelUse = findArticleReviewCandidates(article, getChange(slug, "water-model-use"));
+      expect(modelUse.status).toBe("unique");
+      expect(modelUse.candidates[0].text).toBe(oldModelUse);
+      const center = findArticleReviewCandidates(article, getChange(slug, "water-data-center"));
+      expect(center.status).toBe("unique");
+      expect(center.candidates[0].text).toBe(centerSentence);
+    });
+
+    it("applies only the four pending proposals and reports the rest as already applied", () => {
+      const article = partial();
+      const before = JSON.stringify(article);
+      const outcome = acceptAllReviewProposals(article, article, changes());
+      expect(outcome.applied.slice().sort()).toEqual(["water-daily", "water-data-center", "water-faq-519", "water-model-use"]);
+      expect(outcome.skipped).toEqual([]);
+      expect(outcome.alreadyApplied.map((item) => item.id).sort()).toEqual(
+        ["water-chips", "water-cerrillos", "water-conclusion", "water-excerpt", "water-latin-heading", "water-michigan", "water-queretaro", "water-rice", "water-short-answer", "water-title", "water-tsmc"].sort(),
+      );
+      expect(JSON.stringify(article)).toBe(before);
+
+      const next = outcome.value.content;
+      const sections = next.sections;
+      expect(sections[1].content).toBe(`Entrenar un modelo. Se evaporaron unos 700.000 litros.\n\n${text("water-model-use")}\n\nOperar un centro de datos grande. Esta frase vecina debe sobrevivir.\n\n${text("water-tsmc")}`);
+      expect(sections[3].subsections?.[0]).toEqual({ title: "¿Cuántos litros de agua consume la IA por consulta?", content: text("water-faq-519") });
+      expect(sections[3].subsections?.[1]).toEqual({ title: "¿Cuánta agua consume la IA al día y al año?", content: dailyKept });
+      expect(next.introduction).toBe(article.content.introduction);
+      expect(sections[0].content).toBe(article.content.sections[0].content);
+      expect(sections[2].content).toBe(article.content.sections[2].content);
+      expect(next.conclusion).toBe(article.content.conclusion);
+    });
+
+    it("is idempotent: a second pass over the result applies nothing and loses nothing", () => {
+      const first = acceptAllReviewProposals(partial(), partial(), changes());
+      const second = acceptAllReviewProposals(first.value, first.value, changes());
+      expect(second.applied).toEqual([]);
+      expect(second.skipped).toEqual([]);
+      expect(second.alreadyApplied).toHaveLength(changes().length);
+      expect(JSON.stringify(second.value)).toBe(JSON.stringify(first.value));
+    });
+
+    it("an already-applied proposal never blocks the pending ones nor counts as skipped", () => {
+      const article = partial();
+      const outcome = acceptAllReviewProposals(article, article, changes());
+      expect(outcome.alreadyApplied.every((item) => item.label && item.reason)).toBe(true);
+      expect(outcome.alreadyApplied.find((item) => item.id === "water-rice")?.reason).toContain("ya está en el artículo");
+      expect(outcome.applied).toContain("water-model-use");
+    });
+
+    it("does not reach into the FAQ or intro with section proposals, and ambiguity still skips", () => {
+      const article = partial();
+      // The FAQ answer now also says "Usar un modelo ... 519 ml": a section proposal must not see it.
+      const withFaq = { ...article, content: { ...article.content, sections: article.content.sections.map((section) => section.id === "faq" ? { ...section, subsections: [{ title: "¿Cuántos litros?", content: oldModelUse }] } : section) } };
+      expect(findArticleReviewCandidates(withFaq, getChange(slug, "water-model-use")).status).toBe("unique");
+      // Two real body paragraphs with the same lead-in are ambiguous and must be skipped, never guessed.
+      const twin = { ...article, content: { ...article.content, sections: [...article.content.sections, { id: "otro", title: "Otras cifras de huella hídrica", content: oldModelUse }] } };
+      const outcome = acceptAllReviewProposals(twin, twin, [getChange(slug, "water-model-use")]);
+      expect(outcome.applied).toEqual([]);
+      expect(outcome.skipped).toEqual([expect.objectContaining({ id: "water-model-use", reason: expect.stringContaining("2 candidatos") })]);
+    });
+
+    it("never offers the 519 FAQ proposal for an answer outside the FAQ and keeps the question", () => {
+      const body = { title: "T", excerpt: "E", content: { sections: [{ id: "x", title: "Huella hídrica", content: oldPerQuery }] } };
+      expect(findArticleReviewCandidates(body, getChange(slug, "water-faq-519")).status).toBe("missing");
+      const faq = findArticleReviewCandidates(partial(), getChange(slug, "water-faq-519"));
+      expect(faq.status).toBe("unique");
+      expect(faq.candidates[0].path).not.toMatch(/title|question/);
     });
   });
 

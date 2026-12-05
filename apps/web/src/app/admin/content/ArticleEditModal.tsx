@@ -35,7 +35,7 @@ export type EditableArticleRecord = {
   source?: "AGENT" | "ADMIN" | "CODE";
 };
 
-type AcceptSummary = { applied: number; total: number; skipped: AcceptAllSkipped[]; manualIncluded: boolean; saved: boolean };
+type AcceptSummary = { applied: number; total: number; already: AcceptAllSkipped[]; skipped: AcceptAllSkipped[]; manualIncluded: boolean; saved: boolean };
 type UndoSnapshot = { fields: Fields; keys: Array<keyof Fields> };
 
 const toFields = (record: EditableArticleRecord): Fields => ({
@@ -210,12 +210,17 @@ export default function ArticleEditModal({
     if (!guide || saving) return;
     const manualIncluded = Object.keys(patch).length > 0;
     const outcome = acceptAllReviewProposals(original, edited, guide.changes);
-    const summary: AcceptSummary = { applied: outcome.applied.length, total: outcome.total, skipped: outcome.skipped, manualIncluded, saved: false };
+    const summary: AcceptSummary = { applied: outcome.applied.length, total: outcome.total, already: outcome.alreadyApplied, skipped: outcome.skipped, manualIncluded, saved: false };
     setConfirmingSave(false);
     setNotice(null);
     setAcceptSummary(summary);
     if (outcome.applied.length === 0) {
-      setError("Ninguna propuesta se puede aplicar de forma segura; no se guardó nada.");
+      if (outcome.skipped.length === 0) {
+        setError(null);
+        setNotice("No hay nada nuevo que guardar: todas las propuestas ya estaban aplicadas.");
+      } else {
+        setError("Ninguna propuesta nueva se puede aplicar de forma segura; no se guardó nada.");
+      }
       return;
     }
     const accepted = outcome.value as Fields;
@@ -366,6 +371,7 @@ export default function ArticleEditModal({
                   {acceptSummary && <div role="region" aria-label="Resumen de Aceptar todas" className="space-y-2 text-xs text-slate-200">
                     <p className="font-semibold text-white">Aplicadas {acceptSummary.applied} de {acceptSummary.total}{acceptSummary.applied > 0 && !acceptSummary.saved ? " (sin guardar)" : ""}</p>
                     {acceptSummary.manualIncluded && <p className="text-amber-200">Se incluyeron también los cambios manuales que ya estaban en el borrador.</p>}
+                    {acceptSummary.already.length > 0 && <div><p className="text-emerald-200">Ya aplicadas {acceptSummary.already.length}:</p><ul className="mt-1 list-disc space-y-1 pl-4">{acceptSummary.already.map((done) => <li key={done.id}><span className="font-semibold">{done.label}</span>: {done.reason}</li>)}</ul></div>}
                     {acceptSummary.skipped.length > 0 && <div><p className="text-amber-200">Omitidas {acceptSummary.skipped.length}:</p><ul className="mt-1 list-disc space-y-1 pl-4">{acceptSummary.skipped.map((skipped) => <li key={skipped.id}><span className="font-semibold">{skipped.label}</span>: {skipped.reason}</li>)}</ul></div>}
                     {undoSnapshot && acceptSummary.saved && <button type="button" onClick={undoAcceptAll} disabled={saving} className="rounded-lg border border-amber-700 px-3 py-2 text-xs font-semibold text-amber-100 hover:bg-amber-900/40 disabled:opacity-50">Deshacer</button>}
                   </div>}
@@ -378,8 +384,9 @@ export default function ArticleEditModal({
                     const selectedId = selectedCandidates[item.id] ?? "";
                     const selectedCandidate = candidates.find((candidate) => candidate.id === selectedId);
                     const accepted = acceptedIds.includes(item.id);
-                    const stateLabel = accepted ? "Aplicada y guardada" : result?.status === "applied" ? "Aplicado localmente" : result?.status === "missing" ? "Conflicto: fragmento no localizado" : result?.status === "ambiguous" ? `Conflicto: ${result.matches} candidatos` : result?.status === "unsafe" ? "Conflicto: no delimitable con seguridad" : result?.status === "unique" ? "Ubicación única localizada" : result?.status === "pending" || item.status === "pending_source" ? "Pendiente de fuente" : "Pendiente de vincular";
-                    const tone = accepted || result?.status === "applied" || result?.status === "unique" ? "text-emerald-300" : result?.status === "missing" || result?.status === "ambiguous" || result?.status === "unsafe" || result?.status === "pending" ? "text-amber-300" : "text-cyan-300";
+                    const alreadyDone = acceptSummary?.already.some((done) => done.id === item.id) ?? false;
+                    const stateLabel = accepted ? "Aplicada y guardada" : alreadyDone ? "Ya aplicada" : result?.status === "applied" ? "Aplicado localmente" : result?.status === "missing" ? "Conflicto: fragmento no localizado" : result?.status === "ambiguous" ? `Conflicto: ${result.matches} candidatos` : result?.status === "unsafe" ? "Conflicto: no delimitable con seguridad" : result?.status === "unique" ? "Ubicación única localizada" : result?.status === "pending" || item.status === "pending_source" ? "Pendiente de fuente" : "Pendiente de vincular";
+                    const tone = accepted || alreadyDone || result?.status === "applied" || result?.status === "unique" ? "text-emerald-300" : result?.status === "missing" || result?.status === "ambiguous" || result?.status === "unsafe" || result?.status === "pending" ? "text-amber-300" : "text-cyan-300";
                     return <li key={item.id} className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
                       <p className="font-semibold text-white">{item.label} <span className={tone}>{stateLabel}</span></p>
                       <p className="mt-1">{item.rationale}</p>
