@@ -3,6 +3,7 @@
 
 import { useMemo, useState } from "react";
 import { AlertCircle, Check, LoaderCircle, RotateCcw, X } from "lucide-react";
+import { formatInvalidBody, parseUpdateBody } from "@/lib/schemas/blog-article.zod";
 import { acceptAllReviewProposals, applyArticleReviewProposal, buildArticleEditPatch, findArticleReviewCandidates, type AcceptAllSkipped, type ArticleReviewCandidate, type ArticleReviewResult, type ProposalSearch } from "@/lib/admin/article-editing";
 import { ARTICLE_REVIEW_GUIDES } from "@/lib/admin/article-review-guides";
 
@@ -155,6 +156,23 @@ export default function ArticleEditModal({
     setError(null);
     setNotice("Se restauró el contenido cargado; aún no se ha guardado nada.");
   };
+  // Same closed schema as the server (SEC-002), checked first: if it fails nothing is sent and the cause is shown.
+  const patchArticle = async (body: Record<string, unknown>): Promise<EditableArticleRecord> => {
+    const check = parseUpdateBody(body, { content: original.content });
+    if (!check.success) {
+      const rejectedKeys = check.error.issues.flatMap((issue) => (issue.code === "unrecognized_keys" ? [...issue.keys] : []));
+      const issues = check.error.issues.slice(0, 10).map((issue) => `${issue.path.join(".") || "(raíz)"}: ${issue.message}`);
+      throw new Error(`No se envió nada. ${formatInvalidBody({ error: "Cuerpo inválido", issues, rejectedKeys })}`);
+    }
+    const response = await fetch(`/api/admin/blog/articles/${article.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(formatInvalidBody(result));
+    return result.article as EditableArticleRecord;
+  };
   const save = async () => {
     if (Object.keys(patch).length === 0) return;
     setSaving(true);
@@ -162,14 +180,7 @@ export default function ArticleEditModal({
     setError(null);
     setNotice(null);
     try {
-      const response = await fetch(`/api/admin/blog/articles/${article.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(patch),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "No se pudo guardar el artículo.");
-      const saved = result.article as EditableArticleRecord;
+      const saved = await patchArticle(patch);
       setOriginal({
         title: saved.title,
         excerpt: saved.excerpt,
@@ -193,16 +204,6 @@ export default function ArticleEditModal({
     } finally {
       setSaving(false);
     }
-  };
-  const patchArticle = async (body: Record<string, unknown>): Promise<EditableArticleRecord> => {
-    const response = await fetch(`/api/admin/blog/articles/${article.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "No se pudo guardar el artículo.");
-    return result.article as EditableArticleRecord;
   };
   // One click, no second confirmation (owner's request): apply every unique+safe proposal, then PATCH only the changed fields.
   // Unsaved manual edits already in the draft are included in the same save and reported in the summary.

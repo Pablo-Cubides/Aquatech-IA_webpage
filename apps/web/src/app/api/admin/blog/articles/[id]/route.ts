@@ -4,6 +4,7 @@ import { authorizeBlogAdmin } from "@/lib/security/blog-admin-auth";
 import {
   articleIdSchema,
   describeInvalidBody,
+  parseUpdateBody,
   readBoundedJson,
   updateArticleSchema,
 } from "@/lib/schemas/blog-article.zod";
@@ -39,13 +40,21 @@ export async function PATCH(
     }
 
     // Esquema cerrado: id, createdAt, updatedAt y source no se aceptan (400 con las claves rechazadas).
-    const parsed = updateArticleSchema.safeParse(raw.value);
+    // Único matiz: un problema dentro de `content` que ya está guardado tal cual (dato heredado que el
+    // cliente no tocó) no impide guardar el resto; una clave o un valor nuevo sigue siendo 400.
+    let parsed = updateArticleSchema.safeParse(raw.value);
+    let stored: Awaited<ReturnType<typeof getStoredArticlesStrict>> | undefined;
+    if (!parsed.success && parsed.error.issues.every((issue) => issue.path[0] === "content")) {
+      stored = await getStoredArticlesStrict();
+      const lenient = parseUpdateBody(raw.value, stored.find((article) => article.id === id));
+      if (lenient.success) parsed = lenient;
+    }
     if (!parsed.success) {
       return NextResponse.json(describeInvalidBody(parsed.error), { status: 400 });
     }
 
     // La edición administrativa opera sobre la fila real de PostgreSQL: no valida ni guarda una copia degradada.
-    const existing = (await getStoredArticlesStrict()).find((article) => article.id === id);
+    const existing = (stored ?? (await getStoredArticlesStrict())).find((article) => article.id === id);
     if (!existing) {
       return NextResponse.json({ error: "No se encontró el artículo dinámico en PostgreSQL." }, { status: 404 });
     }

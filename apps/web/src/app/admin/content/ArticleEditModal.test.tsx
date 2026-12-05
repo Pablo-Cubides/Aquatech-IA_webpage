@@ -194,8 +194,8 @@ Operar un centro de datos grande. ${centerSentence} Frase vecina.
 ${proposed("water-tsmc")}` },
             { id: "latam", title: "Caso en América Latina: Cerrillos", content: proposed("water-cerrillos") },
             { id: "faq", title: "Preguntas frecuentes", content: "", subsections: [
-              { title: "¿Cuántos litros de agua consume la IA por consulta?", content: "Una consulta puede implicar alrededor de 519 mililitros de agua." },
-              { title: "¿Cuánta agua consume la IA al día y al año?", content: "Sin cifra por persona. Como ilustración (cálculo propio): 10 consultas de 100 palabras al día serían unos 5 litros, cerca de 1.894 litros al año. A escala global, hay estimaciones." },
+              { id: "faq-litros", title: "¿Cuántos litros de agua consume la IA por consulta?", content: "Una consulta puede implicar alrededor de 519 mililitros de agua." },
+              { id: "faq-dia", title: "¿Cuánta agua consume la IA al día y al año?", content: "Sin cifra por persona. Como ilustración (cálculo propio): 10 consultas de 100 palabras al día serían unos 5 litros, cerca de 1.894 litros al año. A escala global, hay estimaciones." },
             ] },
           ],
           conclusion: `${proposed("water-conclusion")} muestran que la falta de transparencia complica el debate.`,
@@ -215,7 +215,7 @@ ${proposed("water-tsmc")}` },
         expect(cifras.content).toContain(proposed("water-model-use"));
         expect(cifras.content).not.toContain("5 millones");
         expect(cifras.content).toContain("Operar un centro de datos grande. Frase vecina.");
-        expect(faq.subsections[0]).toEqual({ title: "¿Cuántos litros de agua consume la IA por consulta?", content: proposed("water-faq-519") });
+        expect(faq.subsections[0]).toEqual({ id: "faq-litros", title: "¿Cuántos litros de agua consume la IA por consulta?", content: proposed("water-faq-519") });
         expect(faq.subsections[1].content).toBe("Sin cifra por persona. A escala global, hay estimaciones.");
         const summary = screen.getByRole("region", { name: "Resumen de Aceptar todas" });
         expect(within(summary).getByText("Aplicadas 5 de 16")).toBeTruthy();
@@ -244,6 +244,31 @@ ${proposed("water-tsmc")}` },
       expect((screen.getAllByLabelText("Texto / Markdown")[0] as HTMLTextAreaElement).value).toContain("Herramientas como Glean conectan");
     });
 
+    it("shows the server's 400 cause (paths and rejected keys) instead of a bare «Cuerpo inválido»", async () => {
+      const article = agentsArticle("Glean reportó 100 millones de acciones en su producto.");
+      const fetchMock = vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: "Cuerpo inválido", rejectedKeys: ["nueva"], issues: ['content.sections.0: Unrecognized key: "nueva"'] }) });
+      vi.stubGlobal("fetch", fetchMock);
+      render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+      clickAcceptAll();
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent("Cuerpo inválido. Problemas: content.sections.0: Unrecognized key: \"nueva\". Claves rechazadas: nueva.");
+      expect(alert).toHaveTextContent("No se guardó nada: las propuestas aplicadas quedan en el borrador local.");
+    });
+
+    it("saves a record whose stored content has legacy keys the schema would reject, when they are unchanged", async () => {
+      const legacy = (id: string) => ({ id, title: "Casos de uso", content: "Glean reportó 100 millones de acciones en su producto.", customMetadata: { keep: true }, image: "http://example.com/a.png" });
+      const article: EditableArticleRecord = { id: "db-agents", portal: "ia", slug: "agentes-de-inteligencia-artificial-para-negocios", title: "Agentes", excerpt: "Resumen", content: { introduction: "Introducción", faqs: [], sections: [legacy("s".repeat(90))] } };
+      const fetchMock = echoFetch(article); vi.stubGlobal("fetch", fetchMock);
+      render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+      clickAcceptAll();
+      expect(await screen.findByText("Guardado en PostgreSQL.")).toBeTruthy();
+      expect(fetchMock).toHaveBeenCalledOnce();
+      const patch = JSON.parse(fetchMock.mock.calls[0][1].body);
+      expect(patch.content.faqs).toEqual([]);
+      expect(patch.content.sections[0]).toMatchObject({ id: "s".repeat(90), customMetadata: { keep: true }, image: "http://example.com/a.png" });
+      expect(patch.content.sections[0].content).toContain("Herramientas como Glean");
+    });
+
     it("Deshacer saves the previously loaded values back with the same fields", async () => {
       const article = agentsArticle("Glean reportó 100 millones de acciones en su producto.");
       const fetchMock = echoFetch(article); vi.stubGlobal("fetch", fetchMock);
@@ -267,6 +292,16 @@ ${proposed("water-tsmc")}` },
       expect(fetchMock).toHaveBeenCalledOnce();
       expect(Object.keys(JSON.parse(fetchMock.mock.calls[0][1].body)).sort()).toEqual(["content", "excerpt"]);
     });
+  });
+
+  it("validates with the server's closed schema first: an invalid save sends nothing and explains why", async () => {
+    const article = wastewaterArticle("Definición (que actualizó y complementó la Resolución 1207 de 2014).");
+    const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
+    render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Extracto"), { target: { value: "x".repeat(501) } });
+    confirmSave();
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se envió nada. Cuerpo inválido. Problemas: excerpt:");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("applies Article 4's confirmed transition locally while excluding Portafolio and saving nothing", () => {
