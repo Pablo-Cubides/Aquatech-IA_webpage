@@ -1,0 +1,272 @@
+import type { ArticleReviewChange } from "./article-review-guides";
+
+export type EditableArticleFields = {
+  title: string;
+  excerpt: string;
+  content: unknown;
+  references?: unknown;
+};
+export type ArticleEditPatch = Partial<Record<keyof EditableArticleFields, unknown>>;
+const EDITABLE_FIELDS = ["title", "excerpt", "content", "references"] as const;
+
+export function buildArticleEditPatch(original: EditableArticleFields, edited: EditableArticleFields): ArticleEditPatch {
+  const patch: ArticleEditPatch = {};
+  for (const field of EDITABLE_FIELDS) {
+    if (JSON.stringify(original[field]) !== JSON.stringify(edited[field])) patch[field] = edited[field];
+  }
+  return patch;
+}
+
+export type ArticleReviewCandidate = {
+  id: string;
+  path: string;
+  text: string;
+  scope: string;
+  heading: boolean;
+  safeToApply?: boolean;
+};
+export type ProposalSearch = {
+  status: "unique" | "missing" | "ambiguous" | "unsafe" | "pending";
+  candidates: ArticleReviewCandidate[];
+};
+export type ArticleReviewResult = { id: string; status: ProposalSearch["status"] | "applied"; matches?: number };
+type CandidateSpan = ArticleReviewCandidate & { offset: number };
+type ReplacementResult<T> = { ok: true; value: T } | { ok: false; reason: "missing" | "ambiguous"; matches: number };
+
+const SCOPE_TERMS: Record<string, string[]> = {
+  energy_transfer: ["energy", "energía", "transfer", "datos", "memoria"],
+  water_footprint: ["huella", "agua", "footprint"],
+  cooling: ["cooling", "enfriamiento", "refrigeración", "refrigeracion"],
+  latin_america: ["américa", "america", "latino", "chile", "cerrillos"],
+  architecture: ["arquitectura", "mcp", "protocolo"],
+  use_cases: ["casos", "aplicaciones", "harvey", "glean"],
+  common_errors: ["errores", "gobernanza", "deloitte", "pwc"],
+  reuse: ["reúso", "reuso", "reutilización", "reutilizacion", "agua residual"],
+};
+
+function normalize(text: string): string {
+  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+function hasTerm(text: string, terms: string[]): boolean {
+  const normalized = normalize(text);
+  return terms.some((term) => normalized.includes(normalize(term)));
+}
+function splitBlocks(text: string, path: string, scope: string): CandidateSpan[] {
+  const parts = text.split(/(\n\s*\n+)/);
+  const out: CandidateSpan[] = [];
+  let offset = 0;
+  let headingScope = path ? scope : "markdown introduction";
+  let firstHeading = true;
+  for (let index = 0; index < parts.length; index += 2) {
+    const raw = parts[index];
+    const leading = raw.length - raw.trimStart().length;
+    const block = raw.trim();
+    if (block) {
+      const start = offset + leading;
+      const match = block.match(/^(#{1,6}\s+)(.+)$/);
+      if (match) {
+        headingScope = !path && firstHeading && match[1].length === 1
+          ? `markdown introduction ${match[2]}`
+          : `${scope} ${match[2]}`;
+        firstHeading = false;
+        out.push({ id: `${path}:${start}:${block}`, path, text: block, scope: headingScope, heading: true, offset: start });
+      } else {
+        firstHeading = false;
+        out.push({ id: `${path}:${start}:${block}`, path, text: block, scope: headingScope, heading: false, offset: start });
+      }
+    }
+    offset += raw.length + (parts[index + 1]?.length ?? 0);
+  }
+  return out;
+}
+function splitSentences(candidate: CandidateSpan): { sentences: CandidateSpan[]; hasBoundary: boolean } {
+  const sentenceEnd = /[.!?](?:["'”’)\]}*_~]*)?(?=\s|$)/gu;
+  const sentences: CandidateSpan[] = [];
+  let start = 0;
+  let hasBoundary = false;
+  for (const match of candidate.text.matchAll(sentenceEnd)) {
+    const end = (match.index ?? 0) + match[0].length;
+    const raw = candidate.text.slice(start, end);
+    const leading = raw.length - raw.trimStart().length;
+    const text = raw.trim();
+    if (text) {
+      sentences.push({ ...candidate, id: `${candidate.id}:sentence:${start + leading}`, text, offset: candidate.offset + start + leading });
+    }
+    start = end;
+    while (/\s/.test(candidate.text[start] ?? "")) start += 1;
+    hasBoundary = true;
+  }
+  const tail = candidate.text.slice(start);
+  const leading = tail.length - tail.trimStart().length;
+  const text = tail.trim();
+  if (text) sentences.push({ ...candidate, id: `${candidate.id}:sentence:${start + leading}`, text, offset: candidate.offset + start + leading });
+  return { sentences, hasBoundary };
+}
+function collectCandidates(value: unknown, location: string): CandidateSpan[] {
+  const out: CandidateSpan[] = [];
+  const visit = (node: unknown, path: string, scope: string): void => {
+    if (typeof node === "string") {
+      if (/\.(id|slug|image|url|source)$/i.test(path)) return;
+      const headingTarget = location.endsWith(".heading");
+      const titleField = /\.(title|heading)$/i.test(path);
+      if (headingTarget !== titleField) return;
+      if (titleField) {
+        out.push({ id: `${path}:0:${node}`, path, text: node, scope, heading: true, offset: 0 });
+      } else {
+        out.push(...splitBlocks(node, path, scope));
+      }
+      return;
+    }
+    if (Array.isArray(node)) {
+      node.forEach((item, index) => visit(item, `${path}[${index}]`, scope));
+      return;
+    }
+    if (node && typeof node === "object") {
+      const record = node as Record<string, unknown>;
+      const ownScope = [scope, record.title, record.heading].filter((part): part is string => typeof part === "string").join(" ");
+      for (const [key, child] of Object.entries(record)) visit(child, path ? `${path}.${key}` : key, ownScope);
+    }
+  };
+  visit(value, "", "");
+  return out;
+}
+function scopeMatches(candidate: CandidateSpan, location: string): boolean {
+  const [kind, scopeKey] = location.split(".");
+  const pathParts = candidate.path.split(/[.\[\]]+/).filter(Boolean);
+  const hasPathPart = (pattern: RegExp) => pathParts.some((part) => pattern.test(part));
+  if (kind === "intro") {
+    return hasPathPart(/^(?:introduction|intro|short[_-]?answer)$/i) || /\b(?:introduction|introducci[oó]n|respuesta corta|markdown introduction)\b/i.test(candidate.scope);
+  }
+  if (kind === "conclusion") {
+    return hasPathPart(/^(?:conclusion|final)$/i) || /\b(?:conclusi[oó]n|final)\b/i.test(candidate.scope);
+  }
+  if (kind === "faq") {
+    return hasPathPart(/^(?:faq|faqs|frequentlyAskedQuestions|preguntasFrecuentes)$/i) || /\b(?:faq|frequently asked questions|preguntas frecuentes)\b/i.test(candidate.scope);
+  }
+  if (kind !== "section") return true;
+  const aliases = SCOPE_TERMS[scopeKey] ?? [];
+  return aliases.length > 0 && (hasTerm(`${candidate.path} ${candidate.scope}`, aliases) || hasTerm(candidate.text, aliases));
+}
+function specializeCandidate(candidate: CandidateSpan, proposal: ArticleReviewChange): CandidateSpan[] {
+  if (proposal.intent === "remove" && proposal.removeGranularity !== "paragraph") {
+    const { sentences, hasBoundary } = splitSentences(candidate);
+    const matching = sentences.filter((sentence) => hasTerm(sentence.text, proposal.matchTerms ?? []));
+    if (!hasBoundary) return [{ ...candidate, id: `${candidate.id}:unsafe-removal`, safeToApply: false }];
+    return matching;
+  }
+  if (proposal.location.endsWith(".definition")) {
+    return [...candidate.text.matchAll(/\([^()]*\)/g)].filter((match) => hasTerm(match[0], proposal.matchTerms ?? [])).map((match) => ({
+      ...candidate,
+      id: `${candidate.id}:paren:${match.index}`,
+      text: match[0],
+      offset: candidate.offset + (match.index ?? 0),
+    }));
+  }
+  if (proposal.location === "conclusion.latin_america") {
+    return [...candidate.text.matchAll(/\b(?:los\s+)?casos\s+de\s+Chile\s+y\s+M[eé]xico\b/gi)].map((match) => ({
+      ...candidate,
+      id: `${candidate.id}:phrase:${match.index}`,
+      text: match[0],
+      offset: candidate.offset + (match.index ?? 0),
+    }));
+  }
+  return [candidate];
+}
+
+export function findArticleReviewCandidates<T extends { title: string; excerpt: string; content: unknown }>(fields: T, proposal: ArticleReviewChange): ProposalSearch {
+  if (proposal.status === "pending_source") return { status: "pending", candidates: [] };
+  if (proposal.field !== "content") {
+    const text = fields[proposal.field];
+    const candidate: ArticleReviewCandidate = { id: `${proposal.field}:0`, path: proposal.field, text, scope: proposal.field, heading: false };
+    return { status: "unique", candidates: [candidate] };
+  }
+  const terms = proposal.matchTerms ?? [];
+  if (!terms.length) return { status: "missing", candidates: [] };
+  const candidates = collectCandidates(fields.content, proposal.location)
+    .filter((candidate) => scopeMatches(candidate, proposal.location) && hasTerm(candidate.text, terms))
+    .flatMap((candidate) => specializeCandidate(candidate, proposal));
+  const unsafeOnly = candidates.length > 0 && candidates.every((candidate) => candidate.safeToApply === false);
+  return {
+    status: candidates.length === 0 ? "missing" : unsafeOnly ? "unsafe" : candidates.length === 1 ? "unique" : "ambiguous",
+    candidates: candidates.map((candidate) => ({
+      id: candidate.id,
+      path: candidate.path,
+      text: candidate.text,
+      scope: candidate.scope,
+      heading: candidate.heading,
+      ...(candidate.safeToApply === false ? { safeToApply: false } : {}),
+    })),
+  };
+}
+
+function replaceCandidateAtPath<T>(value: T, candidate: ArticleReviewCandidate, replacement: string): ReplacementResult<T> {
+  let matches = 0;
+  const visit = (node: unknown, path: string): unknown => {
+    if (typeof node === "string") {
+      if (path !== candidate.path) return node;
+      if (candidate.path === "title" || candidate.path === "excerpt") {
+        if (node !== candidate.text) return node;
+        matches += 1;
+        return replacement;
+      }
+      let cursor = 0;
+      let found = -1;
+      while ((cursor = node.indexOf(candidate.text, cursor)) !== -1) {
+        matches += 1;
+        if (found === -1) found = cursor;
+        cursor += Math.max(candidate.text.length, 1);
+      }
+      if (matches !== 1 || found < 0) return node;
+      let inserted = replacement;
+      let end = found + candidate.text.length;
+      if (!replacement) {
+        if (found > 0 && /[ \t]/.test(node[found - 1])) found -= 1;
+        else if (/[ \t]/.test(node[end] ?? "")) end += 1;
+      }
+      if (candidate.heading && /^#{1,6}\s+/.test(candidate.text) && replacement) {
+        inserted = `${candidate.text.match(/^#{1,6}\s+/)?.[0] ?? ""}${replacement}`;
+      }
+      return `${node.slice(0, found)}${inserted}${node.slice(end)}`;
+    }
+    if (Array.isArray(node)) return node.map((item, index) => visit(item, `${path}[${index}]`));
+    if (node && typeof node === "object") return Object.fromEntries(Object.entries(node).map(([key, child]) => [key, visit(child, path ? `${path}.${key}` : key)]));
+    return node;
+  };
+  const updated = visit(value, "") as T;
+  if (matches === 1) return { ok: true, value: updated };
+  return { ok: false, reason: matches === 0 ? "missing" : "ambiguous", matches };
+}
+
+export function applyArticleReviewProposal<T extends { title: string; excerpt: string; content: unknown }>(
+  fields: T,
+  proposal: ArticleReviewChange,
+  candidate: ArticleReviewCandidate,
+): ReplacementResult<T> {
+  if (proposal.status === "pending_source" || candidate.safeToApply === false) return { ok: false, reason: "missing", matches: 0 };
+  const replacement = proposal.intent === "remove" ? "" : proposal.proposedText;
+  if (replacement === undefined) return { ok: false, reason: "missing", matches: 0 };
+  if (proposal.field === "title" || proposal.field === "excerpt") {
+    return replaceCandidateAtPath(fields, candidate, replacement);
+  }
+  const result = replaceCandidateAtPath(fields.content, candidate, replacement);
+  if (!result.ok) return result;
+  return { ok: true, value: { ...fields, content: result.value } };
+}
+
+export type TextReplacement = { find: string; replace: string };
+export function replaceUniqueText<T>(value: T, replacement: TextReplacement): ReplacementResult<T> {
+  let matches = 0;
+  const visit = (node: unknown): unknown => {
+    if (typeof node === "string") {
+      const count = replacement.find ? node.split(replacement.find).length - 1 : 0;
+      matches += count;
+      return count === 1 ? node.replace(replacement.find, replacement.replace) : node;
+    }
+    if (Array.isArray(node)) return node.map(visit);
+    if (node && typeof node === "object") return Object.fromEntries(Object.entries(node).map(([key, child]) => [key, visit(child)]));
+    return node;
+  };
+  const updated = visit(value) as T;
+  if (matches === 1) return { ok: true, value: updated };
+  return { ok: false, reason: matches === 0 ? "missing" : "ambiguous", matches };
+}

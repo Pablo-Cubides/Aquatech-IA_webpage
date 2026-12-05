@@ -9,6 +9,7 @@ import {
 } from "@/lib/schemas/blog-article.zod";
 import {
   getStoredArticles,
+  getStoredArticlesStrict,
   updateStoredArticle,
   deleteStoredArticle,
 } from "@/lib/services/blog-store";
@@ -43,13 +44,19 @@ export async function PATCH(
       return NextResponse.json(describeInvalidBody(parsed.error), { status: 400 });
     }
 
+    // La edición administrativa opera sobre la fila real de PostgreSQL: no valida ni guarda una copia degradada.
+    const existing = (await getStoredArticlesStrict()).find((article) => article.id === id);
+    if (!existing) {
+      return NextResponse.json({ error: "No se encontró el artículo dinámico en PostgreSQL." }, { status: 404 });
+    }
+    if (existing.source === "CODE") {
+      return NextResponse.json({ error: "Los artículos de código son de solo lectura." }, { status: 400 });
+    }
+
     // SEC-004b: el resultado de un PATCH que deja el artículo visible cumple el contrato canónico.
-    const existing = (await getStoredArticles()).find((article) => article.id === id);
-    if (existing) {
-      const publication = checkPatchForPublication(existing, parsed.data);
-      if (!publication.ok) {
-        return NextResponse.json(describePublicationFailure(publication.issues), { status: 400 });
-      }
+    const publication = checkPatchForPublication(existing, parsed.data);
+    if (!publication.ok) {
+      return NextResponse.json(describePublicationFailure(publication.issues), { status: 400 });
     }
 
     const updated = await updateStoredArticle(id, parsed.data);
@@ -76,11 +83,10 @@ export async function PATCH(
       article: updated,
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Error al actualizar el artículo.";
-    console.error("[API Blog Articles] Error updating article:", error);
+    console.error("[API Blog Articles] PostgreSQL update failed:", error);
     return NextResponse.json(
-      { error: message },
-      { status: 500 }
+      { error: "No se pudo confirmar el guardado en PostgreSQL. Verifica el artículo antes de reintentar." },
+      { status: 503 },
     );
   }
 }

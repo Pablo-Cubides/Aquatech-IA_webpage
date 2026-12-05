@@ -47,6 +47,8 @@
 
 | [SPEC-212](212-consulta-calificaciones-colega/spec.md) | Calificaciones y sincronización de Colega | implemented | 2026-11-02 |
 
+| [SPEC-213](213-admin-article-editing/spec.md) | Admin editing and editorial review for database articles | implementing | 2026-12-03 |
+
 <!-- NEW SPECS ABOVE THIS LINE -->
 
 ---

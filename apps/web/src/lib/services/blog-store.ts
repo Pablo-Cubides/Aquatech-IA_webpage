@@ -607,23 +607,8 @@ export async function updateStoredArticle(
 
     return storedArticle;
   } catch (error) {
-    console.warn("[BlogStore] DB update error, attempting disk update:", error);
-    const diskArticles = getStoredArticlesFromDisk();
-    const index = diskArticles.findIndex((a) => a.id === id);
-    if (index === -1) {
-      return null;
-    }
-
-    const existing = diskArticles[index];
-    const fallbackUpdated: StoredBlogArticle = {
-      ...existing,
-      ...updates,
-      updatedAt: new Date().toISOString(),
-    };
-
-    diskArticles[index] = fallbackUpdated;
-    saveStoredArticlesToDisk(diskArticles);
-    return fallbackUpdated;
+    console.error("[BlogStore] PostgreSQL update failed; refusing disk fallback:", error);
+    throw error;
   }
 }
 

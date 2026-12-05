@@ -19,8 +19,10 @@ import {
   CheckCircle2,
   X,
   Code,
+  Pencil,
 } from "lucide-react";
 import Link from "next/link";
+import ArticleEditModal, { type EditableArticleRecord } from "./ArticleEditModal";
 
 interface BlogArticleItem {
   id: string;
@@ -31,6 +33,8 @@ interface BlogArticleItem {
   date: string;
   readTime: number;
   excerpt: string;
+  content?: EditableArticleRecord["content"];
+  references?: EditableArticleRecord["references"];
   author: {
     name: string;
     avatar: string;
@@ -61,8 +65,9 @@ export default function ContentManagerPage() {
   const [copiedPython, setCopiedPython] = useState(false);
   const [copiedNode, setCopiedNode] = useState(false);
 
-  // Status toggle & delete state
+  // Status toggle, delete and editing state
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+  const [editingArticle, setEditingArticle] = useState<EditableArticleRecord | null>(null);
 
   // New article form
   const [formData, setFormData] = useState({
@@ -631,6 +636,17 @@ console.log(result);`;
                       {/* Actions */}
                       <td className="py-4 px-6 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-2">
+                          {!isCode && article.content && (
+                            <button
+                              type="button"
+                              onClick={() => setEditingArticle(article as EditableArticleRecord)}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20"
+                              title="Editar artículo dinámico"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                              <span>Editar</span>
+                            </button>
+                          )}
                           {/* Preview Link */}
                           <Link
                             href={`/${article.portal}/blog/${article.slug}`}
@@ -690,6 +706,18 @@ console.log(result);`;
           </div>
         )}
       </div>
+
+      {editingArticle && (
+        <ArticleEditModal
+          article={editingArticle}
+          onClose={() => setEditingArticle(null)}
+          onSaved={(saved) => {
+            setArticles((current) => current.map((item) => item.id === saved.id
+              ? { ...item, title: saved.title, excerpt: saved.excerpt, content: saved.content, references: saved.references }
+              : item));
+          }}
+        />
+      )}
 
       {/* Agent Access Modal */}
       {showAgentModal && (

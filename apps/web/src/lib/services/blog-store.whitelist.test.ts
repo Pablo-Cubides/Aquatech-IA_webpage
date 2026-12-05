@@ -12,19 +12,17 @@ describe("blog-store: lista blanca de campos actualizables", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Captura los argumentos y corta el flujo: no interesa lo que ocurra después del update.
-    updateMock.mockImplementation(async () => {
-      throw new Error("stop");
-    });
-    vi.spyOn(console, "warn").mockImplementation(() => {});
+    updateMock.mockRejectedValue(new Error("db unavailable"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   it("prisma.blogPost.update NO recibe id, createdAt, updatedAt, source ni claves desconocidas", async () => {
-    await updateStoredArticle("abc", {
+    await expect(updateStoredArticle("abc", {
       title: "Nuevo",
       status: "PAUSED",
       // En runtime llega cualquier cosa aunque el tipo la excluya:
       ...({ id: "otro", createdAt: "2000-01-01", updatedAt: "2000-01-01", source: "ADMIN", role: "ADMIN", password: "x" } as object),
-    });
+    })).rejects.toThrow("db unavailable");
 
     expect(updateMock).toHaveBeenCalledTimes(1);
     const { where, data } = updateMock.mock.calls[0][0];
@@ -33,11 +31,11 @@ describe("blog-store: lista blanca de campos actualizables", () => {
   });
 
   it("conserva el mapeo de portal (mayúsculas), author y publishedAt", async () => {
-    await updateStoredArticle("abc", {
+    await expect(updateStoredArticle("abc", {
       portal: "ia",
       author: { name: "Ana", avatar: "/a.png", bio: "bio" },
       publishedAt: "2026-01-01T00:00:00.000Z",
-    });
+    })).rejects.toThrow("db unavailable");
 
     const { data } = updateMock.mock.calls[0][0];
     expect(data.portal).toBe("IA");
@@ -94,6 +92,13 @@ describe("blog-store: lista blanca de campos actualizables", () => {
 
   it("un content ya estructurado pasa sin cambios", async () => {
     const structured = { introduction: "i".repeat(120), sections: [{ id: "a", title: "A", content: "c".repeat(60) }] };
+    updateMock.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({
+      id: "abc", portal: "IA", slug: "x", title: "t", category: "c", excerpt: "e",
+      readTime: 1, heroImage: null, authorName: null, authorAvatar: null, authorBio: null,
+      tags: ["a"], status: "DRAFT", source: "ADMIN", references: null, nextArticle: null,
+      publishedAt: new Date("2026-01-01"), createdAt: new Date("2026-01-01"),
+      updatedAt: new Date("2026-01-01"), ...data,
+    }));
     await updateStoredArticle("abc", { content: structured });
     expect(updateMock.mock.calls[0][0].data.content).toEqual(structured);
   });

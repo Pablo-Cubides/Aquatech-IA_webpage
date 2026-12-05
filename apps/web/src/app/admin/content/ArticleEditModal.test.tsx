@@ -1,0 +1,150 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import ArticleEditModal, { type EditableArticleRecord } from "./ArticleEditModal";
+
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+const wastewaterArticle = (body: string): EditableArticleRecord => ({
+  id: "db-1", portal: "ambiental", slug: "tratamiento-de-aguas-residuales-industriales-en-colombia",
+  title: "Tratamiento de aguas residuales industriales en Colombia", excerpt: "Extracto actual",
+  content: { introduction: "Introducción", sections: [{ id: "norma", title: "Reúso y normativa", content: body, subsections: [{ id: "detalle", title: "Detalle", content: "Subsección intacta" }], callout: { type: "info", title: "Nota", content: "Recuadro intacto" }, image: "/images/norma.png", customMetadata: { preserved: true } }] },
+});
+const getProposalCard = (label: string) => {
+  const heading = screen.getByText(label);
+  const card = heading.closest("li");
+  if (!card) throw new Error(`Proposal card not found: ${label}`);
+  return within(card);
+};
+const searchOnCard = (label: string) => fireEvent.click(getProposalCard(label).getByRole("button", { name: "Buscar fragmento en el original" }));
+const applyOnCard = (label: string) => fireEvent.click(getProposalCard(label).getByRole("button", { name: "Aplicar esta propuesta al borrador" }));
+const confirmSave = () => { fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" })); fireEvent.click(screen.getByRole("button", { name: "Sí, guardar" })); };
+
+describe("ArticleEditModal", () => {
+  it("shows the selected original fragment, applies only that fragment, then PATCHes after confirmation", async () => {
+    const article = wastewaterArticle("Definición (que actualizó y complementó la Resolución 1207 de 2014). Más texto en **Markdown**.");
+    const savedContent = { ...article.content as object, sections: [{ ...(article.content as { sections: Array<Record<string, unknown>> }).sections[0], content: `Definición (que derogó la Resolución 1207 de 2014, según el artículo 8 de la [Resolución 1256/2021](https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_1256_2021.htm)). Más texto en **Markdown**.` }] };
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ article: { ...article, content: savedContent } }) });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+
+    searchOnCard("Resolución 1256/2021");
+    expect(getProposalCard("Resolución 1256/2021").getByText("(que actualizó y complementó la Resolución 1207 de 2014)")).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+    applyOnCard("Resolución 1256/2021");
+    expect(screen.getAllByText(/derogó la Resolución 1207 de 2014/).length).toBeGreaterThan(0);
+    expect((screen.getAllByLabelText("Texto / Markdown")[0] as HTMLTextAreaElement).value).toContain("Más texto en **Markdown**.");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    confirmSave();
+    expect(await screen.findByText("Guardado en PostgreSQL.")).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock.mock.calls[0][1].body).toBe(JSON.stringify({ content: savedContent }));
+    const patch = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(patch.content.sections[0].subsections[0]).toEqual({ id: "detalle", title: "Detalle", content: "Subsección intacta" });
+    expect(patch.content.sections[0].callout).toEqual({ type: "info", title: "Nota", content: "Recuadro intacto" });
+    expect(patch.content.sections[0].image).toBe("/images/norma.png");
+    expect(patch.content.sections[0].customMetadata).toEqual({ preserved: true });
+  });
+
+  it("keeps the local draft after a 503 response", async () => {
+    const article = wastewaterArticle("Definición (que actualizó y complementó la Resolución 1207 de 2014).");
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: "No se pudo confirmar el guardado en PostgreSQL." }) });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+    searchOnCard("Resolución 1256/2021");
+    applyOnCard("Resolución 1256/2021");
+    confirmSave();
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo confirmar el guardado en PostgreSQL");
+    expect((screen.getAllByLabelText("Texto / Markdown")[0] as HTMLTextAreaElement).value).toContain("derogó la Resolución 1207 de 2014");
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("keeps an intervening local edit if the source candidate no longer matches", () => {
+    const article = wastewaterArticle("Definición (que actualizó y complementó la Resolución 1207 de 2014).");
+    const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
+    render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+    searchOnCard("Resolución 1256/2021");
+    fireEvent.change(screen.getAllByLabelText("Texto / Markdown")[0], { target: { value: "Edición manual posterior." } });
+    applyOnCard("Resolución 1256/2021");
+    expect(screen.getByRole("alert")).toHaveTextContent("no aparece de forma única en el borrador");
+    expect((screen.getAllByLabelText("Texto / Markdown")[0] as HTMLTextAreaElement).value).toBe("Edición manual posterior.");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("reports a missing location with no candidates and leaves the original untouched", () => {
+    const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
+    render(<ArticleEditModal article={wastewaterArticle("Texto que no contiene la relación normativa.")} onClose={vi.fn()} onSaved={vi.fn()} />);
+    searchOnCard("Resolución 1256/2021");
+    expect(getProposalCard("Resolución 1256/2021").getByRole("note")).toHaveTextContent("no se encontró un fragmento candidato");
+    expect((screen.getAllByLabelText("Texto / Markdown")[0] as HTMLTextAreaElement).value).toBe("Texto que no contiene la relación normativa.");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("lets the reviewer select one of several original-record candidates", () => {
+    const article: EditableArticleRecord = {
+      id: "db-agents", portal: "ia", slug: "agentes-de-inteligencia-artificial-para-negocios", title: "Agentes", excerpt: "Resumen",
+      content: { introduction: "Introducción", sections: [
+        { id: "casos-1", title: "Casos de uso", content: "Glean reportó 100 millones de acciones en su producto." },
+        { id: "casos-2", title: "Aplicaciones", content: "Glean conectaba más de 100 millones de acciones." },
+      ] },
+    };
+    const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
+    render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+    searchOnCard("Glean 100 millones");
+    const card = getProposalCard("Glean 100 millones");
+    expect(card.getByText("Conflicto: 2 candidatos")).toBeTruthy();
+    expect(card.getByText("Glean conectaba más de 100 millones de acciones.")).toBeTruthy();
+    fireEvent.click(card.getByLabelText(/Candidato 2/));
+    fireEvent.click(card.getByRole("button", { name: "Aplicar esta propuesta al borrador" }));
+    expect((screen.getAllByLabelText("Texto \/ Markdown")[1] as HTMLTextAreaElement).value).toBe("Herramientas como Glean conectan repositorios documentales y ayudan a localizar información crítica.");
+    expect((screen.getAllByLabelText("Texto \/ Markdown")[0] as HTMLTextAreaElement).value).toBe("Glean reportó 100 millones de acciones en su producto.");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps every water proposal independent and shows the full available set", () => {
+    const article: EditableArticleRecord = {
+      id: "db-water", portal: "ia", slug: "consumo-de-agua-de-la-inteligencia-artificial", title: "Agua", excerpt: "Resumen",
+      content: { introduction: "Sin los fragmentos revisados.", sections: [] },
+    };
+    render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+    expect(screen.getAllByText(/Pendiente de vincular/).length).toBe(14);
+    expect(screen.getByText("Galones por centro de datos")).toBeTruthy();
+    expect(screen.getByText("Agua para chips")).toBeTruthy();
+    expect(screen.getByText("Caso Cerrillos")).toBeTruthy();
+    expect(screen.getByText("Caso Querétaro / Oxfam")).toBeTruthy();
+    expect(screen.getByText("Cierre de América Latina")).toBeTruthy();
+  });
+
+  it("shows an unsafe removal candidate but blocks deleting an unsegmented paragraph", () => {
+    const article: EditableArticleRecord = {
+      id: "db-water", portal: "ia", slug: "consumo-de-agua-de-la-inteligencia-artificial", title: "Agua", excerpt: "Resumen",
+      content: { introduction: "Introducción", sections: [{ id: "footprint", title: "Huella de agua", content: "Contexto y 5 millones de galones al día además de una explicación sin puntuación" }] },
+    };
+    const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
+    render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+    searchOnCard("Galones por centro de datos");
+    const card = getProposalCard("Galones por centro de datos");
+    expect(card.getByRole("note")).toHaveTextContent("no se pudo delimitar una oración con seguridad");
+    expect(card.getByText("Contexto y 5 millones de galones al día además de una explicación sin puntuación")).toBeTruthy();
+    expect(card.queryByRole("button", { name: "Aplicar esta propuesta al borrador" })).toBeNull();
+    expect((screen.getAllByLabelText("Texto / Markdown")[0] as HTMLTextAreaElement).value).toBe("Contexto y 5 millones de galones al día además de una explicación sin puntuación");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("applies Article 4's confirmed transition locally while excluding Portafolio and saving nothing", () => {
+    const article: EditableArticleRecord = {
+      id: "db-guide", portal: "ia", slug: "guia-practica-implementacion-ia-empresas", title: "Guía práctica para implementar IA en empresas", excerpt: "Extracto actual",
+      content: { introduction: "Según ANDI y Fedesoft, el 80 % de las iniciativas no supera el piloto.", sections: [{ id: "intro", title: "Introducción", content: "Una frase sobre adopción." }] },
+    };
+    const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
+    render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+    const card = getProposalCard("Introducción: transición sin cifras");
+    expect(card.getByText(/El paso del piloto a producción/)).toBeTruthy();
+    expect(card.getByText(/El paso del piloto a producción/).textContent).not.toMatch(/Portafolio|29 %|33 %|80 %/);
+    searchOnCard("Introducción: transición sin cifras");
+    applyOnCard("Introducción: transición sin cifras");
+    expect((screen.getAllByLabelText("Introducción")[0] as HTMLTextAreaElement).value).toContain("El paso del piloto a producción");
+    expect(card.getByText("Aplicado localmente")).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
