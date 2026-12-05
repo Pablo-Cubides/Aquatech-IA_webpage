@@ -184,6 +184,39 @@ describe("PATCH /api/admin/blog/articles/[id]", () => {
     expect(updateMock).not.toHaveBeenCalled();
   });
 
+  describe("reanudar un artículo pausado con menos de 3 etiquetas (SPEC-213 T018)", () => {
+    const paused = { ...existingArticle, status: "PAUSED", tags: ["fundamentos-inteligencia-artificial", "IA"] };
+
+    it("rechaza publicar con 2 etiquetas, nombra tags y no relaja el contrato", async () => {
+      getStoredStrictMock.mockResolvedValue([paused]);
+      const response = await PATCH(req("PATCH", { status: "PUBLISHED" }), ctx("abc123"));
+      const body = await response.json();
+      expect(response.status).toBe(400);
+      expect(body.contract).toBe("blogArticleSchema");
+      expect(body.issues.join(" ")).toMatch(/tags/);
+      expect(updateMock).not.toHaveBeenCalled();
+    });
+
+    it("guarda un PATCH con solo tags y después deja reanudar", async () => {
+      getStoredStrictMock.mockResolvedValue([paused]);
+      const tags = ["fundamentos-inteligencia-artificial", "IA", "agua", "sostenibilidad"];
+      const saved = await PATCH(req("PATCH", { tags }), ctx("abc123"));
+      expect(saved.status).toBe(200);
+      expect(updateMock).toHaveBeenCalledWith("abc123", { tags });
+      getStoredStrictMock.mockResolvedValue([{ ...paused, tags }]);
+      const resumed = await PATCH(req("PATCH", { status: "PUBLISHED" }), ctx("abc123"));
+      expect(resumed.status).toBe(200);
+      expect(updateMock).toHaveBeenLastCalledWith("abc123", { status: "PUBLISHED" });
+    });
+
+    it("rechaza más de 7 etiquetas y etiquetas largas o vacías", async () => {
+      getStoredStrictMock.mockResolvedValue([paused]);
+      expect((await PATCH(req("PATCH", { tags: ["a", "b", "c", "d", "e", "f", "g", "h"] }), ctx("abc123"))).status).toBe(400);
+      expect((await PATCH(req("PATCH", { tags: ["x".repeat(41)] }), ctx("abc123"))).status).toBe(400);
+      expect((await PATCH(req("PATCH", { tags: [" "] }), ctx("abc123"))).status).toBe(400);
+    });
+  });
+
   describe("contenido heredado que el cliente no tocó (SPEC-213 T016)", () => {
     const section = existingArticle.content.sections[0];
     // Forma guardada que el esquema cerrado de hoy no aceptaría: clave extra en la raíz y en la sección,

@@ -5,9 +5,39 @@ export type EditableArticleFields = {
   excerpt: string;
   content: unknown;
   references?: unknown;
+  tags?: string[];
 };
 export type ArticleEditPatch = Partial<Record<keyof EditableArticleFields, unknown>>;
-const EDITABLE_FIELDS = ["title", "excerpt", "content", "references"] as const;
+const EDITABLE_FIELDS = ["title", "excerpt", "content", "references", "tags"] as const;
+
+/** «a, b,  c» → ["a","b","c"]: recortadas, sin vacías ni duplicados (sin distinguir mayúsculas; gana la primera). */
+export function normalizeTags(input: string): string[] {
+  const seen = new Set<string>();
+  const tags: string[] = [];
+  for (const raw of input.split(/[,\n;]/)) {
+    const tag = raw.trim().replace(/\s+/g, " ");
+    const key = tag.toLocaleLowerCase("es");
+    if (!tag || seen.has(key)) continue;
+    seen.add(key);
+    tags.push(tag);
+  }
+  return tags;
+}
+
+/**
+ * Qué falta cuando publicar o reanudar falla por el contrato de publicación (SEC-004b). Devuelve el texto
+ * para el administrador y si conviene abrir el editor. No relaja ninguna regla: solo traduce la causa.
+ */
+export function explainPublicationFailure(body: { error?: unknown; issues?: unknown; contract?: unknown }): { message: string; openEditor: boolean } {
+  const base = typeof body.error === "string" && body.error ? body.error : "No se pudo actualizar el estado.";
+  if (body.contract !== "blogArticleSchema") return { message: base, openEditor: false };
+  const issues = Array.isArray(body.issues) ? body.issues.filter((item): item is string => typeof item === "string") : [];
+  const hints: string[] = [];
+  if (issues.some((issue) => /^tags\b/i.test(issue))) hints.push("Agrega al menos 3 etiquetas (máximo 7) en Editar → Etiquetas.");
+  if (issues.some((issue) => /^excerpt\b/i.test(issue))) hints.push("Revisa el extracto en Editar.");
+  const detail = issues.length ? ` Detalle: ${issues.slice(0, 5).join("; ")}.` : "";
+  return { message: `No se puede publicar todavía. ${hints.length ? `${hints.join(" ")}` : "El artículo no cumple el contrato de publicación."}${detail}`, openEditor: hints.length > 0 };
+}
 
 export function buildArticleEditPatch(original: EditableArticleFields, edited: EditableArticleFields): ArticleEditPatch {
   const patch: ArticleEditPatch = {};

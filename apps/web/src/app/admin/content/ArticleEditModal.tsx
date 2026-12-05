@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 import { AlertCircle, Check, LoaderCircle, RotateCcw, X } from "lucide-react";
 import { formatInvalidBody, parseUpdateBody } from "@/lib/schemas/blog-article.zod";
-import { acceptAllReviewProposals, describeGuideState, applyArticleReviewProposal, buildArticleEditPatch, findArticleReviewCandidates, type AcceptAllSkipped, type ArticleReviewCandidate, type ArticleReviewResult, type ProposalSearch } from "@/lib/admin/article-editing";
+import { acceptAllReviewProposals, describeGuideState, applyArticleReviewProposal, buildArticleEditPatch, findArticleReviewCandidates, normalizeTags, type AcceptAllSkipped, type ArticleReviewCandidate, type ArticleReviewResult, type ProposalSearch } from "@/lib/admin/article-editing";
 import { ARTICLE_REVIEW_GUIDES } from "@/lib/admin/article-review-guides";
 
 export type EditableContent = {
@@ -23,7 +23,7 @@ export type EditableContent = {
 };
 
 type Reference = { title: string; url: string; source: string; description?: string };
-type Fields = { title: string; excerpt: string; content: EditableContent | string; references?: Reference[] };
+type Fields = { title: string; excerpt: string; content: EditableContent | string; references?: Reference[]; tags?: string[] };
 
 export type EditableArticleRecord = {
   id: string;
@@ -33,6 +33,7 @@ export type EditableArticleRecord = {
   excerpt: string;
   content: EditableContent | string;
   references?: Reference[];
+  tags?: string[];
   source?: "AGENT" | "ADMIN" | "CODE";
 };
 
@@ -44,6 +45,7 @@ const toFields = (record: EditableArticleRecord): Fields => ({
   excerpt: record.excerpt,
   content: structuredClone(record.content),
   references: record.references ? structuredClone(record.references) : undefined,
+  tags: record.tags ? [...record.tags] : undefined,
 });
 
 type TextChange = { path: string; before: string; after: string };
@@ -87,6 +89,7 @@ export default function ArticleEditModal({
     excerpt: article.excerpt,
     content: structuredClone(article.content),
     references: article.references ? structuredClone(article.references) : undefined,
+    tags: article.tags ? [...article.tags] : undefined,
   }), [article]);
   const [original, setOriginal] = useState<Fields>(() => structuredClone(initial));
   const [edited, setEdited] = useState<Fields>(() => structuredClone(initial));
@@ -97,11 +100,18 @@ export default function ArticleEditModal({
   const [proposalSearches, setProposalSearches] = useState<Record<string, ProposalSearch>>({});
   const [selectedCandidates, setSelectedCandidates] = useState<Record<string, string>>({});
   const [confirmingSave, setConfirmingSave] = useState(false);
+  // Raw text while typing (so «a, » keeps its comma); cleared on blur to show the normalized list.
+  const [tagsDraft, setTagsDraft] = useState<string | null>(null);
   const [acceptSummary, setAcceptSummary] = useState<AcceptSummary | null>(null);
   const [acceptedIds, setAcceptedIds] = useState<string[]>([]);
   const [undoSnapshot, setUndoSnapshot] = useState<UndoSnapshot | null>(null);
   const guide = ARTICLE_REVIEW_GUIDES.find((item) => item.portal === article.portal && item.slug === article.slug);
   const patch = useMemo(() => buildArticleEditPatch(original, edited), [original, edited]);
+  const tagsIssue = useMemo(() => {
+    if (edited.tags === undefined) return null;
+    const check = parseUpdateBody({ tags: edited.tags });
+    return check.success ? null : check.error.issues[0]?.message.replace(/^Too big: expected array to have <=7 items$/, "Máximo 7 etiquetas.").replace(/^Too big: expected string to have <=40 characters$/, "Cada etiqueta admite hasta 40 caracteres.").replace(/^Too small: expected string to have >=1 characters$/, "Hay una etiqueta vacía.") ?? "Etiquetas no válidas.";
+  }, [edited.tags]);
   // State of every proposal against the record loaded from the server (same idempotent logic as «Aceptar todas»).
   const guideState = useMemo(() => (guide ? describeGuideState(original, guide.changes) : null), [original, guide]);
   const changes = useMemo(() => collectChanges(original, edited, "Artículo"), [original, edited]);
@@ -188,12 +198,14 @@ export default function ArticleEditModal({
         excerpt: saved.excerpt,
         content: structuredClone(saved.content),
         references: saved.references ? structuredClone(saved.references) : undefined,
+        tags: saved.tags ? [...saved.tags] : undefined,
       });
       setEdited({
         title: saved.title,
         excerpt: saved.excerpt,
         content: structuredClone(saved.content),
         references: saved.references ? structuredClone(saved.references) : undefined,
+        tags: saved.tags ? [...saved.tags] : undefined,
       });
       onSaved(saved);
       setReviewResults({});
@@ -298,6 +310,21 @@ export default function ArticleEditModal({
               Extracto
               <textarea className={fieldClass()} rows={3} maxLength={500} value={edited.excerpt} onChange={(event) => setEdited((current) => ({ ...current, excerpt: event.target.value }))} />
             </label>
+            <div>
+              <label className="block text-sm font-medium text-slate-200" htmlFor="article-tags">Etiquetas</label>
+              <input
+                id="article-tags"
+                className={fieldClass()}
+                placeholder="IA, agua, sostenibilidad"
+                value={tagsDraft ?? (edited.tags ?? []).join(", ")}
+                onChange={(event) => { setTagsDraft(event.target.value); setEdited((current) => ({ ...current, tags: normalizeTags(event.target.value) })); }}
+                onBlur={() => setTagsDraft(null)}
+                aria-describedby="article-tags-help"
+              />
+              <p id="article-tags-help" className={`mt-1 text-xs ${tagsIssue ? "text-amber-300" : "text-slate-500"}`}>
+                {tagsIssue ?? `Separadas por comas. ${(edited.tags ?? []).length} de 7; para publicar se necesitan al menos 3.`}
+              </p>
+            </div>
 
             {typeof content === "string" ? (
               <label className="block text-sm font-medium text-slate-200">

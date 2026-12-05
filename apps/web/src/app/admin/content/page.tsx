@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import ArticleEditModal, { type EditableArticleRecord } from "./ArticleEditModal";
+import { explainPublicationFailure } from "@/lib/admin/article-editing";
 
 interface BlogArticleItem {
   id: string;
@@ -148,7 +149,14 @@ export default function ContentManagerPage() {
 
       if (!res.ok) {
         const errData = await res.json();
-        throw new Error(errData.error || "No se pudo actualizar el estado.");
+        // El contrato de publicación (SEC-004b) no se relaja: se explica qué falta y se abre el editor si se corrige ahí.
+        const explained = explainPublicationFailure(errData);
+        if (explained.openEditor) {
+          alert(explained.message);
+          setEditingArticle(article as EditableArticleRecord);
+          return;
+        }
+        throw new Error(explained.message);
       }
 
       setArticles((prev) =>
@@ -713,7 +721,7 @@ console.log(result);`;
           onClose={() => setEditingArticle(null)}
           onSaved={(saved) => {
             setArticles((current) => current.map((item) => item.id === saved.id
-              ? { ...item, title: saved.title, excerpt: saved.excerpt, content: saved.content, references: saved.references }
+              ? { ...item, title: saved.title, excerpt: saved.excerpt, content: saved.content, references: saved.references, tags: saved.tags ?? item.tags }
               : item));
           }}
         />
