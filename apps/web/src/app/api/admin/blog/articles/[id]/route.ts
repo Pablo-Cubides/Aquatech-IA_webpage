@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import { authorizeBlogAdmin } from "@/lib/security/blog-admin-auth";
 import {
   articleIdSchema,
@@ -14,6 +13,7 @@ import {
   updateStoredArticle,
   deleteStoredArticle,
 } from "@/lib/services/blog-store";
+import { revalidateBlogSurfaces } from "@/lib/services/blog-revalidation";
 import { checkPatchForPublication, describePublicationFailure } from "@/lib/services/blog-publication";
 
 // PATCH /api/admin/blog/articles/[id]
@@ -77,14 +77,9 @@ export async function PATCH(
       );
     }
 
-    // Instant cache invalidation
-    try {
-      revalidatePath(`/${updated.portal}/blog`);
-      revalidatePath(`/${updated.portal}/blog/${updated.slug}`);
-      revalidatePath(`/admin/content`);
-    } catch (e) {
-      console.warn("[API Blog Articles] Notice: revalidatePath:", e);
-    }
+    // Instant cache invalidation: página, índice, sitemap, llms.txt, llms-full.txt y .md. Si cambió el slug
+    // o el portal, también las rutas anteriores (la vieja debe dejar de servir el artículo).
+    revalidateBlogSurfaces(existing, updated);
 
     return NextResponse.json({
       success: true,
@@ -124,15 +119,7 @@ export async function DELETE(
     }
 
     // Instant cache invalidation
-    if (target) {
-      try {
-        revalidatePath(`/${target.portal}/blog`);
-        revalidatePath(`/${target.portal}/blog/${target.slug}`);
-        revalidatePath(`/admin/content`);
-      } catch (e) {
-        console.warn("[API Blog Articles] Notice: revalidatePath:", e);
-      }
-    }
+    if (target) revalidateBlogSurfaces(target);
 
     return NextResponse.json({
       success: true,
