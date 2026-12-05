@@ -131,6 +131,84 @@ describe("ArticleEditModal", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  describe("Aceptar todas y guardar", () => {
+    const agentsArticle = (...bodies: string[]): EditableArticleRecord => ({
+      id: "db-agents", portal: "ia", slug: "agentes-de-inteligencia-artificial-para-negocios", title: "Agentes", excerpt: "Resumen",
+      content: { introduction: "Introducción", sections: bodies.map((body, index) => ({ id: `s-${index}`, title: index === 0 ? "Casos de uso" : "Aplicaciones", content: body, customMetadata: { keep: true } })) },
+    });
+    const echoFetch = (article: EditableArticleRecord) => vi.fn(async (_url: string, init: { body: string }) => ({ ok: true, json: async () => ({ article: { ...article, ...JSON.parse(init.body) } }) }));
+    const clickAcceptAll = () => fireEvent.click(screen.getByRole("button", { name: "Aceptar todas y guardar" }));
+
+    it("applies every unique proposal and PATCHes once with no confirmation step, listing the skipped ones", async () => {
+      const article = agentsArticle("Glean reportó 100 millones de acciones en su producto.");
+      const fetchMock = echoFetch(article); vi.stubGlobal("fetch", fetchMock);
+      render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+      clickAcceptAll();
+      expect(await screen.findByText("Guardado en PostgreSQL.")).toBeTruthy();
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      expect(fetchMock).toHaveBeenCalledOnce();
+      const patch = JSON.parse(fetchMock.mock.calls[0][1].body);
+      expect(Object.keys(patch)).toEqual(["content"]);
+      expect(patch.content.sections[0].content).toBe("Herramientas como Glean conectan repositorios documentales y ayudan a localizar información crítica.");
+      expect(patch.content.sections[0].customMetadata).toEqual({ keep: true });
+      const summary = screen.getByRole("region", { name: "Resumen de Aceptar todas" });
+      expect(within(summary).getByText("Aplicadas 1 de 10")).toBeTruthy();
+      expect(within(summary).getByText("Omitidas 9:")).toBeTruthy();
+      expect(within(summary).getAllByText(/no se encontró un fragmento candidato/).length).toBe(9);
+      expect(getProposalCard("Glean 100 millones").getByText("Aplicada y guardada")).toBeTruthy();
+    });
+
+    it("does not save when nothing is safely applicable and explains why", () => {
+      const article = agentsArticle("Glean reportó 100 millones de acciones.", "Glean conectaba más de 100 millones de acciones.");
+      const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
+      render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+      clickAcceptAll();
+      expect(screen.getByRole("alert")).toHaveTextContent("Ninguna propuesta se puede aplicar de forma segura; no se guardó nada.");
+      const summary = screen.getByRole("region", { name: "Resumen de Aceptar todas" });
+      expect(within(summary).getByText("Aplicadas 0 de 10")).toBeTruthy();
+      expect(within(summary).getByText(/2 candidatos en el original/)).toBeTruthy();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect((screen.getAllByLabelText("Texto / Markdown")[0] as HTMLTextAreaElement).value).toBe("Glean reportó 100 millones de acciones.");
+    });
+
+    it("keeps the draft and never announces success when the save fails", async () => {
+      const article = agentsArticle("Glean reportó 100 millones de acciones en su producto.");
+      const fetchMock = vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: "No se pudo confirmar el guardado en PostgreSQL." }) });
+      vi.stubGlobal("fetch", fetchMock);
+      render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+      clickAcceptAll();
+      expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo confirmar el guardado en PostgreSQL");
+      expect(screen.queryByText("Guardado en PostgreSQL.")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Deshacer" })).toBeNull();
+      expect(fetchMock).toHaveBeenCalledOnce();
+      expect((screen.getAllByLabelText("Texto / Markdown")[0] as HTMLTextAreaElement).value).toContain("Herramientas como Glean conectan");
+    });
+
+    it("Deshacer saves the previously loaded values back with the same fields", async () => {
+      const article = agentsArticle("Glean reportó 100 millones de acciones en su producto.");
+      const fetchMock = echoFetch(article); vi.stubGlobal("fetch", fetchMock);
+      render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+      clickAcceptAll();
+      fireEvent.click(await screen.findByRole("button", { name: "Deshacer" }));
+      expect(await screen.findByText("Se restauró la versión anterior y se guardó en PostgreSQL.")).toBeTruthy();
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ content: article.content });
+      expect((screen.getAllByLabelText("Texto / Markdown")[0] as HTMLTextAreaElement).value).toBe("Glean reportó 100 millones de acciones en su producto.");
+      expect(screen.queryByRole("button", { name: "Deshacer" })).toBeNull();
+    });
+
+    it("includes already-present manual edits in the same save and says so", async () => {
+      const article = agentsArticle("Glean reportó 100 millones de acciones en su producto.");
+      const fetchMock = echoFetch(article); vi.stubGlobal("fetch", fetchMock);
+      render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
+      fireEvent.change(screen.getByLabelText("Extracto"), { target: { value: "Extracto corregido a mano" } });
+      clickAcceptAll();
+      expect(await screen.findByText("Se incluyeron también los cambios manuales que ya estaban en el borrador.")).toBeTruthy();
+      expect(fetchMock).toHaveBeenCalledOnce();
+      expect(Object.keys(JSON.parse(fetchMock.mock.calls[0][1].body)).sort()).toEqual(["content", "excerpt"]);
+    });
+  });
+
   it("applies Article 4's confirmed transition locally while excluding Portafolio and saving nothing", () => {
     const article: EditableArticleRecord = {
       id: "db-guide", portal: "ia", slug: "guia-practica-implementacion-ia-empresas", title: "Guía práctica para implementar IA en empresas", excerpt: "Extracto actual",

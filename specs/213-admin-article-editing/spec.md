@@ -50,6 +50,13 @@ The existing ADMIN session owner reviewing and correcting dynamic articles from 
 - Corrections without a complete safe anchor, and changes still awaiting source/editorial confirmation, are visibly pending and have no apply action.
 - No source text is generated from or copied out of obsolete `bd-patches` files.
 
+### US-004: Accept all safe proposals in one step (owner request, 2026-12-04)
+- Each article with a guide shows a visible «Aceptar todas y guardar» button. One click walks the guide in order, applies every `ready_to_bind` proposal whose candidate in the loaded original is unique and safe and still occurs uniquely in the evolving draft (same `findArticleReviewCandidates`/`applyArticleReviewProposal` logic; T011 sentence/paragraph rules unchanged), and immediately sends one PATCH with only the changed fields. By the owner's explicit decision there is no second confirmation step for this button.
+- Anything not safe (missing, ambiguous, unsafe-to-delimit, pending source, or no longer unique after an earlier proposal in the same block) is never applied or guessed; it is skipped and listed with its reason in an «Aplicadas N de M / Omitidas K» summary so it can be refined by hand. If nothing is applicable, nothing is saved and the panel says so.
+- Replacements follow the same granularity rule as removals (T011): by default only the sentence that contains the cues is replaced (bullet/quote markers and neighbouring sentences stay byte-identical); cues in several sentences or no delimitable sentence means ambiguous/unsafe, so it is omitted and listed. Paragraph granularity is explicit per proposal (`granularity: "paragraph"`: water short answer, model use, Cerrillos, Querétaro removal, Gartner FAQ) and applies only when that block matches uniquely. FAQ replacements keep the original question: a question sharing a block with its answer is left in place and only the answer is replaced; a separate question field or heading is never bound, and inseparable question text is unsafe.
+- Unsaved manual edits already in the draft are included in the same save (not overwritten silently) and the summary states that they were included.
+- Safety net instead of a confirmation: after a successful save a «Deshacer» button PATCHes the same fields back to the values loaded before the click. A failed save (e.g. 503) announces no success, shows the error and keeps the applied proposals in the local draft; a failed undo keeps the accepted version and the Deshacer button.
+
 ### US-003: Report storage truthfully
 - The admin list obtains dynamic article records from PostgreSQL through `@ia-next/database`.
 - A list or save database failure returns a visible error and does not fall back to disk or report a successful persistent update.
@@ -64,5 +71,7 @@ The existing ADMIN session owner reviewing and correcting dynamic articles from 
 
 - Unit tests cover patch minimization and nested-structure preservation.
 - UI tests cover minimal successful PATCH with deep-structure preservation, 503 draft retention, missing/ambiguous/unsafe candidate handling, manual candidate selection, locally applied Article 4 transition, and proposal coverage. Helper tests cover introduction/FAQ/section scope isolation, sentence-level removals in mixed paragraphs, sequential corrections in one block, and unsafe-removal blocking.
+- Sentence-level replacement tests cover: one claim inside a mixed paragraph keeps its neighbours, list items keep their markers, accept-all never deletes unrelated text, multi-sentence/no-boundary cues are omitted, explicit paragraph proposals replace only their block, FAQ answers are replaced without losing the question.
+- Accept-all tests cover: single click applies all unique proposals with one PATCH and no confirmation; skipped proposals listed with reasons; no applicable proposal means no PATCH; 503 keeps the draft without announcing success; Deshacer restores via PATCH; interference between proposals in the same block; manual edits included and disclosed.
 - API tests cover strict database failure behavior, reject CODE article edits and return CODE articles for `includeCode=true`.
 - Run the full web test suite, typecheck and lint. Do not claim production persistence was verified unless the authorized server/database path is reachable; do not change production content from this implementation.

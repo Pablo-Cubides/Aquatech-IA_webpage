@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { ARTICLE_REVIEW_GUIDES } from "./article-review-guides";
-import { applyArticleReviewProposal, buildArticleEditPatch, findArticleReviewCandidates, replaceUniqueText } from "./article-editing";
+import type { ArticleReviewChange } from "./article-review-guides";
+import { acceptAllReviewProposals, applyArticleReviewProposal, buildArticleEditPatch, findArticleReviewCandidates, replaceUniqueText } from "./article-editing";
 
 function getChange(slug: string, id: string) {
   const proposal = ARTICLE_REVIEW_GUIDES.find((guide) => guide.slug === slug)?.changes.find((change) => change.id === id);
   if (!proposal) throw new Error(`Missing editorial proposal ${slug}/${id}`);
   return proposal;
+}
+
+function guideChanges(slug: string) {
+  const guide = ARTICLE_REVIEW_GUIDES.find((item) => item.slug === slug);
+  if (!guide) throw new Error(`Missing editorial guide ${slug}`);
+  return guide.changes;
 }
 
 describe("article admin editing helpers", () => {
@@ -174,6 +181,137 @@ describe("article admin editing helpers", () => {
     expect(transition.proposedText).toContain("El paso del piloto a producción");
     expect(transition.status).toBe("ready_to_bind");
     expect(transition.sourceUrls).not.toContain("https://www.portafolio.co/opinion/analisis/ia-generativa-una-decision-estrategica-608532");
+  });
+
+  describe("sentence-level replacements", () => {
+    const first = "Los chips modernos consumen mucha energía.";
+    const rice = "Según investigaciones de la Universidad de Stanford, hasta el 90 % de la energía se gasta moviendo datos entre la memoria y el procesador.";
+    const last = "Por eso el diseño del hardware importa tanto como el software.";
+    const mixed = (content: string) => ({ title: "Agua", excerpt: "Resumen", content: { sections: [{ title: "Transferencia de energía y datos", content }] } });
+
+    it("replaces only the sentence that holds the claim and keeps neighbors byte for byte", () => {
+      const article = mixed(`${first} ${rice} ${last}`);
+      const proposal = getChange("consumo-de-agua-de-la-inteligencia-artificial", "water-rice");
+      const search = findArticleReviewCandidates(article, proposal);
+      expect(search.status).toBe("unique");
+      expect(search.candidates[0].text).toBe(rice);
+      const result = applyArticleReviewProposal(article, proposal, search.candidates[0]);
+      expect(result).toMatchObject({ ok: true });
+      if (!result.ok) return;
+      expect(result.value.content.sections[0].content).toBe(`${first} ${proposal.proposedText} ${last}`);
+    });
+
+    it("keeps list markers and other items when the claim is one bullet", () => {
+      const article = mixed(`- Dato uno.\n- ${rice}\n- Dato tres.`);
+      const proposal = getChange("consumo-de-agua-de-la-inteligencia-artificial", "water-rice");
+      const outcome = acceptAllReviewProposals(article, article, [proposal]);
+      expect(outcome.applied).toEqual(["water-rice"]);
+      expect(outcome.value.content.sections[0].content).toBe(`- Dato uno.\n- ${proposal.proposedText}\n- Dato tres.`);
+    });
+
+    it("accept-all on a mixed paragraph never deletes unrelated text", () => {
+      const article = mixed(`${first} ${rice} ${last}`);
+      const outcome = acceptAllReviewProposals(article, article, guideChanges("consumo-de-agua-de-la-inteligencia-artificial"));
+      expect(outcome.applied).toContain("water-rice");
+      const content = outcome.value.content.sections[0].content;
+      expect(content.startsWith(first)).toBe(true);
+      expect(content.endsWith(last)).toBe(true);
+    });
+
+    it("omits a replacement when the cues appear in several sentences or no boundary can be found", () => {
+      const proposal = getChange("consumo-de-agua-de-la-inteligencia-artificial", "water-rice");
+      const twoSentences = mixed(`${rice} Otra vez el 90 % en la memoria del equipo.`);
+      expect(findArticleReviewCandidates(twoSentences, proposal).status).toBe("ambiguous");
+      expect(acceptAllReviewProposals(twoSentences, twoSentences, [proposal]).applied).toEqual([]);
+      const noBoundary = mixed("Hasta el 90 % de la energía se gasta moviendo datos entre la memoria y el procesador sin puntuación");
+      expect(findArticleReviewCandidates(noBoundary, proposal).status).toBe("unsafe");
+      expect(acceptAllReviewProposals(noBoundary, noBoundary, [proposal]).applied).toEqual([]);
+    });
+
+    it("an explicit paragraph proposal replaces only its own block", () => {
+      const article = { title: "Agua", excerpt: "Resumen", content: { sections: [{ title: "Huella de agua", content: "Usar un modelo. El entrenamiento es único. Una estimación dio 519 ml por un correo de 100 palabras con GPT-4.\n\nPárrafo vecino intacto." }] } };
+      const proposal = getChange("consumo-de-agua-de-la-inteligencia-artificial", "water-model-use");
+      expect(proposal.granularity).toBe("paragraph");
+      const search = findArticleReviewCandidates(article, proposal);
+      expect(search.status).toBe("unique");
+      const result = applyArticleReviewProposal(article, proposal, search.candidates[0]);
+      expect(result).toMatchObject({ ok: true });
+      if (!result.ok) return;
+      expect(result.value.content.sections[0].content).toBe(`${proposal.proposedText}\n\nPárrafo vecino intacto.`);
+    });
+
+    it("FAQ replacement keeps the question when it shares a block with the answer", () => {
+      const proposal = getChange("agentes-de-inteligencia-artificial-para-negocios", "agents-gartner-faq");
+      const article = { title: "A", excerpt: "B", content: "## Preguntas frecuentes\n\n**¿Qué predice Gartner sobre 2026?** Gartner afirma que el 40 % de las apps tendrá agentes en 2026.\n\nTexto posterior." };
+      const search = findArticleReviewCandidates(article, proposal);
+      expect(search.status).toBe("unique");
+      expect(search.candidates[0].text).toBe("Gartner afirma que el 40 % de las apps tendrá agentes en 2026.");
+      const result = applyArticleReviewProposal(article, proposal, search.candidates[0]);
+      expect(result).toMatchObject({ ok: true });
+      if (!result.ok) return;
+      expect(result.value.content).toBe(`## Preguntas frecuentes\n\n**¿Qué predice Gartner sobre 2026?** ${proposal.proposedText}\n\nTexto posterior.`);
+    });
+
+    it("FAQ replacement never binds a separate question field and blocks inseparable question text", () => {
+      const proposal = getChange("agentes-de-inteligencia-artificial-para-negocios", "agents-gartner-faq");
+      const separate = { title: "A", excerpt: "B", content: { faqs: [{ question: "¿Qué predice Gartner sobre 2026?", answer: "Gartner afirma 40 % en 2026." }] } };
+      const search = findArticleReviewCandidates(separate, proposal);
+      expect(search.candidates.map((candidate) => candidate.path)).toEqual(["faqs[0].answer"]);
+      const tangled = { title: "A", excerpt: "B", content: { faqs: [{ question: "Pregunta", answer: "Gartner dice: ¿qué pasa en 2026? Nadie lo sabe." }] } };
+      const blocked = findArticleReviewCandidates(tangled, proposal);
+      expect(blocked.status).toBe("unsafe");
+      expect(acceptAllReviewProposals(tangled, tangled, [proposal]).applied).toEqual([]);
+    });
+  });
+
+  describe("accept-all", () => {
+    const waterGuide = () => guideChanges("consumo-de-agua-de-la-inteligencia-artificial");
+    const synthetic = (id: string, term: string, proposedText: string): ArticleReviewChange => ({ id, label: id, slug: "x", field: "content", location: "intro.x", intent: "replace", proposedText, sourceUrls: [], rationale: "", status: "ready_to_bind", matchTerms: [term] });
+
+    it("applies only the unique safe proposals in one pass and lists every skipped one with a reason", () => {
+      const article = { title: "Agua", excerpt: "Resumen", content: { introduction: "Intro", sections: [{ id: "footprint", title: "Huella de agua", content: "**Contexto** con [fuente](https://example.org/ref). El centro consume 5 millones de galones al día. La fabricación usa 100 litros de agua ultrapura. Fin con `código`." }] } };
+      const outcome = acceptAllReviewProposals(article, article, waterGuide());
+      expect(outcome.total).toBe(14);
+      expect(outcome.applied).toEqual(["water-title", "water-excerpt", "water-data-center", "water-chips"]);
+      expect(outcome.skipped).toHaveLength(10);
+      expect(outcome.value.title).toBe("¿Cuánta agua consume la IA? Lo que se sabe y lo que no");
+      expect(outcome.skipped.every((item) => item.label && item.reason)).toBe(true);
+      expect(outcome.value.content.sections[0].content).toBe("**Contexto** con [fuente](https://example.org/ref). Fin con `código`.");
+      expect(article.content.sections[0].content).toContain("5 millones de galones");
+    });
+
+    it("skips ambiguous and unsafe proposals instead of guessing", () => {
+      const agents = guideChanges("agentes-de-inteligencia-artificial-para-negocios");
+      const ambiguous = { title: "A", excerpt: "B", content: { introduction: "x", sections: [{ title: "Casos de uso", content: "Glean reportó 100 millones de acciones." }, { title: "Aplicaciones", content: "Glean conectaba más de 100 millones de acciones." }] } };
+      const outcome = acceptAllReviewProposals(ambiguous, ambiguous, agents);
+      expect(outcome.applied).toEqual([]);
+      expect(outcome.skipped.find((item) => item.id === "agents-glean")?.reason).toContain("2 candidatos");
+      expect(outcome.value).toBe(ambiguous);
+
+      const unsafe = { title: "Agua", excerpt: "Resumen", content: { sections: [{ title: "Huella de agua", content: "Contexto y 5 millones de galones al día sin puntuación" }] } };
+      const unsafeOutcome = acceptAllReviewProposals(unsafe, unsafe, waterGuide());
+      expect(unsafeOutcome.applied).toEqual(["water-title", "water-excerpt"]);
+      expect(unsafeOutcome.value.content).toEqual(unsafe.content);
+      expect(unsafeOutcome.skipped.find((item) => item.id === "water-data-center")?.reason).toContain("delimitar");
+      expect(unsafe.content.sections[0].content).toBe("Contexto y 5 millones de galones al día sin puntuación");
+    });
+
+    it("omits a proposal whose fragment was already changed by an earlier proposal in the same block", () => {
+      const article = { title: "T", excerpt: "E", content: { introduction: "Alfa y gamma en el mismo bloque." } };
+      const outcome = acceptAllReviewProposals(article, article, [synthetic("a", "alfa", "Nuevo A."), synthetic("b", "gamma", "Nuevo B.")]);
+      expect(outcome.applied).toEqual(["a"]);
+      expect(outcome.skipped).toEqual([expect.objectContaining({ id: "b", reason: expect.stringContaining("ya no aparece de forma única") })]);
+      expect(outcome.value.content.introduction).toBe("Nuevo A.");
+    });
+
+    it("never touches fields without a safe match and ignores pending proposals", () => {
+      const article = { title: "T", excerpt: "E", content: { introduction: "Sin coincidencias.", sections: [{ title: "S", content: "Texto ajeno." }] } };
+      const pending = { ...synthetic("p", "x", "y"), status: "pending_source" as const };
+      const outcome = acceptAllReviewProposals(article, article, [pending, synthetic("m", "inexistente", "z")]);
+      expect(outcome.applied).toEqual([]);
+      expect(outcome.skipped.map((item) => item.id)).toEqual(["p", "m"]);
+      expect(JSON.stringify(outcome.value)).toBe(JSON.stringify(article));
+    });
   });
 
   it("retains safe exact replacement helper behavior for internal uses", () => {

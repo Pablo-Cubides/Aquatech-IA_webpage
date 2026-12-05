@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from "react";
 import { AlertCircle, Check, LoaderCircle, RotateCcw, X } from "lucide-react";
-import { applyArticleReviewProposal, buildArticleEditPatch, findArticleReviewCandidates, type ArticleReviewCandidate, type ArticleReviewResult, type ProposalSearch } from "@/lib/admin/article-editing";
+import { acceptAllReviewProposals, applyArticleReviewProposal, buildArticleEditPatch, findArticleReviewCandidates, type AcceptAllSkipped, type ArticleReviewCandidate, type ArticleReviewResult, type ProposalSearch } from "@/lib/admin/article-editing";
 import { ARTICLE_REVIEW_GUIDES } from "@/lib/admin/article-review-guides";
 
 export type EditableContent = {
@@ -34,6 +34,16 @@ export type EditableArticleRecord = {
   references?: Reference[];
   source?: "AGENT" | "ADMIN" | "CODE";
 };
+
+type AcceptSummary = { applied: number; total: number; skipped: AcceptAllSkipped[]; manualIncluded: boolean; saved: boolean };
+type UndoSnapshot = { fields: Fields; keys: Array<keyof Fields> };
+
+const toFields = (record: EditableArticleRecord): Fields => ({
+  title: record.title,
+  excerpt: record.excerpt,
+  content: structuredClone(record.content),
+  references: record.references ? structuredClone(record.references) : undefined,
+});
 
 type TextChange = { path: string; before: string; after: string };
 
@@ -86,6 +96,9 @@ export default function ArticleEditModal({
   const [proposalSearches, setProposalSearches] = useState<Record<string, ProposalSearch>>({});
   const [selectedCandidates, setSelectedCandidates] = useState<Record<string, string>>({});
   const [confirmingSave, setConfirmingSave] = useState(false);
+  const [acceptSummary, setAcceptSummary] = useState<AcceptSummary | null>(null);
+  const [acceptedIds, setAcceptedIds] = useState<string[]>([]);
+  const [undoSnapshot, setUndoSnapshot] = useState<UndoSnapshot | null>(null);
   const guide = ARTICLE_REVIEW_GUIDES.find((item) => item.portal === article.portal && item.slug === article.slug);
   const patch = useMemo(() => buildArticleEditPatch(original, edited), [original, edited]);
   const changes = useMemo(() => collectChanges(original, edited, "Artículo"), [original, edited]);
@@ -173,9 +186,79 @@ export default function ArticleEditModal({
       setReviewResults({});
       setProposalSearches({});
       setSelectedCandidates({});
+      setUndoSnapshot(null);
       setNotice("Guardado en PostgreSQL.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo guardar el artículo.");
+    } finally {
+      setSaving(false);
+    }
+  };
+  const patchArticle = async (body: Record<string, unknown>): Promise<EditableArticleRecord> => {
+    const response = await fetch(`/api/admin/blog/articles/${article.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "No se pudo guardar el artículo.");
+    return result.article as EditableArticleRecord;
+  };
+  // One click, no second confirmation (owner's request): apply every unique+safe proposal, then PATCH only the changed fields.
+  // Unsaved manual edits already in the draft are included in the same save and reported in the summary.
+  const acceptAll = async () => {
+    if (!guide || saving) return;
+    const manualIncluded = Object.keys(patch).length > 0;
+    const outcome = acceptAllReviewProposals(original, edited, guide.changes);
+    const summary: AcceptSummary = { applied: outcome.applied.length, total: outcome.total, skipped: outcome.skipped, manualIncluded, saved: false };
+    setConfirmingSave(false);
+    setNotice(null);
+    setAcceptSummary(summary);
+    if (outcome.applied.length === 0) {
+      setError("Ninguna propuesta se puede aplicar de forma segura; no se guardó nada.");
+      return;
+    }
+    const accepted = outcome.value as Fields;
+    const acceptPatch = buildArticleEditPatch(original, accepted);
+    const previous = structuredClone(original);
+    setError(null);
+    setSaving(true);
+    try {
+      const saved = await patchArticle(acceptPatch);
+      setOriginal(toFields(saved));
+      setEdited(toFields(saved));
+      onSaved(saved);
+      setReviewResults({});
+      setProposalSearches({});
+      setSelectedCandidates({});
+      setAcceptedIds(outcome.applied);
+      setUndoSnapshot({ fields: previous, keys: Object.keys(acceptPatch) as Array<keyof Fields> });
+      setAcceptSummary({ ...summary, saved: true });
+      setNotice("Guardado en PostgreSQL.");
+    } catch (cause) {
+      setEdited(accepted);
+      setReviewResults(Object.fromEntries(outcome.applied.map((id) => [id, { id, status: "applied" as const, matches: 1 }])));
+      setError(`${cause instanceof Error ? cause.message : "No se pudo guardar el artículo."} No se guardó nada: las propuestas aplicadas quedan en el borrador local.`);
+    } finally {
+      setSaving(false);
+    }
+  };
+  const undoAcceptAll = async () => {
+    if (!undoSnapshot || saving) return;
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const saved = await patchArticle(Object.fromEntries(undoSnapshot.keys.map((key) => [key, undoSnapshot.fields[key]])));
+      setOriginal(toFields(saved));
+      setEdited(toFields(saved));
+      onSaved(saved);
+      setUndoSnapshot(null);
+      setAcceptedIds([]);
+      setAcceptSummary(null);
+      setNotice("Se restauró la versión anterior y se guardó en PostgreSQL.");
+    } catch (cause) {
+      setError(`${cause instanceof Error ? cause.message : "No se pudo restaurar el artículo."} La versión aceptada sigue guardada; puedes reintentar Deshacer.`);
     } finally {
       setSaving(false);
     }
@@ -277,6 +360,16 @@ export default function ArticleEditModal({
                   <p className="text-xs font-semibold uppercase tracking-wide text-cyan-300">Guía de Redacción</p>
                   <h3 className="mt-1 font-semibold text-white">{guide.title}</h3>
                 </div>
+                <div className="space-y-2 rounded-lg border border-emerald-800/60 bg-emerald-950/20 p-3">
+                  <button type="button" onClick={acceptAll} disabled={saving} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}Aceptar todas y guardar</button>
+                  <p className="text-[11px] text-slate-400">Aplica todas las propuestas con un único fragmento seguro y guarda de inmediato, sin segundo paso de confirmación. Las demás se omiten y se listan abajo para revisarlas a mano. Si hay cambios manuales sin guardar, se guardan en el mismo paso.</p>
+                  {acceptSummary && <div role="region" aria-label="Resumen de Aceptar todas" className="space-y-2 text-xs text-slate-200">
+                    <p className="font-semibold text-white">Aplicadas {acceptSummary.applied} de {acceptSummary.total}{acceptSummary.applied > 0 && !acceptSummary.saved ? " (sin guardar)" : ""}</p>
+                    {acceptSummary.manualIncluded && <p className="text-amber-200">Se incluyeron también los cambios manuales que ya estaban en el borrador.</p>}
+                    {acceptSummary.skipped.length > 0 && <div><p className="text-amber-200">Omitidas {acceptSummary.skipped.length}:</p><ul className="mt-1 list-disc space-y-1 pl-4">{acceptSummary.skipped.map((skipped) => <li key={skipped.id}><span className="font-semibold">{skipped.label}</span>: {skipped.reason}</li>)}</ul></div>}
+                    {undoSnapshot && acceptSummary.saved && <button type="button" onClick={undoAcceptAll} disabled={saving} className="rounded-lg border border-amber-700 px-3 py-2 text-xs font-semibold text-amber-100 hover:bg-amber-900/40 disabled:opacity-50">Deshacer</button>}
+                  </div>}
+                </div>
                 <ul className="space-y-2 text-xs leading-relaxed text-slate-300">
                   {guide.changes.map((item) => {
                     const result = reviewResults[item.id];
@@ -284,20 +377,21 @@ export default function ArticleEditModal({
                     const candidates = search?.candidates ?? [];
                     const selectedId = selectedCandidates[item.id] ?? "";
                     const selectedCandidate = candidates.find((candidate) => candidate.id === selectedId);
-                    const stateLabel = result?.status === "applied" ? "Aplicado localmente" : result?.status === "missing" ? "Conflicto: fragmento no localizado" : result?.status === "ambiguous" ? `Conflicto: ${result.matches} candidatos` : result?.status === "unsafe" ? "Conflicto: no delimitable con seguridad" : result?.status === "unique" ? "Ubicación única localizada" : result?.status === "pending" || item.status === "pending_source" ? "Pendiente de fuente" : "Pendiente de vincular";
-                    const tone = result?.status === "applied" || result?.status === "unique" ? "text-emerald-300" : result?.status === "missing" || result?.status === "ambiguous" || result?.status === "unsafe" || result?.status === "pending" ? "text-amber-300" : "text-cyan-300";
+                    const accepted = acceptedIds.includes(item.id);
+                    const stateLabel = accepted ? "Aplicada y guardada" : result?.status === "applied" ? "Aplicado localmente" : result?.status === "missing" ? "Conflicto: fragmento no localizado" : result?.status === "ambiguous" ? `Conflicto: ${result.matches} candidatos` : result?.status === "unsafe" ? "Conflicto: no delimitable con seguridad" : result?.status === "unique" ? "Ubicación única localizada" : result?.status === "pending" || item.status === "pending_source" ? "Pendiente de fuente" : "Pendiente de vincular";
+                    const tone = accepted || result?.status === "applied" || result?.status === "unique" ? "text-emerald-300" : result?.status === "missing" || result?.status === "ambiguous" || result?.status === "unsafe" || result?.status === "pending" ? "text-amber-300" : "text-cyan-300";
                     return <li key={item.id} className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
                       <p className="font-semibold text-white">{item.label} <span className={tone}>{stateLabel}</span></p>
                       <p className="mt-1">{item.rationale}</p>
                       <details className="mt-2 rounded border border-slate-800 p-2">
                         <summary className="cursor-pointer text-cyan-200">Ver localizador y propuesta</summary>
                         <p className="mt-2 text-[11px] text-slate-500">Localización semántica · {item.field} · {item.location}</p>
-                        <p className="mt-2 text-[11px] text-slate-500">Operación: {item.intent === "remove" ? "retirar fragmento completo" : "reemplazar fragmento"}</p>
+                        <p className="mt-2 text-[11px] text-slate-500">Operación: {item.intent === "remove" ? "retirar" : "reemplazar"} {item.granularity === "paragraph" ? "el párrafo completo" : "solo la oración que contiene la afirmación"}</p>
                         {item.proposedText !== undefined && <><p className="mt-2 text-[11px] text-slate-500">Texto propuesto</p><pre className="max-h-32 overflow-auto whitespace-pre-wrap break-words rounded bg-slate-900 p-2 text-[11px]">{item.proposedText}</pre></>}
                         {item.intent === "remove" && <p className="mt-2 text-[11px] text-amber-200">La vista previa mostrará el fragmento original exacto que se retiraría.</p>}
                       </details>
                       {item.sourceUrls.length > 0 && <p className="mt-2 break-all">Fuentes: {item.sourceUrls.map((source) => <a className="text-cyan-300 underline" href={source} key={source} target="_blank" rel="noreferrer">{new URL(source).hostname} </a>)}</p>}
-                      {item.status === "ready_to_bind" && result?.status !== "applied" && <button type="button" onClick={() => searchProposal(item.id)} className="mt-3 rounded-lg border border-cyan-700 px-3 py-2 text-xs font-semibold text-cyan-100 hover:bg-cyan-900/50">Buscar fragmento en el original</button>}
+                      {item.status === "ready_to_bind" && !accepted && result?.status !== "applied" && <button type="button" onClick={() => searchProposal(item.id)} className="mt-3 rounded-lg border border-cyan-700 px-3 py-2 text-xs font-semibold text-cyan-100 hover:bg-cyan-900/50">Buscar fragmento en el original</button>}
                       {search?.status === "missing" && <p role="note" className="mt-2 text-xs text-amber-200">Conflicto: no se encontró un fragmento candidato en la zona indicada del original cargado. No se modificó el borrador.</p>}
                       {search?.status === "pending" && <p role="note" className="mt-2 text-xs text-amber-200">Propuesta pendiente de evidencia; no se puede aplicar.</p>}
                       {(search?.status === "unsafe" || selectedCandidate?.safeToApply === false) && <p role="note" className="mt-2 text-xs text-amber-200">Conflicto: no se pudo delimitar una oración con seguridad. El fragmento original se muestra, pero la operación guiada está bloqueada; ajusta manualmente el texto del borrador para preservar el contexto.</p>}
