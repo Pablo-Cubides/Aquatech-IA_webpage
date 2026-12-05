@@ -141,6 +141,8 @@ describe("renderSafeRichText: introducción y conclusión (SPEC-213 T014)", () =
     const page = fs.readFileSync(path.resolve(__dirname, "../../../app/(portals)/ia/(marketing)/blog/[slug]/page.tsx"), "utf8");
     expect(page).toContain('renderSafeRichText(article.content.introduction, "text-white")');
     expect(page).toContain('renderSafeRichText(article.content.conclusion, "text-white")');
+    // renderSafeRichText can emit <div>/<pre>, which are invalid inside <p>.
+    expect(page).not.toMatch(/<p[^>]*data-geo-summary/);
     expect(page).not.toMatch(/\{article\.content\.(introduction|conclusion)\}/);
   });
 });

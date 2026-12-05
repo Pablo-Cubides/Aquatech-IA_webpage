@@ -163,13 +163,13 @@ describe("article admin editing helpers", () => {
     const result = applyArticleReviewProposal(article, proposal, search.candidates[0]);
     expect(result).toMatchObject({ ok: true });
     if (!result.ok) return;
-    expect(result.value.content.conclusion).toBe("El caso de Chile ilustran el tema. Esta segunda oración debe permanecer intacta.");
+    expect(result.value.content.conclusion).toBe("El caso de Chile ilustra el tema. Esta segunda oración debe permanecer intacta.");
     expect(article.content.conclusion).toContain("Los casos de Chile y México");
   });
 
   it("covers every consolidated editorial operation independently", () => {
     expect(ARTICLE_REVIEW_GUIDES.map((guide) => [guide.slug, guide.changes.length])).toEqual([
-      ["consumo-de-agua-de-la-inteligencia-artificial", 15],
+      ["consumo-de-agua-de-la-inteligencia-artificial", 16],
       ["agentes-de-inteligencia-artificial-para-negocios", 10],
       ["tratamiento-de-aguas-residuales-industriales-en-colombia", 1],
       ["guia-practica-implementacion-ia-empresas", 1],
@@ -271,9 +271,9 @@ describe("article admin editing helpers", () => {
     it("applies only the unique safe proposals in one pass and lists every skipped one with a reason", () => {
       const article = { title: "Agua", excerpt: "Resumen", content: { introduction: "Intro", sections: [{ id: "footprint", title: "Huella de agua", content: "**Contexto** con [fuente](https://example.org/ref). El centro consume 5 millones de galones al día. La fabricación usa 100 litros de agua ultrapura. Fin con `código`." }] } };
       const outcome = acceptAllReviewProposals(article, article, waterGuide());
-      expect(outcome.total).toBe(15);
+      expect(outcome.total).toBe(16);
       expect(outcome.applied).toEqual(["water-title", "water-excerpt", "water-data-center", "water-chips"]);
-      expect(outcome.skipped).toHaveLength(8);
+      expect(outcome.skipped).toHaveLength(9);
       expect(outcome.alreadyApplied.map((item) => item.id)).toEqual(["water-daily", "water-michigan", "water-queretaro"]);
       expect(outcome.value.title).toBe("¿Cuánta agua consume la IA? Lo que se sabe y lo que no");
       expect(outcome.skipped.every((item) => item.label && item.reason)).toBe(true);
@@ -351,7 +351,7 @@ describe("article admin editing helpers", () => {
             ],
           },
         ],
-        conclusion: `${text("water-conclusion")} ilustra el tema.`,
+        conclusion: `${text("water-conclusion")} muestran que la falta de transparencia complica el debate.`,
       },
     });
 
@@ -365,11 +365,11 @@ describe("article admin editing helpers", () => {
       expect(center.candidates[0].text).toBe(centerSentence);
     });
 
-    it("applies only the four pending proposals and reports the rest as already applied", () => {
+    it("applies only the five pending proposals and reports the rest as already applied", () => {
       const article = partial();
       const before = JSON.stringify(article);
       const outcome = acceptAllReviewProposals(article, article, changes());
-      expect(outcome.applied.slice().sort()).toEqual(["water-daily", "water-data-center", "water-faq-519", "water-model-use"]);
+      expect(outcome.applied.slice().sort()).toEqual(["water-conclusion-verb", "water-daily", "water-data-center", "water-faq-519", "water-model-use"]);
       expect(outcome.skipped).toEqual([]);
       expect(outcome.alreadyApplied.map((item) => item.id).sort()).toEqual(
         ["water-chips", "water-cerrillos", "water-conclusion", "water-excerpt", "water-latin-heading", "water-michigan", "water-queretaro", "water-rice", "water-short-answer", "water-title", "water-tsmc"].sort(),
@@ -384,7 +384,7 @@ describe("article admin editing helpers", () => {
       expect(next.introduction).toBe(article.content.introduction);
       expect(sections[0].content).toBe(article.content.sections[0].content);
       expect(sections[2].content).toBe(article.content.sections[2].content);
-      expect(next.conclusion).toBe(article.content.conclusion);
+      expect(next.conclusion).toBe("El caso de Chile muestra que la falta de transparencia complica el debate.");
     });
 
     it("is idempotent: a second pass over the result applies nothing and loses nothing", () => {
@@ -414,6 +414,38 @@ describe("article admin editing helpers", () => {
       const outcome = acceptAllReviewProposals(twin, twin, [getChange(slug, "water-model-use")]);
       expect(outcome.applied).toEqual([]);
       expect(outcome.skipped).toEqual([expect.objectContaining({ id: "water-model-use", reason: expect.stringContaining("2 candidatos") })]);
+    });
+
+    it("a plural verb glued to the replaced phrase is made singular so the sentence agrees", () => {
+      const article = { title: "T", excerpt: "E", content: { conclusion: "Los casos de Chile y México muestran que la falta de transparencia pesa. Otra frase." } };
+      const outcome = acceptAllReviewProposals(article, article, changes());
+      expect(outcome.applied).toContain("water-conclusion");
+      expect(outcome.applied).not.toContain("water-conclusion-verb");
+      expect(outcome.value.content.conclusion).toBe("El caso de Chile muestra que la falta de transparencia pesa. Otra frase.");
+      expect(outcome.alreadyApplied.map((item) => item.id)).toContain("water-conclusion-verb");
+    });
+
+    it("fixes the published «El caso de Chile muestran» and reports it as already applied afterwards", () => {
+      const article = { title: "T", excerpt: "E", content: { conclusion: "En síntesis. El caso de Chile muestran que la falta de transparencia pesa. Última frase." } };
+      const verb = getChange(slug, "water-conclusion-verb");
+      const search = findArticleReviewCandidates(article, verb);
+      expect(search.status).toBe("unique");
+      expect(search.candidates[0].text).toBe("El caso de Chile muestran");
+      const first = acceptAllReviewProposals(article, article, [getChange(slug, "water-conclusion"), verb]);
+      expect(first.alreadyApplied.map((item) => item.id)).toEqual(["water-conclusion"]);
+      expect(first.applied).toEqual(["water-conclusion-verb"]);
+      expect(first.value.content.conclusion).toBe("En síntesis. El caso de Chile muestra que la falta de transparencia pesa. Última frase.");
+      const second = acceptAllReviewProposals(first.value, first.value, [getChange(slug, "water-conclusion"), verb]);
+      expect(second.applied).toEqual([]);
+      expect(second.skipped).toEqual([]);
+      expect(second.alreadyApplied.map((item) => item.id)).toEqual(["water-conclusion", "water-conclusion-verb"]);
+    });
+
+    it("the verb fix never reaches body text and ignores a conclusion that already agrees", () => {
+      const body = { title: "T", excerpt: "E", content: { sections: [{ id: "x", title: "Cierre de la sección", content: "El caso de Chile muestran algo." }] } };
+      expect(findArticleReviewCandidates(body, getChange(slug, "water-conclusion-verb")).status).toBe("missing");
+      const agreed = { title: "T", excerpt: "E", content: { conclusion: "El caso de Chile muestra que la falta de transparencia pesa." } };
+      expect(acceptAllReviewProposals(agreed, agreed, [getChange(slug, "water-conclusion-verb")]).alreadyApplied.map((item) => item.id)).toEqual(["water-conclusion-verb"]);
     });
 
     it("never offers the 519 FAQ proposal for an answer outside the FAQ and keeps the question", () => {

@@ -306,7 +306,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
             {/* Contenido principal */}
             <div className="prose prose-lg max-w-none prose-invert">
               {/* Introducción con optimización GEO */}
-              <p
+              <div
                 className="text-xl leading-relaxed text-gray-300 mb-8 font-medium [overflow-wrap:anywhere]"
                 data-geo-summary="true"
                 dangerouslySetInnerHTML={{

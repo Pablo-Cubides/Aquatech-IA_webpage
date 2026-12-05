@@ -108,7 +108,7 @@ describe("ArticleEditModal", () => {
       content: { introduction: "Sin los fragmentos revisados.", sections: [] },
     };
     render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
-    expect(screen.getAllByText(/Pendiente de vincular/).length).toBe(15);
+    expect(screen.getAllByText(/Pendiente de vincular/).length).toBe(16);
     expect(screen.getByText("Galones por centro de datos")).toBeTruthy();
     expect(screen.getByText("Agua para chips")).toBeTruthy();
     expect(screen.getByText("Caso Cerrillos")).toBeTruthy();
@@ -198,11 +198,11 @@ ${proposed("water-tsmc")}` },
               { title: "¿Cuánta agua consume la IA al día y al año?", content: "Sin cifra por persona. Como ilustración (cálculo propio): 10 consultas de 100 palabras al día serían unos 5 litros, cerca de 1.894 litros al año. A escala global, hay estimaciones." },
             ] },
           ],
-          conclusion: `${proposed("water-conclusion")} ilustra el tema.`,
+          conclusion: `${proposed("water-conclusion")} muestran que la falta de transparencia complica el debate.`,
         },
       });
 
-      it("applies the four pending proposals, lists the rest as already applied and a second click is a no-op", async () => {
+      it("applies the five pending proposals, lists the rest as already applied and a second click is a no-op", async () => {
         const article = waterArticle();
         const fetchMock = echoFetch(article); vi.stubGlobal("fetch", fetchMock);
         render(<ArticleEditModal article={article} onClose={vi.fn()} onSaved={vi.fn()} />);
@@ -218,7 +218,7 @@ ${proposed("water-tsmc")}` },
         expect(faq.subsections[0]).toEqual({ title: "¿Cuántos litros de agua consume la IA por consulta?", content: proposed("water-faq-519") });
         expect(faq.subsections[1].content).toBe("Sin cifra por persona. A escala global, hay estimaciones.");
         const summary = screen.getByRole("region", { name: "Resumen de Aceptar todas" });
-        expect(within(summary).getByText("Aplicadas 4 de 15")).toBeTruthy();
+        expect(within(summary).getByText("Aplicadas 5 de 16")).toBeTruthy();
         expect(within(summary).getByText("Ya aplicadas 11:")).toBeTruthy();
         expect(within(summary).queryByText(/Omitidas/)).toBeNull();
         expect(getProposalCard("Cálculo diario").getByText("Aplicada y guardada")).toBeTruthy();

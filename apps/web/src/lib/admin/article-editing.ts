@@ -179,6 +179,21 @@ function faqAnswerOnly(candidate: CandidateSpan): CandidateSpan[] {
   return candidate.text.includes("¿") ? [unsafeCandidate(candidate)] : [candidate];
 }
 
+// Plural verbs that may follow «Los casos de Chile y México» and their singular for «El caso de Chile».
+const PLURAL_TO_SINGULAR_VERB: Record<string, string> = {
+  muestran: "muestra", ilustran: "ilustra", evidencian: "evidencia", demuestran: "demuestra",
+  reflejan: "refleja", revelan: "revela", dejan: "deja", son: "es", han: "ha",
+};
+// The conclusion replacement keeps the sentence grammatical: a plural verb glued to the phrase is made singular.
+function replacementFor(proposal: ArticleReviewChange, candidate: ArticleReviewCandidate): string | undefined {
+  if (proposal.intent === "remove") return "";
+  const proposed = proposal.proposedText;
+  if (proposed === undefined || proposal.location !== "conclusion.latin_america") return proposed;
+  const verb = candidate.text.match(/\s+(\p{L}+)$/u)?.[1]?.toLowerCase();
+  const singular = verb ? PLURAL_TO_SINGULAR_VERB[verb] : undefined;
+  return singular ? `${proposed} ${singular}` : proposed;
+}
+
 function specializeCandidate(candidate: CandidateSpan, proposal: ArticleReviewChange): CandidateSpan[] {
   const sentenceLevel = proposal.granularity !== "paragraph";
   if (proposal.intent === "remove" && sentenceLevel) {
@@ -196,7 +211,17 @@ function specializeCandidate(candidate: CandidateSpan, proposal: ArticleReviewCh
     }));
   }
   if (proposal.location === "conclusion.latin_america") {
-    return [...candidate.text.matchAll(/\b(?:los\s+)?casos\s+de\s+Chile\s+y\s+M[eé]xico\b/gi)].map((match) => ({
+    // The phrase plus a directly following plural verb, so the replacement can agree in number.
+    const phrase = new RegExp(String.raw`\b(?:los\s+)?casos\s+de\s+Chile\s+y\s+M[eé]xico(?:\s+(?:${Object.keys(PLURAL_TO_SINGULAR_VERB).join("|")}))?\b`, "gi");
+    return [...candidate.text.matchAll(phrase)].map((match) => ({
+      ...candidate,
+      id: `${candidate.id}:phrase:${match.index}`,
+      text: match[0],
+      offset: candidate.offset + (match.index ?? 0),
+    }));
+  }
+  if (proposal.location === "conclusion.latin_america_verb") {
+    return [...candidate.text.matchAll(/\bEl\s+caso\s+de\s+Chile\s+muestran\b/g)].map((match) => ({
       ...candidate,
       id: `${candidate.id}:phrase:${match.index}`,
       text: match[0],
@@ -284,7 +309,7 @@ export function applyArticleReviewProposal<T extends { title: string; excerpt: s
   candidate: ArticleReviewCandidate,
 ): ReplacementResult<T> {
   if (proposal.status === "pending_source" || candidate.safeToApply === false) return { ok: false, reason: "missing", matches: 0 };
-  const replacement = proposal.intent === "remove" ? "" : proposal.proposedText;
+  const replacement = replacementFor(proposal, candidate);
   if (replacement === undefined) return { ok: false, reason: "missing", matches: 0 };
   if (proposal.field === "title" || proposal.field === "excerpt") {
     return replaceCandidateAtPath(fields, candidate, replacement);
@@ -302,11 +327,23 @@ export type AcceptAllResult<T> = { value: T; applied: string[]; alreadyApplied: 
  * same section), so a proposal that shares its wording with another one (Gartner intro/FAQ) is never
  * mistaken for "done" because of the other location.
  */
+// «El caso de Chile muestra» must not count as present inside «El caso de Chile muestran».
+function containsWholeText(text: string, needle: string): boolean {
+  for (let index = text.indexOf(needle); index !== -1; index = text.indexOf(needle, index + 1)) {
+    if (!/\p{L}/u.test(text[index + needle.length] ?? "")) return true;
+  }
+  return false;
+}
 function proposalAlreadyApplied(fields: { title: string; excerpt: string; content: unknown }, proposal: ArticleReviewChange): boolean {
   if (proposal.intent !== "replace" || !proposal.proposedText) return false;
   if (proposal.field !== "content") return fields[proposal.field] === proposal.proposedText;
+  if (proposal.location === "conclusion.latin_america_verb") {
+    // End state: «El caso de Chile» already followed by a singular verb, whichever one.
+    const agreed = new RegExp(String.raw`\bEl\s+caso\s+de\s+Chile\s+(?:${Object.values(PLURAL_TO_SINGULAR_VERB).join("|")})\b`);
+    return collectCandidates(fields.content, proposal.location).some((candidate) => scopeMatches(candidate, proposal.location) && agreed.test(candidate.text));
+  }
   const proposed = proposal.proposedText;
-  return collectCandidates(fields.content, proposal.location).some((candidate) => scopeMatches(candidate, proposal.location) && candidate.text.includes(proposed));
+  return collectCandidates(fields.content, proposal.location).some((candidate) => scopeMatches(candidate, proposal.location) && containsWholeText(candidate.text, proposed));
 }
 
 /**
