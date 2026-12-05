@@ -147,11 +147,36 @@ function scopeMatches(candidate: CandidateSpan, location: string): boolean {
   const aliases = SCOPE_TERMS[scopeKey] ?? [];
   return aliases.length > 0 && (hasTerm(`${candidate.path} ${candidate.scope}`, aliases) || hasTerm(candidate.text, aliases));
 }
+const LIST_MARKER = /^(?:(?:[-*+]|\d+[.)]|>)[ \t]+)+/;
+const QUESTION_LEAD = /^(?:\*\*|__)?¿[^?]*\?(?:\*\*|__)?(?:[ \t]*\r?\n[ \t]*|[ \t]+)/;
+
+function unsafeCandidate(candidate: CandidateSpan): CandidateSpan {
+  return { ...candidate, id: `${candidate.id}:unsafe-boundary`, safeToApply: false };
+}
+// A replacement must not swallow the bullet/quote marker that precedes a sentence.
+function withoutListMarker(sentence: CandidateSpan): CandidateSpan {
+  const marker = sentence.text.match(LIST_MARKER)?.[0];
+  if (!marker || marker.length >= sentence.text.length) return sentence;
+  return { ...sentence, text: sentence.text.slice(marker.length), offset: sentence.offset + marker.length };
+}
+// FAQ replacements keep the original question: only the answer is bound.
+function faqAnswerOnly(candidate: CandidateSpan): CandidateSpan[] {
+  if (candidate.heading || /\.question$/i.test(candidate.path)) return [];
+  const lead = candidate.text.match(QUESTION_LEAD)?.[0];
+  if (lead) {
+    const answer = candidate.text.slice(lead.length);
+    if (!answer.trim()) return [];
+    return [{ ...candidate, id: `${candidate.id}:answer:${lead.length}`, text: answer, offset: candidate.offset + lead.length }];
+  }
+  return candidate.text.includes("¿") ? [unsafeCandidate(candidate)] : [candidate];
+}
+
 function specializeCandidate(candidate: CandidateSpan, proposal: ArticleReviewChange): CandidateSpan[] {
-  if (proposal.intent === "remove" && proposal.removeGranularity !== "paragraph") {
+  const sentenceLevel = proposal.granularity !== "paragraph";
+  if (proposal.intent === "remove" && sentenceLevel) {
     const { sentences, hasBoundary } = splitSentences(candidate);
     const matching = sentences.filter((sentence) => hasTerm(sentence.text, proposal.matchTerms ?? []));
-    if (!hasBoundary) return [{ ...candidate, id: `${candidate.id}:unsafe-removal`, safeToApply: false }];
+    if (!hasBoundary) return [unsafeCandidate(candidate)];
     return matching;
   }
   if (proposal.location.endsWith(".definition")) {
@@ -170,7 +195,14 @@ function specializeCandidate(candidate: CandidateSpan, proposal: ArticleReviewCh
       offset: candidate.offset + (match.index ?? 0),
     }));
   }
-  return [candidate];
+  const bases = proposal.intent === "replace" && /^faq(?:\.|$)/.test(proposal.location) ? faqAnswerOnly(candidate) : [candidate];
+  const bindsSentence = proposal.intent === "replace" && sentenceLevel && !proposal.location.endsWith(".heading");
+  return bases.flatMap((base) => {
+    if (!bindsSentence || base.heading || base.safeToApply === false) return [base];
+    const { sentences, hasBoundary } = splitSentences(base);
+    if (!hasBoundary) return [unsafeCandidate(base)];
+    return sentences.filter((sentence) => hasTerm(sentence.text, proposal.matchTerms ?? [])).map(withoutListMarker);
+  });
 }
 
 export function findArticleReviewCandidates<T extends { title: string; excerpt: string; content: unknown }>(fields: T, proposal: ArticleReviewChange): ProposalSearch {
@@ -251,6 +283,39 @@ export function applyArticleReviewProposal<T extends { title: string; excerpt: s
   const result = replaceCandidateAtPath(fields.content, candidate, replacement);
   if (!result.ok) return result;
   return { ok: true, value: { ...fields, content: result.value } };
+}
+
+export type AcceptAllSkipped = { id: string; label: string; reason: string };
+export type AcceptAllResult<T> = { value: T; applied: string[]; skipped: AcceptAllSkipped[]; total: number };
+
+/**
+ * Applies, in guide order, every proposal whose candidate is unique and safe in the loaded
+ * original AND still occurs uniquely in the evolving draft. Anything else is skipped with a
+ * reason; nothing is guessed. Reuses the single-proposal search/apply functions unchanged.
+ */
+export function acceptAllReviewProposals<T extends { title: string; excerpt: string; content: unknown }>(
+  original: T,
+  draft: T,
+  proposals: ArticleReviewChange[],
+): AcceptAllResult<T> {
+  let working = draft;
+  const applied: string[] = [];
+  const skipped: AcceptAllSkipped[] = [];
+  for (const proposal of proposals) {
+    const skip = (reason: string) => skipped.push({ id: proposal.id, label: proposal.label, reason });
+    if (proposal.status === "pending_source") { skip("pendiente de fuente o confirmación editorial"); continue; }
+    const search = findArticleReviewCandidates(original, proposal);
+    if (search.status === "missing") { skip("no se encontró un fragmento candidato en el original cargado"); continue; }
+    if (search.status === "ambiguous") { skip(`${search.candidates.length} candidatos en el original; elige el fragmento manualmente`); continue; }
+    if (search.status === "unsafe") { skip("no se pudo delimitar una oración con seguridad; ajusta el texto manualmente"); continue; }
+    if (search.status !== "unique") { skip("sin candidato aplicable"); continue; }
+    const result = applyArticleReviewProposal(working, proposal, search.candidates[0]);
+    if (!result.ok) { skip("el fragmento ya no aparece de forma única en el borrador (lo cambió otra propuesta o una edición manual)"); continue; }
+    if (JSON.stringify(result.value) === JSON.stringify(working)) { skip("el texto ya coincide con la propuesta"); continue; }
+    working = result.value;
+    applied.push(proposal.id);
+  }
+  return { value: working, applied, skipped, total: proposals.length };
 }
 
 export type TextReplacement = { find: string; replace: string };

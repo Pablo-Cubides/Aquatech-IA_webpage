@@ -11,5 +11,7 @@
 - [x] T009 — Verify proposal coverage, unique/missing/ambiguous binding, local diff, explicit PATCH confirmation, typecheck, lint and full web tests.
 - [x] T010 — Show original-record candidates per proposal, allow local selection when ambiguous, and cover the flow with focused tests.
 - [x] T011 — Isolate intro/FAQ/section scopes; remove sentence-level fragments without losing neighboring context; block unsafe removals.
+- [x] T012 — «Aceptar todas y guardar»: one-click apply of all unique/safe proposals with a single PATCH, skipped-proposal summary, no-op when nothing applies, manual edits included and disclosed, «Deshacer» snapshot restore, and tests.
+- [x] T013 — Bind replacements to the cue-bearing sentence (explicit `granularity: "paragraph"` per proposal; FAQ keeps its question); omit multi-sentence/unsafe cases from accept-all; tests for mixed paragraphs, list items, paragraph proposals and FAQ.
 
 > Keep the spec in `implementing` until the change is reviewed and merged; production articles are not modified by this implementation.
