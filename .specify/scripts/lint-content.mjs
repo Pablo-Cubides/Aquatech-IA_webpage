@@ -29,6 +29,17 @@ const ARTICLES_ROOT =
 const PORTALS = ["ia", "ambiental"];
 const RETIRED_SLUGS = new Set(RETIRED_ARTICLES.map((entry) => entry.slug));
 
+// SPEC-214: los artículos migrados de PostgreSQL que se publicaron con dos etiquetas (antes de SEC-004b) conservan sus dos
+// etiquetas. La lista es la misma que usa el contrato (lib/articles/migrated-legacy.ts) y solo puede encoger.
+function readShortTagSlugs() {
+  const file = join(ARTICLES_ROOT, "migrated-legacy.ts");
+  if (!existsSync(file)) return new Set();
+  const source = readFileSync(file, "utf8");
+  const block = source.match(/MIGRATED_WITH_SHORT_TAGS[^=]*=\s*\[([\s\S]*?)\];/);
+  return new Set(block ? [...block[1].matchAll(/"([a-z0-9-]+)"/g)].map((match) => match[1]) : []);
+}
+const SHORT_TAG_SLUGS = readShortTagSlugs();
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 let errors = 0;
 let warnings = 0;
@@ -156,7 +167,9 @@ for (const { portal, path, slug } of articleFiles) {
       .split(",")
       .map((t) => t.trim())
       .filter((t) => t.length > 0);
-    if (tags.length < 3) err(path, `tags must have 3-7 items (found ${tags.length})`);
+    const slugOfFile = path.split(/[\\/]/).pop().replace(/\.ts$/, "");
+    const shortTagsAllowed = SHORT_TAG_SLUGS.has(slugOfFile) && tags.length >= 1;
+    if (tags.length < 3 && !shortTagsAllowed) err(path, `tags must have 3-7 items (found ${tags.length})`);
     if (tags.length > 7) err(path, `tags must have 3-7 items (found ${tags.length})`);
   }
 

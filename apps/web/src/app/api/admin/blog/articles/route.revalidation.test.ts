@@ -13,7 +13,7 @@ const { authorizeMock, createMock, updateMock, deleteMock, getStoredMock, getSto
 
 vi.mock("next/cache", () => ({ revalidatePath: revalidateMock }));
 vi.mock("@/lib/security/blog-admin-auth", () => ({ authorizeBlogAdmin: authorizeMock }));
-vi.mock("@/lib/blog-articles", () => ({ getAllArticles: vi.fn(), getStaticArticles: vi.fn().mockReturnValue([]) }));
+vi.mock("@/lib/blog-articles", () => ({ getAllArticles: vi.fn(), getStaticArticles: vi.fn().mockReturnValue([]), isManagedInRepository: () => false, REPOSITORY_MANAGED_MESSAGE: "Este artículo se gestiona en el repositorio" }));
 vi.mock("@ia-next/database", () => ({ prisma: {} }));
 vi.mock("@/lib/services/blog-store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/services/blog-store")>()),

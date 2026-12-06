@@ -133,7 +133,7 @@ export default function ContentManagerPage() {
   // Toggle status (Pause / Publish)
   const handleToggleStatus = async (article: BlogArticleItem) => {
     if (article.source === "CODE") {
-      alert("Este artículo está codificado en los archivos TypeScript. Para modificarlo o pausarlo, edita src/lib/blog-articles.ts.");
+      alert("Este artículo se gestiona en el repositorio: se corrige con una PR sobre apps/web/src/lib/articles/, no desde el panel.");
       return;
     }
 
@@ -175,7 +175,7 @@ export default function ContentManagerPage() {
   // Delete article
   const handleDelete = async (article: BlogArticleItem) => {
     if (article.source === "CODE") {
-      alert("Los artículos estáticos del código no pueden eliminarse desde la API. Puedes retirarlos del archivo TypeScript.");
+      alert("Este artículo se gestiona en el repositorio: se retira con una PR, no desde el panel.");
       return;
     }
 
@@ -644,6 +644,11 @@ console.log(result);`;
                       {/* Actions */}
                       <td className="py-4 px-6 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-2">
+                          {isCode && (
+                            <span className="text-xs text-slate-400" title="Su texto, estado y fecha se cambian con una PR en apps/web/src/lib/articles/">
+                              Este artículo se gestiona en el repositorio
+                            </span>
+                          )}
                           {!isCode && article.content && (
                             <button
                               type="button"

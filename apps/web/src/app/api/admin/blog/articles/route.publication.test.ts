@@ -14,7 +14,7 @@ const { authorizeMock, createMock, updateMock, getStoredStrictMock } = vi.hoiste
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/security/blog-admin-auth", () => ({ authorizeBlogAdmin: authorizeMock }));
-vi.mock("@/lib/blog-articles", () => ({ getAllArticles: vi.fn() }));
+vi.mock("@/lib/blog-articles", () => ({ getAllArticles: vi.fn(), isManagedInRepository: () => false, REPOSITORY_MANAGED_MESSAGE: "Este artículo se gestiona en el repositorio" }));
 vi.mock("@ia-next/database", () => ({ prisma: {} }));
 vi.mock("@/lib/services/blog-store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/services/blog-store")>()),

@@ -51,7 +51,13 @@ describe("llms.txt y llms-full.txt", () => {
       for (const article of await getAllArticles(portal)) {
         for (const section of article.content.sections) {
           expect(full, `${article.slug}: ${section.title}`).toContain(toPlainText(section.title));
-          const firstLine = toPlainText(section.content, { multiline: true }).split("\n").find((line) => line.trim().length > 20) ?? "";
+          // llms-full escribe cada enlace con su URL (VIS-007): una línea con enlaces no se compara palabra a palabra con el texto plano
+          // (p. ej. la sección «Lee también» de los artículos migrados, SPEC-214); se sondea la primera línea de texto sin enlaces.
+          const rawLines = section.content.split("\n");
+          const firstLine =
+            toPlainText(section.content, { multiline: true })
+              .split("\n")
+              .find((line, i) => line.trim().length > 20 && !(rawLines[i] ?? "").includes("](")) ?? "";
           const probe = firstLine.replace(/\s+/g, " ").slice(0, 60);
           if (probe) expect(flat, `${article.slug}: ${section.title}`).toContain(probe);
         }

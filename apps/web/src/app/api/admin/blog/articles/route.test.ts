@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-const { authorizeMock, createMock, updateMock, getStoredStrictMock, getStaticArticlesMock } = vi.hoisted(() => ({
+const { authorizeMock, createMock, updateMock, getStoredStrictMock, getStaticArticlesMock, managedSlugs } = vi.hoisted(() => ({
+  managedSlugs: new Set<string>(),
   authorizeMock: vi.fn(),
   createMock: vi.fn(),
   updateMock: vi.fn(),
@@ -11,7 +12,12 @@ const { authorizeMock, createMock, updateMock, getStoredStrictMock, getStaticArt
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/security/blog-admin-auth", () => ({ authorizeBlogAdmin: authorizeMock }));
-vi.mock("@/lib/blog-articles", () => ({ getAllArticles: vi.fn(), getStaticArticles: getStaticArticlesMock }));
+vi.mock("@/lib/blog-articles", () => ({
+  getAllArticles: vi.fn(),
+  getStaticArticles: getStaticArticlesMock,
+  isManagedInRepository: (portal: string, slug: string) => managedSlugs.has(`${portal}/${slug}`),
+  REPOSITORY_MANAGED_MESSAGE: "Este artículo se gestiona en el repositorio",
+}));
 vi.mock("@ia-next/database", () => ({ prisma: {} }));
 // Las funciones puras del store (valores por defecto, markdown, estado) son las reales: la validación
 // de publicación (SEC-004b) las usa. Solo se sustituyen las que tocan la base de datos.
@@ -306,5 +312,83 @@ describe("GET /api/admin/blog/articles", () => {
     const response = await GET(new NextRequest("http://localhost/api/admin/blog/articles?includeCode=true"));
     expect(response.status).toBe(503);
     expect((await response.json()).error).toContain("desde PostgreSQL");
+  });
+});
+
+// SPEC-214: el repositorio manda. Un slug del registro de código no se edita, publica, reanuda ni crea desde el panel o la API.
+describe("artículos que se gestionan en el repositorio (SPEC-214)", () => {
+  const paused = { ...existingArticle, status: "PAUSED", source: "ADMIN" };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    managedSlugs.clear();
+    managedSlugs.add("ia/articulo-prueba");
+    authorizeMock.mockResolvedValue({ ok: true, via: "session" });
+    getStoredStrictMock.mockResolvedValue([paused]);
+    createMock.mockResolvedValue({ portal: "ia", slug: "otro" });
+  });
+
+  it("PATCH para reanudar, publicar o editar la fila de un slug del repositorio se rechaza con el motivo y no guarda", async () => {
+    for (const body of [{ status: "PUBLISHED" }, { title: "Un título nuevo para el artículo" }, { tags: ["a", "b", "c"] }]) {
+      const response = await PATCH(req("PATCH", body), ctx("abc123"));
+      expect(response.status).toBe(409);
+      const json = await response.json();
+      expect(json.error).toContain("se gestiona en el repositorio");
+      expect(json.code).toBe("repository_managed");
+    }
+    expect(updateMock).not.toHaveBeenCalled();
+  });
+
+  it("PATCH que renombra otro artículo al slug de uno del repositorio se rechaza", async () => {
+    getStoredStrictMock.mockResolvedValue([{ ...paused, id: "zzz", slug: "borrador-nuevo" }]);
+    const response = await PATCH(req("PATCH", { slug: "articulo-prueba" }), ctx("zzz"));
+    expect(response.status).toBe(409);
+    expect(updateMock).not.toHaveBeenCalled();
+  });
+
+  it("PATCH sobre un borrador que NO está en el repositorio sigue funcionando", async () => {
+    managedSlugs.clear();
+    updateMock.mockResolvedValue({ ...paused, title: "Un título nuevo para el artículo" });
+    const response = await PATCH(req("PATCH", { title: "Un título nuevo para el artículo" }), ctx("abc123"));
+    expect(response.status).toBe(200);
+    expect(updateMock).toHaveBeenCalled();
+  });
+
+  it("POST con el slug de un artículo del repositorio se rechaza (el POST hace upsert y lo pisaría)", async () => {
+    const response = await POST(req("POST", { ...validPost, slug: "articulo-prueba" }));
+    expect(response.status).toBe(409);
+    expect((await response.json()).error).toContain("se gestiona en el repositorio");
+    expect(createMock).not.toHaveBeenCalled();
+  });
+
+  it("POST sin slug lo deriva del título: si coincide con uno del repositorio también se rechaza", async () => {
+    managedSlugs.add("ia/un-articulo-de-prueba-para-la-api-de-administracion");
+    const response = await POST(req("POST", validPost));
+    expect(response.status).toBe(409);
+    expect(createMock).not.toHaveBeenCalled();
+  });
+
+  it("POST de un artículo nuevo sigue creando borradores", async () => {
+    const response = await POST(req("POST", { ...validPost, slug: "borrador-nuevo" }));
+    expect(response.status).toBe(201);
+    expect(createMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("GET oculta la fila de la base de datos tapada por el código y lista la versión del repositorio (source CODE)", async () => {
+    getStaticArticlesMock.mockReturnValue([{
+      ...validPost,
+      title: "Versión del repositorio",
+      slug: "articulo-prueba",
+      category: "Inteligencia Artificial",
+      date: "2025-02-01",
+      readTime: 2,
+      heroImage: "/images/code.png",
+      author: { name: "Autora", avatar: "/a.png", bio: "bio" },
+    }]);
+    const response = await GET(new NextRequest("http://localhost/api/admin/blog/articles?portal=ia&includeCode=true"));
+    const { articles } = await response.json();
+    const withSlug = articles.filter((article: { slug: string }) => article.slug === "articulo-prueba");
+    expect(withSlug).toHaveLength(1);
+    expect(withSlug[0]).toMatchObject({ source: "CODE", id: "code_ia_articulo-prueba", title: "Versión del repositorio" });
   });
 });
