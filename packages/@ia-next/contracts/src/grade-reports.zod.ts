@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+/** Máximo de puntos del corte: el módulo 1 del intersemestral 2026-4 vale 50; los cortes 1 y 2 valen 30 y el 3, 40. */
+export function gradeCutMax(period: string, cut: number) {
+  return period === "2026-4" ? 50 : cut === 3 ? 40 : 30;
+}
+
 const gradeSchema = z
   .object({
     activityId: z.string().min(1).max(90),
@@ -90,7 +95,7 @@ export const gradeBatchSchema = z
         total !== null &&
         (total === undefined ||
           total < 0 ||
-          total > (batch.cut === 3 ? 40 : 30))
+          total > gradeCutMax(batch.period, batch.cut))
       )
         ctx.addIssue({
           code: "custom",
