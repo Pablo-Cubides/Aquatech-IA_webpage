@@ -4,6 +4,13 @@ import { ARTICLE_REVIEW_GUIDES } from "@/lib/admin/article-review-guides";
 import { acceptAllReviewProposals } from "@/lib/admin/article-editing";
 import ArticleEditModal, { type EditableArticleRecord } from "./ArticleEditModal";
 
+// The agents guide is retired in production (SPEC-213 T021). These tests exercise the generic panel machinery with its
+// proposals, so here the guides are loaded without the `retired` flag. The retired behaviour has its own test file.
+vi.mock("@/lib/admin/article-review-guides", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/admin/article-review-guides")>();
+  return { ...original, ARTICLE_REVIEW_GUIDES: original.ARTICLE_REVIEW_GUIDES.map((guide) => ({ ...guide, retired: undefined })) };
+});
+
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 const wastewaterArticle = (body: string): EditableArticleRecord => ({
@@ -141,7 +148,10 @@ describe("ArticleEditModal", () => {
       content: { introduction: "Introducción", sections: bodies.map((body, index) => ({ id: `s-${index}`, title: index === 0 ? "Casos de uso" : "Aplicaciones", content: body, customMetadata: { keep: true } })) },
     });
     const echoFetch = (article: EditableArticleRecord) => vi.fn(async (_url: string, init: { body: string }) => ({ ok: true, json: async () => ({ article: { ...article, ...JSON.parse(init.body) } }) }));
-    const clickAcceptAll = () => fireEvent.click(screen.getByRole("button", { name: "Aceptar todas y guardar" }));
+    const clickPreview = () => fireEvent.click(screen.getByRole("button", { name: "Aceptar todas y guardar" }));
+    const saveButton = () => screen.queryByRole("button", { name: /^Guardar \d+ cambios?$/ });
+    // Two steps (T022): the first click only prepares and shows the preview; the save button does the PATCH.
+    const clickAcceptAll = () => { clickPreview(); const save = saveButton(); if (save) fireEvent.click(save); };
 
     it("applies every unique proposal and PATCHes once with no confirmation step, listing the skipped ones", async () => {
       const article = agentsArticle("Glean reportó 100 millones de acciones en su producto.");

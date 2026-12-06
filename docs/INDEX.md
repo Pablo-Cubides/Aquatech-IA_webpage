@@ -1,42 +1,36 @@
 # Documentation Index
 
-This index provides quick links to the project's main documentation and per-tool READMEs.
+Checked against the repository on 2026-12-06. Start with the README, then the developer guide.
 
-Core docs
+## Core
 
-- Master architecture & developer guide: `docs/MASTER_DOCUMENTATION.md`
-- Maintenance & runbook: `docs/MAINTENANCE.md`
-- Contribution guide: `CONTRIBUTING.md`
+- [README](../README.md): what the project is, local setup, quality commands.
+- [Developer guide](MASTER_DOCUMENTATION.md): setup, commands, tool inventory, the article admin panel, troubleshooting.
+- [Architecture](../ARCHITECTURE.md): apps and packages, data, auth, security, cache invalidation, CI and deploy, known gaps.
+- [Maintenance runbook](MAINTENANCE.md): routine tasks and common incidents.
+- [Contributing](../CONTRIBUTING.md) · [Agent instructions](../CLAUDE.md) · [Constitution](../.specify/memory/constitution.md)
 
-Portal tools (IA)
+## Decisions, requirements and contracts
 
-- Visor Difusion (Diffusion Visualizer): `apps/web/src/app/(portals)/ia/(marketing)/herramientas/visor-difusion/README.md`
-- Content Filtering: `apps/web/src/app/(portals)/ia/(marketing)/herramientas/filtrado-ia/README.md`
-- Decoding Parameters (LLM Playground): `apps/web/src/app/(portals)/ia/(marketing)/herramientas/parametros-decodificacion/README.md`
-- How LLMs Work: `apps/web/src/app/(portals)/ia/(marketing)/herramientas/como-funcionan-llm/README.md`
+- [ADRs](adr/README.md): why the system is built the way it is.
+- [Specs](../specs/README.md): one folder per feature (`spec.md`, `plan.md`, `tasks.md`).
+- [Contracts](contracts/README.md): OpenAPI and historical copies of the schemas; the canonical Zod schemas are in `packages/@ia-next/contracts`.
+- [Domain](domain/glossary.md) (glossary, personas, article-source census) · [Normativa](normativa/irca-alcance.md)
 
-IA — Author / Instructor tools
+## Operations notes
 
-- Aula Score (Instructor scoreboard): `apps/web/src/app/(portals)/ia/(marketing)/autor/herramientas/aula-score/README.md`
-- Consulta Nota (Grade importer/viewer): `apps/web/src/app/(portals)/ia/(marketing)/autor/herramientas/consulta-nota/README.md`
-- Academic Wheel (Question roulette): `apps/web/src/app/(portals)/ia/(marketing)/autor/herramientas/ruleta-academica/README.md`
+- [Tool usage measurement](medicion-uso-herramientas.md) · [JS budget per page](presupuesto-js.md) · [GBIF and WQP integration](GBIF_WQP_INTEGRATION.md)
 
-Environmental portal tools
+## Per-tool READMEs
 
-- Maps Viewer: `apps/web/src/app/(portals)/ambiental/(marketing)/herramientas/visor-mapas-ambientales/README.md`
-- Environmental Regulations Browser: `apps/web/src/app/(portals)/ambiental/(marketing)/herramientas/normas-ambientales/README.md`
-- Matrices Generator (EIA): `apps/web/src/app/(portals)/ambiental/(marketing)/herramientas/generador-matrices/README.md`
-- Correlation Analysis (Analytics): `apps/web/src/app/(portals)/ambiental/(marketing)/herramientas/analisis-correlaciones/README.md`
+Under `apps/web/src/app/(portals)/`:
 
-Shared packages
+- IA, public tools (`ia/(marketing)/herramientas/`): `visor-difusion`, `filtrado-ia`, `parametros-decodificacion`, `como-funcionan-llm`, `modelos-tendencia`.
+- IA, classroom tools (`ia/(marketing)/autor/herramientas/`): `consulta-nota`, `ruleta-academica`.
+- Ambiental (`ambiental/(marketing)/herramientas/`): `visor-mapas-ambientales`, `normas-ambientales`, `generador-matrices`, `analisis-correlaciones`, `indice-calidad-agua`, `indice-calidad-aire`.
 
-- Prisma client and DB utilities: `packages/@ia-next/database`
-- Shared UI components: `packages/@ia-next/ui`
-- Matrix generator library: `packages/@ia-next/matriz-generator`
+Each folder above has a `README.md`. aula-score, aquaquiz, proyectos-investigacion and papers-ia have none.
 
-How to use this index
+## Shared packages
 
-- From repository root open `docs/MASTER_DOCUMENTATION.md` for a full, developer-oriented guide.
-- Use the per-tool READMEs for file maps, local dev commands and contributing notes per tool.
-
-If you want a rendered docs site (MkDocs or Docusaurus), I can scaffold a static site generator and export these files into it.
+`packages/@ia-next/`: `contracts`, `database` (the only Prisma schema), `ui`, and the `eslint-config`, `prettier-config` and `typescript-config` packages.
