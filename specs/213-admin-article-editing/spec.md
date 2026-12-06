@@ -73,6 +73,8 @@ The existing ADMIN session owner reviewing and correcting dynamic articles from 
 
 - Indexing surfaces (T019): POST, PATCH and DELETE call one helper (`lib/services/blog-revalidation.ts`) that revalidates the portal blog index, the article page, `/md/{portal}/{slug}` (the rewrite destination of `/{portal}/blog/{slug}.md`, which is the path Next 16 tags), `/sitemap.xml`, `/llms.txt`, `/llms-full.txt` and `/admin/content`. PATCH revalidates both the stored and the updated location (slug or portal change). Each path is attempted on its own inside a try/catch, so a revalidation failure is logged and never turns a saved change into an error response.
 
+- Sitemap as a route handler (T020): in production (Vercel) `sitemap.ts` — a metadata route answered with `Cache-Control: public, max-age=0, must-revalidate` — stayed a static deployment file (`X-Vercel-Cache: HIT`, Age > 3600) that neither `revalidate = 3600` nor `revalidatePath("/sitemap.xml")` regenerated, while `llms.txt`, `llms-full.txt` and `/md/…` (route handlers with an explicit `s-maxage` Cache-Control) did. `/sitemap.xml` is therefore a route handler with the same pattern; the build tags it `_N_T_/sitemap.xml`, exactly the path T019 revalidates. The XML keeps the format Next generated (loc, ISO lastmod, changefreq, priority).
+
 ### US-003: Report storage truthfully
 - The admin list obtains dynamic article records from PostgreSQL through `@ia-next/database`.
 - A list or save database failure returns a visible error and does not fall back to disk or report a successful persistent update.
@@ -94,5 +96,6 @@ The existing ADMIN session owner reviewing and correcting dynamic articles from 
 - State-panel tests (T017): opening shows pending vs already-applied (folded, closed), a corrected record shows «Nada pendiente» with the button disabled, ambiguous proposals stay in the visible pending list; guide-introduction tests cover the exact final text, the introduction-only scope, ambiguity and the second pass.
 - Tags tests (T018): normalization, patch with only `tags`, invalid lists blocked in the client, the PATCH route (publish rejected with 2 tags, tags saved, resume accepted afterwards) and the contract explanation.
 - Revalidation tests (T019): paths revalidated when publishing (POST), resuming, pausing, editing, changing the slug and deleting; the `.md` is invalidated by its destination path; nothing is revalidated when the save fails; a throwing `revalidatePath` leaves POST 201, PATCH 200 and DELETE 200, and one failing path does not skip the rest.
+- Sitemap tests (T020): the handler is static with `revalidate = 3600` and an `s-maxage` Cache-Control, the XML escapes `loc` and prints ISO `lastmod`, `app/sitemap.ts` must not exist, and each revalidated indexing path maps to a route handler folder.
 - API tests cover strict database failure behavior, reject CODE article edits and return CODE articles for `includeCode=true`.
 - Run the full web test suite, typecheck and lint. Do not claim production persistence was verified unless the authorized server/database path is reachable; do not change production content from this implementation.

@@ -19,5 +19,6 @@
 - [x] T017 — Show pending state on open (`describeGuideState`): «Nada pendiente»/«Pendientes: K», disabled button, folded «Ya aplicadas (N)» block; add `guide-intro-fenomeno` for the guide introduction.
 - [x] T018 — Edit tags in the editor (`tags` in the PATCH, client-validated) and explain/route to the editor when publishing fails by the 3-tag contract; the contract is unchanged.
 - [x] T019 — Revalidate the indexing surfaces (`/sitemap.xml`, `/llms.txt`, `/llms-full.txt`, `/md/{portal}/{slug}`) together with the article page and blog index on every create, edit, pause, resume and delete; the previous slug/portal is revalidated too; a failed revalidation never fails the save.
+- [x] T020 — `/sitemap.xml` is served by a route handler (`app/sitemap.xml/route.ts`, static + `revalidate = 3600` + `s-maxage`) instead of `sitemap.ts`, so `revalidatePath("/sitemap.xml")` and the hourly revalidation actually regenerate it in production; the entries live in `lib/seo/sitemap-entries.ts`.
 
 > Keep the spec in `implementing` until the change is reviewed and merged; production articles are not modified by this implementation.
