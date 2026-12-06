@@ -16,6 +16,8 @@
  * se revisaron ambas diferencias y se comprobó que el resto del corpus y plain-text.ts no cambiaron desde ddd98a8.
  * Recalculado el 2026-12-06 por cambio de CONTENIDO (SPEC-214: 14 artículos migrados de PostgreSQL entran en el registro de código);
  * plain-text.ts sin cambios: lo único que cambia es que el corpus de artículos de código tiene 14 artículos más.
+ * Recalculado el 2026-12-06 por cambio de CONTENIDO (RIGOR-004 / RED-003: correcciones en 4 artículos: aguas residuales,
+ * guía de implementación, agentes para negocios y consumo de agua); sobre main d1442c8; plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -23,7 +25,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "9735fa1a7809410b21515ad60826ff57b4fa10a3746e1b4490b45534dbb7edb3";
+const EXPECTED_SHA256 = "41f8da88b7d6569ce4bef4d00328ebdce1e57ade72f42da75a564212a5ae7509";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
