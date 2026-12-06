@@ -306,7 +306,8 @@ export default async function BlogArticlePage({ params }: PageProps) {
             {/* Contenido principal */}
             <div className="prose prose-lg max-w-none ">
               {/* Introducción con optimización GEO */}
-              <p 
+              {/* <div>, no <p>: el renderizador puede emitir <h3>, <ul>, <table> y <pre>, que un <p> cerraría solo. */}
+              <div
                 className="text-xl leading-relaxed text-gray-800 mb-8 font-medium"
                 data-geo-summary="true"
                 dangerouslySetInnerHTML={{ __html: renderSafeRichText(article.content.introduction, "text-[#0D161C]") }}
