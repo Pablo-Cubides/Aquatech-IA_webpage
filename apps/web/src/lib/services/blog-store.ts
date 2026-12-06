@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import type { BlogArticle } from "@/lib/blog-articles";
 import { reportDegradation } from "@/lib/observability/degradation";
+import { readTimeFromContent } from "@/lib/article-metrics";
 import {
   prisma,
   type BlogPost,
@@ -316,21 +317,13 @@ export function slugify(text: string): string {
     .replace(/-+/g, "-");
 }
 
-// Minutos de lectura = ceil(palabras / 200), la misma regla de .specify/scripts/lint-content.mjs.
+// Minutos de lectura = ceil(palabras / 200), la misma regla de .specify/scripts/lint-content.mjs y de lib/article-metrics.ts.
 export function estimateReadTime(content: {
   introduction?: string;
   sections?: Array<{ title?: string; content?: string }>;
   conclusion?: string;
 }): number {
-  const text = [
-    content.introduction,
-    ...(content.sections ?? []).flatMap((s) => [s.title, s.content]),
-    content.conclusion,
-  ]
-    .filter((t): t is string => typeof t === "string")
-    .join(" ");
-  const words = text.split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / 200));
+  return readTimeFromContent(content);
 }
 
 export interface CreateArticleInput {

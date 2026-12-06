@@ -68,6 +68,13 @@ describe("renderSafeRichText: tablas en móvil", () => {
     expect(html).toMatch(/<td class="[^"]*\[overflow-wrap:normal\]/);
   });
 
+  it("con tres o más columnas añade la pista «Desliza →» solo para pantallas estrechas; con dos no", () => {
+    const wide = renderSafeRichText("| A | B | C |\n| --- | --- | --- |\n| 1 | 2 | 3 |", "");
+    expect(wide).toContain("Desliza → para ver más columnas");
+    expect(wide).toMatch(/<p aria-hidden="true"[^>]*md:hidden/);
+    expect(renderSafeRichText("| A | B |\n| --- | --- |\n| 1 | 2 |", "")).not.toContain("Desliza");
+  });
+
   it("el texto del <th> es claro sobre su fondo oscuro, sin heredar el gris de la prosa", () => {
     expect(html).toMatch(/<th class="[^"]*bg-slate-800[^"]*text-slate-100/);
   });

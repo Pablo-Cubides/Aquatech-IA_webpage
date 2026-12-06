@@ -3,6 +3,7 @@
 
 import type { BlogArticle as ContractBlogArticle } from "@ia-next/contracts";
 import { isRetiredArticle } from "./retired-articles.mjs";
+import { readTimeFromContent } from "./article-metrics";
 import { NEW_IA_ARTICLES_V2, NEW_AMBIENTAL_ARTICLES_V2 } from "./articles";
 import {
   getStoredArticles,
@@ -59,6 +60,17 @@ export function findStaticSlugCollisions(portal: "ia" | "ambiental"): string[] {
 
 type Portal = "ia" | "ambiental";
 
+/**
+ * UNA política para el tiempo de lectura (AUD-001): se deriva del contenido al leer, nunca de un número guardado que se
+ * desfasa cuando Redacción recorta el texto (14 de 26 artículos mostraban más del doble de lo real). Vale igual para los
+ * de código y para los de la base de datos; el valor guardado queda solo como respaldo si el contenido no es legible.
+ */
+function withRealReadTime<T extends { content: unknown; readTime: number }>(article: T): T {
+  const content = article.content;
+  if (!content || typeof content !== "object") return article;
+  return { ...article, readTime: readTimeFromContent(content as Parameters<typeof readTimeFromContent>[0]) };
+}
+
 /** Visible para el publico: ya publicado (no futuro) y con estado PUBLISHED o SCHEDULED vencido. */
 function isPubliclyVisible(article: { status?: string; publishedAt: string }, now = Date.now()): boolean {
   if (new Date(article.publishedAt).getTime() > now) return false;
@@ -69,7 +81,7 @@ function isPubliclyVisible(article: { status?: string; publishedAt: string }, no
 function staticArticlesFor(portal: Portal): BlogArticle[] {
   return Object.values(getStaticArticleMap(portal))
     .filter((a) => !isRetiredArticle(portal, a.slug))
-    .map((a) => ({
+    .map((a) => withRealReadTime({
       ...a,
       portal,
       status: "PUBLISHED" as const,
@@ -89,9 +101,12 @@ export function getStaticArticles(portal: Portal): BlogArticle[] {
  */
 function composeArticles(portal: Portal, stored: StoredBlogArticle[], includeUnpublished: boolean): BlogArticle[] {
   const dynamicArticles = stored.filter((a) => a.portal === portal);
+  // Un slug retirado (301/308 a otra página) nunca se sirve al público, sea cual sea su estado en la base de datos: si
+  // alguien lo publica o reanuda, sitemap, llms.txt, llms-full.txt y .md siguen sin listarlo. El panel (includeUnpublished)
+  // sí lo ve, para poder pausarlo o borrarlo.
   const filteredDynamic = includeUnpublished
-    ? dynamicArticles
-    : dynamicArticles.filter((a) => isPubliclyVisible(a));
+    ? dynamicArticles.map(withRealReadTime)
+    : dynamicArticles.filter((a) => isPubliclyVisible(a) && !isRetiredArticle(portal, a.slug)).map(withRealReadTime);
   const dynamicSlugs = new Set(filteredDynamic.map((a) => a.slug));
   const nonOverriddenStatic = staticArticlesFor(portal).filter((a) => !dynamicSlugs.has(a.slug));
   // Orden: fecha descendente. DESEMPATE: Array.prototype.sort es estable (ES2019), así que a igual
@@ -110,8 +125,9 @@ function pickStored(
 ): StoredBlogArticle | null {
   const match = stored.find((a) => a.portal === portal && a.slug === slug);
   if (!match) return null;
-  if (includeUnpublished) return match;
-  return isPubliclyVisible(match) ? match : null;
+  if (includeUnpublished) return withRealReadTime(match);
+  if (isRetiredArticle(portal, slug)) return null;
+  return isPubliclyVisible(match) ? withRealReadTime(match) : null;
 }
 
 // Helper function to get article by slug and portal
@@ -130,7 +146,8 @@ export async function getArticle(
   }
 
   if (isRetiredArticle(portal, slug)) return null;
-  return getStaticArticleMap(portal)[slug] || null;
+  const found = getStaticArticleMap(portal)[slug];
+  return found ? withRealReadTime(found) : null;
 }
 
 // Synchronous version for fallback
@@ -149,7 +166,8 @@ export function getArticleSync(
   }
 
   if (isRetiredArticle(portal, slug)) return null;
-  return getStaticArticleMap(portal)[slug] || null;
+  const found = getStaticArticleMap(portal)[slug];
+  return found ? withRealReadTime(found) : null;
 }
 
 // Helper function to get all articles from a portal. TOLERANTE: si la base falla degrada a

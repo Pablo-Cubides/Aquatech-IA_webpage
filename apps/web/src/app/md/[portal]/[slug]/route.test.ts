@@ -40,6 +40,13 @@ describe("/<portal>/blog/<slug>.md", () => {
     expect(thrown).toBeInstanceOf(Error);
   });
 
+  it("un slug retirado responde 410 aunque la base de datos lo tenga publicado", async () => {
+    getArticlesForIndexing.mockResolvedValue([article("como-implementar-ia-en-una-empresa")]);
+    const res = await GET(new Request("http://x"), { params: Promise.resolve({ portal: "ia", slug: "como-implementar-ia-en-una-empresa" }) });
+    expect(res.status).toBe(410);
+    expect(await res.text()).not.toContain("Titulo");
+  });
+
   it("responde Markdown limpio con canonical por cabecera Link", async () => {
     getArticlesForIndexing.mockResolvedValue([article("a")]);
     const res = await GET(new Request("http://x"), { params: Promise.resolve({ portal: "ia", slug: "a" }) });

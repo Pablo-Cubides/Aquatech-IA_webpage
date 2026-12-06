@@ -9,6 +9,7 @@ import { extractFaqs, generateArticleSchema, generateBreadcrumbSchema, generateF
 import { fitTitle } from "@/lib/seo-title";
 import { realModifiedDate, toSchemaDateTime } from "@/lib/seo/article-dates";
 import { renderSafeRichText } from "@/lib/security/safe-rich-text";
+import { categoryLabel } from "@/lib/blog-categories";
 import { SITE_URL, TWITTER_HANDLE } from "@/lib/site-config";
 import { AuthoritativeReferences } from "@/components/seo/AuthoritativeReferences";
 
@@ -174,7 +175,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                   <span>›</span>
                 </li>
                 <li className="text-[#00EFFF] font-medium">
-                  {article.category}
+                  {categoryLabel("ia", article.category)}
                 </li>
               </ol>
             </nav>
@@ -182,7 +183,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
             {/* Meta + Título */}
             <div className="mb-8">
               <span className="inline-block bg-[#00EFFF] text-[#10111A] text-sm font-semibold px-3 py-1 rounded-full mb-4">
-                {article.category}
+                {categoryLabel("ia", article.category)}
               </span>
               <h1
                 className="text-4xl md:text-5xl font-bold mb-6 text-white leading-tight"

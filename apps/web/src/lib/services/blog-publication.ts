@@ -23,6 +23,7 @@ import {
   type CreateArticleInput,
   type StoredBlogArticle,
 } from "@/lib/services/blog-store";
+import { RETIRED_ARTICLES, isRetiredArticle } from "@/lib/retired-articles.mjs";
 
 export const PUBLISHING_STATUSES: ReadonlySet<BlogArticleStatus> = new Set(["PUBLISHED", "SCHEDULED"]);
 
@@ -30,6 +31,16 @@ export type PublicationCheck = { ok: true } | { ok: false; issues: string[] };
 
 function describe(path: PropertyKey[], message: string): string {
   return `${path.map(String).join(".") || "(raíz)"}: ${message}`;
+}
+
+/**
+ * Un slug retirado (redirige a otra página) no puede publicarse ni reanudarse: sitemap, llms.txt y .md ya lo excluyen
+ * siempre, y publicarlo daría la falsa impresión de que está en línea.
+ */
+function retiredIssue(portal: string, slug: string): string | null {
+  if (!isRetiredArticle(portal, slug)) return null;
+  const to = RETIRED_ARTICLES.find((entry) => entry.portal === portal && entry.slug === slug)?.to;
+  return `slug: «${slug}» es un artículo retirado${to ? ` (redirige a ${to})` : ""}; no se puede publicar ni reanudar. Déjalo pausado o bórralo.`;
 }
 
 /** Cuerpo del 400 cuando el artículo no cumple el contrato de publicación. */
@@ -51,6 +62,9 @@ export function checkCreateForPublication(input: CreateArticleInput, now: Date =
   const publishedDate = input.publishedAt ? new Date(input.publishedAt) : now;
   const status = resolveFinalStatus(input.status, publishedDate, now);
   if (!PUBLISHING_STATUSES.has(status)) return { ok: true };
+
+  const retired = retiredIssue(input.portal, input.slug?.trim() ? slugify(input.slug) : slugify(input.title));
+  if (retired) return { ok: false, issues: [retired] };
 
   const defaults = articleDefaultsFor(input.portal);
   const content = typeof input.content === "string" ? parseMarkdownToSections(input.content) : input.content;
@@ -129,6 +143,10 @@ export function checkPatchForPublication(existing: StoredBlogArticle, patch: Pat
   if (!PUBLISHING_STATUSES.has(resultingStatus)) return { ok: true };
 
   const publishing = patch.status !== undefined && !PUBLISHING_STATUSES.has(existing.status);
+
+  // Publicar o reanudar un slug retirado se rechaza; editar uno que ya estaba visible no cambia su estado y no se bloquea.
+  const retired = publishing || patch.slug !== undefined ? retiredIssue(existing.portal, patch.slug ?? existing.slug) : null;
+  if (retired) return { ok: false, issues: [retired] };
 
   const merged = {
     slug: patch.slug ?? existing.slug,

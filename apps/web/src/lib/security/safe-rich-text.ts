@@ -185,7 +185,9 @@ export function renderSafeRichText(input: string, strongClass: string): string {
           return `<tr>${cells.map((cell) => `<td class="${TD_CLASS}">${renderInline(cell)}</td>`).join("")}</tr>`;
         })
         .join("")}</tbody>`;
-      output.push(stashBlock(`<div class="${TABLE_WRAPPER_CLASS}"><table class="${TABLE_CLASS}">${head}${body}</table></div>`));
+      // Con tres o más columnas la tabla puede desbordar en móvil: una pista (solo en pantallas estrechas) avisa de que se desliza.
+      const swipeHint = columns >= 3 ? `<p aria-hidden="true" class="mb-1 mt-4 text-xs opacity-70 md:hidden">Desliza → para ver más columnas</p>` : "";
+      output.push(stashBlock(`${swipeHint}<div class="${TABLE_WRAPPER_CLASS}"><table class="${TABLE_CLASS}">${head}${body}</table></div>`));
       i = j - 1;
     } else {
       output.push(header);

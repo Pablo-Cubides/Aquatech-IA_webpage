@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getArticlesForIndexing } from "@/lib/articles-for-indexing";
 import { articleUrl, renderArticle } from "@/lib/seo/llms";
 import { SITE_URL } from "@/lib/site-config";
+import { isRetiredArticle } from "@/lib/retired-articles.mjs";
 
 type Portal = "ia" | "ambiental";
 const PORTALS: Portal[] = ["ia", "ambiental"];
@@ -21,6 +22,9 @@ export async function generateStaticParams() {
 export async function GET(_request: Request, { params }: { params: Promise<{ portal: string; slug: string }> }) {
   const { portal, slug } = await params;
   if (!PORTALS.includes(portal as Portal)) return new NextResponse("Not found", { status: 404 });
+  // Un slug retirado (la página responde con redirección permanente) tampoco entrega su Markdown viejo: 410 Gone, sea
+  // cual sea su estado en la base de datos.
+  if (isRetiredArticle(portal, slug)) return new NextResponse("Gone", { status: 410, headers: { "Cache-Control": "public, max-age=3600, s-maxage=3600" } });
   const articles = await getArticlesForIndexing(portal as Portal);
   const article = articles.find((item) => item.slug === slug);
   if (!article) return new NextResponse("Not found", { status: 404 });
