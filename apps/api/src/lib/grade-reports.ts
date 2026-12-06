@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { Prisma, PrismaClient } from "@ia-next/database";
 import {
   gradeBatchSchema,
+  gradeCutMax,
   studentGradeReportSchema,
   type StudentGradeReport,
 } from "@ia-next/contracts";
@@ -31,7 +32,7 @@ export function prepareGradeReports(input: unknown) {
         countsTowardAggregate: g.countsTowardAggregate !== false,
       })),
       cutTotal: student.cuts[String(batch.cut)],
-      cutMax: batch.cut === 3 ? 40 : 30,
+      cutMax: gradeCutMax(batch.period, batch.cut),
     };
     return {
       period: batch.period,
