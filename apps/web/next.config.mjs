@@ -75,6 +75,13 @@ const nextConfig = {
           source: "/:portal(ia|ambiental)/blog/:slug.md",
           destination: "/md/:portal/:slug",
         },
+        {
+          // SPEC-213 T020: el sitemap vive fuera de la ruta /sitemap.xml porque en Vercel esa ruta se servia como archivo
+          // estatico del despliegue (sin regenerarse) fuera cual fuera quien la declarase. El handler esta en
+          // app/seo/sitemap/route.ts; la URL publica no cambia.
+          source: "/sitemap.xml",
+          destination: "/seo/sitemap",
+        },
       ],
     };
   },

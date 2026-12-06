@@ -65,7 +65,8 @@ const stored = {
 const revalidated = () => revalidateMock.mock.calls.map(([path]) => path as string);
 
 /** Las superficies de indexación que dependen de qué artículos están visibles. */
-const INDEXING = ["/sitemap.xml", "/llms.txt", "/llms-full.txt"];
+// El sitemap se revalida por el destino del rewrite /sitemap.xml -> /seo/sitemap.
+const INDEXING = ["/seo/sitemap", "/llms.txt", "/llms-full.txt"];
 
 describe("revalidación al cambiar un artículo dinámico (SPEC-213 T019)", () => {
   beforeEach(() => {
