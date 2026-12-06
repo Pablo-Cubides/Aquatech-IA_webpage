@@ -262,6 +262,16 @@ export function getCategoryBySlug(
 }
 
 /**
+ * Etiqueta legible de la categoría de un artículo. Algunos artículos (los de la API) guardan el SLUG de la categoría
+ * SEO («fundamentos-inteligencia-artificial»): para personas y máquinas se muestra su nombre; un texto que no es un slug
+ * conocido (el caso de los artículos de código) se deja tal cual.
+ */
+export function categoryLabel(portal: "ia" | "ambiental", category: string): string {
+  const match = getCategoryBySlug(portal, category.trim());
+  return match ? match.displayName : category;
+}
+
+/**
  * Obtiene categorías por fase
  */
 export function getCategoriesByPhase(

@@ -1,3 +1,4 @@
+import { countArticleWords } from "@/lib/article-metrics";
 import { toPlainText } from "@/lib/text/plain-text";
 import { realModifiedDate, toSchemaDateTime } from "@/lib/seo/article-dates";
 import { BlogArticle, getAllArticles } from "./blog-articles";
@@ -152,7 +153,7 @@ export function generateArticleSchema(
     },
     articleSection: article.category,
     keywords: article.tags.join(", "),
-    wordCount: Math.round(article.readTime * 200), // Estimación basada en tiempo de lectura
+    wordCount: countArticleWords(article.content), // palabras reales del texto, no readTime × 200
     // VIS-005: `citation` solo desde las referencias reales del artículo; sin ellas no se emite.
     ...(article.references?.length
       ? {

@@ -7,6 +7,7 @@
  */
 
 import { type BlogArticle } from "@/lib/blog-articles";
+import { categoryLabel } from "@/lib/blog-categories";
 import { getArticlesForIndexing } from "@/lib/articles-for-indexing";
 import { guidesData } from "@/lib/guides-data";
 import { getToolsByPortal } from "@/lib/services/tools-registry";
@@ -65,7 +66,7 @@ export function renderArticle(article: BlogArticle, portal: Portal, baseUrl: str
     `- URL canónica: ${articleUrl(baseUrl, portal, article.slug)}`,
     `- Versión Markdown: ${articleMarkdownUrl(baseUrl, portal, article.slug)}`,
     `- Portal: ${PORTAL_NAME[portal]}`,
-    `- Categoría: ${toPlainText(article.category)}`,
+    `- Categoría: ${toPlainText(categoryLabel(portal, article.category))}`,
     `- Autor: ${toPlainText(article.author.name)}`,
     `- Publicado: ${published}`,
     ...(updated ? [`- Actualizado: ${updated}`] : []),
