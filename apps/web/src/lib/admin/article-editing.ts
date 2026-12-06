@@ -82,55 +82,133 @@ function hasTerm(text: string, terms: string[]): boolean {
   const normalized = normalize(text);
   return terms.some((term) => normalized.includes(normalize(term)));
 }
+const WORD_CHAR = /[\p{L}\p{N}]/u;
+/**
+ * Cues found as WHOLE words (no substrings): «acciones» must not match «transacciones». A cue that starts or ends with a
+ * letter or digit needs a non-letter, non-digit neighbour on that side; one that ends in «%» or «)» does not.
+ */
+function countWholeWordTerms(text: string, terms: readonly string[]): number {
+  const haystack = normalize(text);
+  let found = 0;
+  for (const raw of terms) {
+    const needle = normalize(raw).trim();
+    if (!needle) continue;
+    const startsWord = WORD_CHAR.test(needle[0]);
+    const endsWord = WORD_CHAR.test(needle[needle.length - 1]);
+    for (let index = haystack.indexOf(needle); index !== -1; index = haystack.indexOf(needle, index + 1)) {
+      if (startsWord && WORD_CHAR.test(haystack[index - 1] ?? "")) continue;
+      if (endsWord && WORD_CHAR.test(haystack[index + needle.length] ?? "")) continue;
+      found += 1;
+      break;
+    }
+  }
+  return found;
+}
+function hasWord(text: string, terms: readonly string[]): boolean {
+  return countWholeWordTerms(text, terms) > 0;
+}
+/**
+ * A proposal that lists several cues needs at least two of them in the same fragment: a single generic word («MCP»,
+ * «gobernanza») is not evidence that a passage is the claim being corrected.
+ */
+function meetsCues(text: string, terms: readonly string[]): boolean {
+  return countWholeWordTerms(text, terms) >= (terms.length >= 2 ? 2 : 1);
+}
+const HEADING_LINE = /^[ \t]{0,3}(#{1,6}[ \t]+)(\S.*)$/;
+/**
+ * Splits a Markdown string into candidate blocks: paragraphs separated by blank lines, and, inside one of them, every
+ * `#` heading line is its OWN heading candidate. A heading glued to its paragraph by a single line break
+ * («### Fase 2: ...» + the paragraph) is therefore never part of a sentence that a proposal replaces or removes.
+ */
 function splitBlocks(text: string, path: string, scope: string): CandidateSpan[] {
   const parts = text.split(/(\n\s*\n+)/);
   const out: CandidateSpan[] = [];
   let offset = 0;
   let headingScope = path ? scope : "markdown introduction";
   let firstHeading = true;
+  const pushBody = (start: number, end: number) => {
+    const raw = text.slice(start, end);
+    const leading = raw.length - raw.trimStart().length;
+    const body = raw.trim();
+    if (!body) return;
+    out.push({ id: `${path}:${start + leading}:${body}`, path, text: body, scope: headingScope, heading: false, offset: start + leading });
+  };
   for (let index = 0; index < parts.length; index += 2) {
     const raw = parts[index];
-    const leading = raw.length - raw.trimStart().length;
-    const block = raw.trim();
-    if (block) {
-      const start = offset + leading;
-      const match = block.match(/^(#{1,6}\s+)(.+)$/);
-      if (match) {
-        headingScope = !path && firstHeading && match[1].length === 1
-          ? `markdown introduction ${match[2]}`
-          : `${scope} ${match[2]}`;
+    const blockStart = offset + (raw.length - raw.trimStart().length);
+    if (raw.trim()) {
+      let bodyStart = -1;
+      let cursor = offset;
+      for (const line of raw.split("\n")) {
+        const lineStart = cursor;
+        cursor += line.length + 1;
+        const match = line.match(HEADING_LINE);
+        if (match) {
+          if (bodyStart !== -1) { pushBody(bodyStart, lineStart); bodyStart = -1; }
+          const headingText = line.trim();
+          const start = lineStart + (line.length - line.trimStart().length);
+          headingScope = !path && firstHeading && match[1].trim().length === 1
+            ? `markdown introduction ${match[2]}`
+            : `${scope} ${match[2]}`;
+          out.push({ id: `${path}:${start}:${headingText}`, path, text: headingText, scope: headingScope, heading: true, offset: start });
+        } else if (bodyStart === -1 && line.trim()) {
+          bodyStart = lineStart;
+        }
         firstHeading = false;
-        out.push({ id: `${path}:${start}:${block}`, path, text: block, scope: headingScope, heading: true, offset: start });
-      } else {
-        firstHeading = false;
-        out.push({ id: `${path}:${start}:${block}`, path, text: block, scope: headingScope, heading: false, offset: start });
       }
+      if (bodyStart !== -1) pushBody(bodyStart, offset + raw.length);
     }
+    void blockStart;
     offset += raw.length + (parts[index + 1]?.length ?? 0);
   }
   return out;
 }
-function splitSentences(candidate: CandidateSpan): { sentences: CandidateSpan[]; hasBoundary: boolean } {
-  const sentenceEnd = /[.!?](?:["'”’)\]}*_~]*)?(?=\s|$)/gu;
-  const sentences: CandidateSpan[] = [];
-  let start = 0;
-  let hasBoundary = false;
-  for (const match of candidate.text.matchAll(sentenceEnd)) {
-    const end = (match.index ?? 0) + match[0].length;
-    const raw = candidate.text.slice(start, end);
-    const leading = raw.length - raw.trimStart().length;
-    const text = raw.trim();
-    if (text) {
-      sentences.push({ ...candidate, id: `${candidate.id}:sentence:${start + leading}`, text, offset: candidate.offset + start + leading });
-    }
-    start = end;
-    while (/\s/.test(candidate.text[start] ?? "")) start += 1;
-    hasBoundary = true;
+const SENTENCE_END = /[.!?](?:["'”’)\]}*_~]*)?(?=\s|$)/gu;
+/**
+ * The line breaks that really separate units: a list item starts a unit, and so does any line that follows one that
+ * ended a sentence or a lead-in («:»). A break inside a wrapped paragraph is not a boundary.
+ */
+function logicalLines(text: string): Array<{ start: number; end: number }> {
+  const out: Array<{ start: number; end: number }> = [];
+  let position = 0;
+  for (const piece of text.split("\n")) {
+    const line = { start: position, end: position + piece.length };
+    position += piece.length + 1;
+    if (!piece.trim()) continue;
+    const previous = out[out.length - 1];
+    const startsItem = LIST_MARKER.test(piece.trimStart());
+    const previousText = previous ? text.slice(previous.start, previous.end).trimEnd() : "";
+    // A heading line never merges with the line after it (nor the other way round), even without final punctuation.
+    const boundary = !previous || startsItem || HEADING_LINE.test(piece.trim()) || HEADING_LINE.test(previousText.trim()) || /[.!?:;…]["'”’)\]}*_~]*$/u.test(previousText);
+    if (boundary) out.push(line);
+    else previous.end = line.end;
   }
-  const tail = candidate.text.slice(start);
-  const leading = tail.length - tail.trimStart().length;
-  const text = tail.trim();
-  if (text) sentences.push({ ...candidate, id: `${candidate.id}:sentence:${start + leading}`, text, offset: candidate.offset + start + leading });
+  return out;
+}
+function splitSentences(candidate: CandidateSpan): { sentences: CandidateSpan[]; hasBoundary: boolean } {
+  const sentences: CandidateSpan[] = [];
+  const lines = logicalLines(candidate.text);
+  let hasBoundary = lines.length > 1;
+  for (const line of lines) {
+    const content = candidate.text.slice(line.start, line.end);
+    const push = (from: number, to: number) => {
+      const raw = content.slice(from, to);
+      const leading = raw.length - raw.trimStart().length;
+      const text = raw.trim();
+      if (!text) return;
+      const at = line.start + from + leading;
+      sentences.push({ ...candidate, id: `${candidate.id}:sentence:${at}`, text, offset: candidate.offset + at });
+    };
+    let start = 0;
+    for (const match of content.matchAll(SENTENCE_END)) {
+      const end = (match.index ?? 0) + match[0].length;
+      push(start, end);
+      start = end;
+      while (/\s/.test(content[start] ?? "")) start += 1;
+      hasBoundary = true;
+    }
+    push(start, content.length);
+  }
   return { sentences, hasBoundary };
 }
 function collectCandidates(value: unknown, location: string): CandidateSpan[] {
@@ -191,11 +269,18 @@ const QUESTION_LEAD = /^(?:\*\*|__)?¿[^?]*\?(?:\*\*|__)?(?:[ \t]*\r?\n[ \t]*|[ 
 function unsafeCandidate(candidate: CandidateSpan): CandidateSpan {
   return { ...candidate, id: `${candidate.id}:unsafe-boundary`, safeToApply: false };
 }
-// A replacement must not swallow the bullet/quote marker that precedes a sentence.
+// A bold label at the start of a list item («* **Etiqueta:** texto»), with the colon inside or right after the bold.
+const ITEM_LABEL = /^(?:\*\*|__)(?:(?!\*\*|__)[^\n])+?:(?:\*\*|__)[ \t]*|^(?:\*\*|__)(?:(?!\*\*|__)[^\n])+?(?:\*\*|__):[ \t]*/;
+// A replacement must not swallow the bullet/quote marker that precedes a sentence, nor the bold label of the item.
 function withoutListMarker(sentence: CandidateSpan): CandidateSpan {
-  const marker = sentence.text.match(LIST_MARKER)?.[0];
-  if (!marker || marker.length >= sentence.text.length) return sentence;
-  return { ...sentence, text: sentence.text.slice(marker.length), offset: sentence.offset + marker.length };
+  let text = sentence.text;
+  let offset = sentence.offset;
+  const strip = (length: number) => { text = text.slice(length); offset += length; };
+  const marker = text.match(LIST_MARKER)?.[0];
+  if (marker && marker.length < text.length) strip(marker.length);
+  const label = text.match(ITEM_LABEL)?.[0];
+  if (label && label.length < text.length) strip(label.length);
+  return text === sentence.text ? sentence : { ...sentence, text, offset };
 }
 // FAQ replacements keep the original question: only the answer is bound.
 function faqAnswerOnly(candidate: CandidateSpan): CandidateSpan[] {
@@ -225,15 +310,17 @@ function replacementFor(proposal: ArticleReviewChange, candidate: ArticleReviewC
 }
 
 function specializeCandidate(candidate: CandidateSpan, proposal: ArticleReviewChange): CandidateSpan[] {
+  // A `#` line inside a Markdown body is structure, not text: only a proposal aimed at a heading (location «….heading») may bind it.
+  if (candidate.heading && !/\.(title|heading)$/i.test(candidate.path) && !proposal.location.endsWith(".heading")) return [];
   const sentenceLevel = proposal.granularity !== "paragraph";
   if (proposal.intent === "remove" && sentenceLevel) {
     const { sentences, hasBoundary } = splitSentences(candidate);
-    const matching = sentences.filter((sentence) => hasTerm(sentence.text, proposal.matchTerms ?? []));
+    const matching = sentences.filter((sentence) => !sentence.heading && meetsCues(sentence.text, proposal.matchTerms ?? []));
     if (!hasBoundary) return [unsafeCandidate(candidate)];
     return matching;
   }
   if (proposal.location.endsWith(".definition")) {
-    return [...candidate.text.matchAll(/\([^()]*\)/g)].filter((match) => hasTerm(match[0], proposal.matchTerms ?? [])).map((match) => ({
+    return [...candidate.text.matchAll(/\([^()]*\)/g)].filter((match) => hasWord(match[0], proposal.matchTerms ?? [])).map((match) => ({
       ...candidate,
       id: `${candidate.id}:paren:${match.index}`,
       text: match[0],
@@ -264,7 +351,7 @@ function specializeCandidate(candidate: CandidateSpan, proposal: ArticleReviewCh
     if (!bindsSentence || base.heading || base.safeToApply === false) return [base];
     const { sentences, hasBoundary } = splitSentences(base);
     if (!hasBoundary) return [unsafeCandidate(base)];
-    return sentences.filter((sentence) => hasTerm(sentence.text, proposal.matchTerms ?? [])).map(withoutListMarker);
+    return sentences.filter((sentence) => meetsCues(sentence.text, proposal.matchTerms ?? [])).map(withoutListMarker);
   });
 }
 
@@ -278,8 +365,8 @@ export function findArticleReviewCandidates<T extends { title: string; excerpt: 
   const terms = proposal.matchTerms ?? [];
   if (!terms.length) return { status: "missing", candidates: [] };
   const candidates = collectCandidates(fields.content, proposal.location)
-    .filter((candidate) => scopeMatches(candidate, proposal.location) && hasTerm(candidate.text, terms))
-    .filter((candidate) => (proposal.requiredTerms ?? []).every((required) => hasTerm(candidate.text, [required])))
+    .filter((candidate) => scopeMatches(candidate, proposal.location) && meetsCues(candidate.text, terms))
+    .filter((candidate) => (proposal.requiredTerms ?? []).every((required) => hasWord(candidate.text, [required])))
     .flatMap((candidate) => specializeCandidate(candidate, proposal));
   const unsafeOnly = candidates.length > 0 && candidates.every((candidate) => candidate.safeToApply === false);
   return {
@@ -350,7 +437,61 @@ export function applyArticleReviewProposal<T extends { title: string; excerpt: s
 }
 
 export type AcceptAllSkipped = { id: string; label: string; reason: string };
-export type AcceptAllResult<T> = { value: T; applied: string[]; alreadyApplied: AcceptAllSkipped[]; skipped: AcceptAllSkipped[]; total: number };
+export type AcceptAllResult<T> = {
+  value: T;
+  applied: string[];
+  alreadyApplied: AcceptAllSkipped[];
+  skipped: AcceptAllSkipped[];
+  total: number;
+  /** Text the run would have removed without any proposal pointing at it. When not empty nothing is applied. */
+  lostText: string[];
+};
+
+function collectStrings(value: unknown, out: string[] = []): string[] {
+  if (typeof value === "string") out.push(value);
+  else if (Array.isArray(value)) value.forEach((item) => collectStrings(item, out));
+  else if (value && typeof value === "object") Object.values(value).forEach((item) => collectStrings(item, out));
+  return out;
+}
+// Heading lines, bold item labels and sentences: the units whose silent loss «Aceptar todas» must never cause.
+function textUnits(text: string): string[] {
+  const units: string[] = [];
+  for (const line of logicalLines(text)) {
+    let content = text.slice(line.start, line.end).trim();
+    if (HEADING_LINE.test(content)) { units.push(content); continue; }
+    const marker = content.match(LIST_MARKER)?.[0];
+    if (marker && marker.length < content.length) content = content.slice(marker.length);
+    const label = content.match(ITEM_LABEL)?.[0];
+    if (label && label.length < content.length) { units.push(label.trim()); content = content.slice(label.length); }
+    let start = 0;
+    for (const match of content.matchAll(SENTENCE_END)) {
+      const end = (match.index ?? 0) + match[0].length;
+      const sentence = content.slice(start, end).trim();
+      if (sentence) units.push(sentence);
+      start = end;
+    }
+    const tail = content.slice(start).trim();
+    if (tail) units.push(tail);
+  }
+  return units;
+}
+/**
+ * Safety net for «Aceptar todas»: every heading line, bold label and sentence of `before` must still be in `after`,
+ * unless it lies inside a fragment that an applied proposal was bound to. Whatever else disappeared is collateral
+ * damage of a wrong binding and is returned so the run can be refused instead of saved.
+ */
+export function findCollateralLoss(before: unknown, after: unknown, boundFragments: readonly string[]): string[] {
+  const afterText = collectStrings(after).join("\n");
+  const lost = new Set<string>();
+  for (const text of collectStrings(before)) {
+    for (const unit of textUnits(text)) {
+      if (afterText.includes(unit)) continue;
+      if (boundFragments.some((fragment) => fragment.includes(unit) || unit.includes(fragment))) continue;
+      lost.add(unit);
+    }
+  }
+  return [...lost];
+}
 
 /**
  * True when the draft already holds the proposed text inside the proposal's own scope (same zone,
@@ -373,7 +514,13 @@ function proposalAlreadyApplied(fields: { title: string; excerpt: string; conten
     return collectCandidates(fields.content, proposal.location).some((candidate) => scopeMatches(candidate, proposal.location) && agreed.test(candidate.text));
   }
   const proposed = proposal.proposedText;
-  return collectCandidates(fields.content, proposal.location).some((candidate) => scopeMatches(candidate, proposal.location) && containsWholeText(candidate.text, proposed));
+  const inPlace = collectCandidates(fields.content, proposal.location).some((candidate) => scopeMatches(candidate, proposal.location) && containsWholeText(candidate.text, proposed));
+  if (!inPlace) return false;
+  // «Ya aplicada» needs BOTH halves: the proposed text sits in its zone AND the original fragment is gone. If something
+  // that still matches the proposal's cues is not (part of) the proposed text, the original is still there and the
+  // proposal is pending, however much the proposed wording also appears nearby.
+  const remaining = findArticleReviewCandidates(fields, proposal).candidates.filter((candidate) => !proposed.includes(candidate.text.trim()));
+  return remaining.length === 0;
 }
 
 /**
@@ -390,6 +537,7 @@ export function acceptAllReviewProposals<T extends { title: string; excerpt: str
 ): AcceptAllResult<T> {
   let working = draft;
   const applied: string[] = [];
+  const boundFragments: string[] = [];
   const alreadyApplied: AcceptAllSkipped[] = [];
   const skipped: AcceptAllSkipped[] = [];
   for (const proposal of proposals) {
@@ -415,8 +563,11 @@ export function acceptAllReviewProposals<T extends { title: string; excerpt: str
     if (JSON.stringify(result.value) === JSON.stringify(working)) { already("el texto ya coincide con la propuesta"); continue; }
     working = result.value;
     applied.push(proposal.id);
+    boundFragments.push(search.candidates[0].text);
   }
-  return { value: working, applied, alreadyApplied, skipped, total: proposals.length };
+  const lostText = applied.length > 0 ? findCollateralLoss((draft as { content?: unknown }).content, (working as { content?: unknown }).content, boundFragments) : [];
+  if (lostText.length > 0) return { value: draft, applied: [], alreadyApplied, skipped, total: proposals.length, lostText };
+  return { value: working, applied, alreadyApplied, skipped, total: proposals.length, lostText: [] };
 }
 
 export type GuideState = {
@@ -427,6 +578,8 @@ export type GuideState = {
   /** Proposals that still need a manual choice (ambiguous, unsafe, missing candidate, pending source). */
   manual: AcceptAllSkipped[];
   total: number;
+  /** Text «Aceptar todas» would delete without any proposal pointing at it (the run is refused while this is not empty). */
+  blocked: string[];
   /** Nothing left to do: every proposal is already in the article. */
   nothingPending: boolean;
 };
@@ -439,7 +592,8 @@ export function describeGuideState<T extends { title: string; excerpt: string; c
     applicable: outcome.applied,
     manual: outcome.skipped,
     total: outcome.total,
-    nothingPending: outcome.applied.length === 0 && outcome.skipped.length === 0,
+    blocked: outcome.lostText,
+    nothingPending: outcome.applied.length === 0 && outcome.skipped.length === 0 && outcome.lostText.length === 0,
   };
 }
 

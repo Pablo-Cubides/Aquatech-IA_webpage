@@ -37,7 +37,7 @@ export type EditableArticleRecord = {
   source?: "AGENT" | "ADMIN" | "CODE";
 };
 
-type AcceptSummary = { applied: number; total: number; already: AcceptAllSkipped[]; skipped: AcceptAllSkipped[]; manualIncluded: boolean; saved: boolean };
+type AcceptSummary = { applied: number; total: number; already: AcceptAllSkipped[]; skipped: AcceptAllSkipped[]; manualIncluded: boolean; saved: boolean; lostText: string[] };
 type UndoSnapshot = { fields: Fields; keys: Array<keyof Fields> };
 
 const toFields = (record: EditableArticleRecord): Fields => ({
@@ -105,7 +105,10 @@ export default function ArticleEditModal({
   const [acceptSummary, setAcceptSummary] = useState<AcceptSummary | null>(null);
   const [acceptedIds, setAcceptedIds] = useState<string[]>([]);
   const [undoSnapshot, setUndoSnapshot] = useState<UndoSnapshot | null>(null);
-  const guide = ARTICLE_REVIEW_GUIDES.find((item) => item.portal === article.portal && item.slug === article.slug);
+  const matchedGuide = ARTICLE_REVIEW_GUIDES.find((item) => item.portal === article.portal && item.slug === article.slug);
+  // A retired guide is never offered: no proposals, no «Aceptar todas» (only the reason is shown).
+  const guide = matchedGuide?.retired ? undefined : matchedGuide;
+  const retiredGuide = matchedGuide?.retired ? matchedGuide : undefined;
   const patch = useMemo(() => buildArticleEditPatch(original, edited), [original, edited]);
   const tagsIssue = useMemo(() => {
     if (edited.tags === undefined) return null;
@@ -225,10 +228,15 @@ export default function ArticleEditModal({
     if (!guide || saving) return;
     const manualIncluded = Object.keys(patch).length > 0;
     const outcome = acceptAllReviewProposals(original, edited, guide.changes);
-    const summary: AcceptSummary = { applied: outcome.applied.length, total: outcome.total, already: outcome.alreadyApplied, skipped: outcome.skipped, manualIncluded, saved: false };
+    const summary: AcceptSummary = { applied: outcome.applied.length, total: outcome.total, already: outcome.alreadyApplied, skipped: outcome.skipped, manualIncluded, saved: false, lostText: outcome.lostText };
     setConfirmingSave(false);
     setNotice(null);
     setAcceptSummary(summary);
+    // Safeguard: the run would delete text no proposal points at. Nothing is applied or saved; what would be lost is listed.
+    if (outcome.lostText.length > 0) {
+      setError(`No se guardó nada: aplicar las propuestas borraría ${outcome.lostText.length} fragmento(s) de texto que ninguna propuesta señala. Revisa la lista de abajo y aplica las propuestas una a una.`);
+      return;
+    }
     if (outcome.applied.length === 0) {
       if (outcome.skipped.length === 0) {
         setError(null);
@@ -389,6 +397,13 @@ export default function ArticleEditModal({
           </div>
 
           <aside className="space-y-4 border-t border-slate-800 bg-slate-950/60 p-5 lg:border-l lg:border-t-0">
+            {retiredGuide && (
+              <section role="note" aria-label="Guía retirada" className="space-y-1 rounded-xl border border-amber-800/60 bg-amber-950/20 p-4 text-xs text-amber-100">
+                <p className="font-semibold uppercase tracking-wide text-amber-300">Guía de Redacción retirada</p>
+                <h3 className="font-semibold text-white">{retiredGuide.title}</h3>
+                <p>{retiredGuide.retired}</p>
+              </section>
+            )}
             {guide && (
               <section className="space-y-3 rounded-xl border border-cyan-800/60 bg-cyan-950/20 p-4">
                 <div>
@@ -396,15 +411,20 @@ export default function ArticleEditModal({
                   <h3 className="mt-1 font-semibold text-white">{guide.title}</h3>
                 </div>
                 <div className="space-y-2 rounded-lg border border-emerald-800/60 bg-emerald-950/20 p-3">
+                  {guideState && guideState.blocked.length > 0 && <div role="alert" className="space-y-1 rounded-lg border border-red-700 bg-red-950/40 p-2 text-xs text-red-100">
+                    <p className="font-semibold">«Aceptar todas» está bloqueado: borraría texto que ninguna propuesta señala ({guideState.blocked.length}).</p>
+                    <ul className="list-disc space-y-1 pl-4">{guideState.blocked.map((text, index) => <li key={index} className="break-words">{text.length > 160 ? `${text.slice(0, 160)}…` : text}</li>)}</ul>
+                  </div>}
                   {guideState && (guideState.nothingPending
                     ? <p role="status" className="rounded-lg border border-emerald-700 bg-emerald-950/40 p-2 text-sm font-semibold text-emerald-200">Nada pendiente: las {guideState.total} propuestas ya están en el artículo.</p>
                     : <p role="status" className="rounded-lg border border-amber-700 bg-amber-950/30 p-2 text-sm font-semibold text-amber-200">Pendientes: {guideState.applicable.length + guideState.manual.length}<span className="block text-xs font-normal text-amber-100/80">{guideState.applicable.length} se aplican con un clic · {guideState.manual.length} requieren revisión manual · {guideState.already.length} ya aplicadas</span></p>)}
-                  <button type="button" onClick={acceptAll} disabled={saving || guideState?.nothingPending === true} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}{guideState?.nothingPending ? "Nada pendiente" : "Aceptar todas y guardar"}</button>
+                  <button type="button" onClick={acceptAll} disabled={saving || guideState?.nothingPending === true || (guideState?.blocked.length ?? 0) > 0} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}{guideState?.nothingPending ? "Nada pendiente" : "Aceptar todas y guardar"}</button>
                   <p className="text-[11px] text-slate-400">Aplica todas las propuestas con un único fragmento seguro y guarda de inmediato, sin segundo paso de confirmación. Las demás se omiten y se listan abajo para revisarlas a mano. Si hay cambios manuales sin guardar, se guardan en el mismo paso.</p>
                   {acceptSummary && <div role="region" aria-label="Resumen de Aceptar todas" className="space-y-2 text-xs text-slate-200">
                     <p className="font-semibold text-white">Aplicadas {acceptSummary.applied} de {acceptSummary.total}{acceptSummary.applied > 0 && !acceptSummary.saved ? " (sin guardar)" : ""}</p>
                     {acceptSummary.manualIncluded && <p className="text-amber-200">Se incluyeron también los cambios manuales que ya estaban en el borrador.</p>}
                     {acceptSummary.already.length > 0 && <div><p className="text-emerald-200">Ya aplicadas {acceptSummary.already.length}:</p><ul className="mt-1 list-disc space-y-1 pl-4">{acceptSummary.already.map((done) => <li key={done.id}><span className="font-semibold">{done.label}</span>: {done.reason}</li>)}</ul></div>}
+                    {acceptSummary.lostText.length > 0 && <div role="alert"><p className="text-red-200">No se guardó nada. Se habría perdido este texto ({acceptSummary.lostText.length}):</p><ul className="mt-1 list-disc space-y-1 pl-4">{acceptSummary.lostText.map((text, index) => <li key={index} className="break-words">{text.length > 160 ? `${text.slice(0, 160)}…` : text}</li>)}</ul></div>}
                     {acceptSummary.skipped.length > 0 && <div><p className="text-amber-200">Omitidas {acceptSummary.skipped.length}:</p><ul className="mt-1 list-disc space-y-1 pl-4">{acceptSummary.skipped.map((skipped) => <li key={skipped.id}><span className="font-semibold">{skipped.label}</span>: {skipped.reason}</li>)}</ul></div>}
                     {undoSnapshot && acceptSummary.saved && <button type="button" onClick={undoAcceptAll} disabled={saving} className="rounded-lg border border-amber-700 px-3 py-2 text-xs font-semibold text-amber-100 hover:bg-amber-900/40 disabled:opacity-50">Deshacer</button>}
                   </div>}

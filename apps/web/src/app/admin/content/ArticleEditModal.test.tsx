@@ -4,6 +4,13 @@ import { ARTICLE_REVIEW_GUIDES } from "@/lib/admin/article-review-guides";
 import { acceptAllReviewProposals } from "@/lib/admin/article-editing";
 import ArticleEditModal, { type EditableArticleRecord } from "./ArticleEditModal";
 
+// The agents guide is retired in production (SPEC-213 T021). These tests exercise the generic panel machinery with its
+// proposals, so here the guides are loaded without the `retired` flag. The retired behaviour has its own test file.
+vi.mock("@/lib/admin/article-review-guides", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/admin/article-review-guides")>();
+  return { ...original, ARTICLE_REVIEW_GUIDES: original.ARTICLE_REVIEW_GUIDES.map(({ retired: _retired, ...guide }) => guide) };
+});
+
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 const wastewaterArticle = (body: string): EditableArticleRecord => ({
