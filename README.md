@@ -13,7 +13,8 @@ AquatechIA reúne herramientas educativas de inteligencia artificial y aplicacio
 | Aprender cómo funcionan los LLM | Interacción por etapas con conceptos como tokenización, embeddings y generación | [Herramientas del portal IA](apps/web/src/app/(portals)/ia/(marketing)/herramientas/) |
 | Analizar datos ambientales | Carga y visualización de datos, cálculos de correlación y herramientas de calidad del agua | [Herramientas ambientales](apps/web/src/app/(portals)/ambiental/(marketing)/herramientas/) |
 | Consultar reglas de dominio | Normativa ambiental y matrices con criterios explícitos | [Portal ambiental](apps/web/src/app/(portals)/ambiental/) |
-| Revisar una integración de producto | Rutas de autenticación, pagos, créditos y webhooks | [API](apps/api/src/app/api/) |
+| Revisar una integración de producto | Autenticación, correo transaccional (Brevo), reportes de notas y AquaQuiz | [API](apps/api/src/app/api/) |
+| Gestionar el blog | Panel `/admin/content`: publicar, pausar y editar artículos de la base de datos | [Administración](apps/web/src/app/admin/content/) |
 
 Las herramientas de aula y consulta de notas tienen reglas de acceso y visibilidad propias; no todas las rutas están pensadas como demos públicas. Las integraciones con cuentas, pagos o proveedores externos requieren su configuración correspondiente.
 
@@ -22,7 +23,7 @@ Las herramientas de aula y consulta de notas tienen reglas de acceso y visibilid
 ```mermaid
 flowchart LR
     U[Portales IA y ambiental] --> W[apps/web: Next.js]
-    W --> A[apps/api: rutas e integraciones]
+    W --> A[apps/api: correo, notas y AquaQuiz]
     W --> P[Paquetes compartidos]
     A --> P
     A --> E[Servicios externos configurados]
@@ -30,11 +31,11 @@ flowchart LR
 ```
 
 - `apps/web`: interfaz, herramientas interactivas y contenido de ambos portales.
-- `apps/api`: endpoints e integraciones de autenticación, pagos y correo.
-- `packages/@ia-next`: componentes, contratos, cliente de datos y configuración compartida.
+- `apps/api`: endpoints de correo (webhook de Brevo, newsletter), reportes de notas y AquaQuiz; la web los expone con rewrites.
+- `packages/@ia-next`: `contracts` (esquemas Zod), `database` (Prisma), `ui` y la configuración compartida (ESLint, Prettier, TypeScript).
 - `specs` y `docs/adr`: requisitos y decisiones, incluyendo separación de portales y organización del monorepo.
 
-**Stack actual:** Next.js 16, React 19, TypeScript, pnpm 8.15.6, Turborepo, Prisma 7/PostgreSQL, Zod y Vitest. Las integraciones incluyen Firebase/NextAuth, MercadoPago, Brevo y Redis/Upstash según la funcionalidad habilitada. Los manifests y el lockfile son la referencia de versiones exactas.
+**Stack actual:** Next.js 16, React 19, TypeScript, pnpm 8.15.6, Turborepo, Prisma 7/PostgreSQL (Supabase), Zod 4 y Vitest. Autenticación con NextAuth (Google y credenciales); correo con Brevo; límites de uso sobre PostgreSQL, con Upstash Redis opcional. El cobro con MercadoPago se retiró del código el 2026-11-17 (queda la decisión en [ADR-0004](docs/adr/0004-mercadopago-checkout-pro.md)). Los manifests y el lockfile son la referencia de versiones exactas.
 
 ## Desarrollo local
 
@@ -58,6 +59,7 @@ En una red con proxy, configura las variables estándar `HTTP_PROXY`/`HTTPS_PROX
 ```sh
 pnpm --filter @ia-next/web run test
 pnpm --filter @ia-next/api run test
+pnpm test:sdd-governance
 pnpm typecheck
 pnpm lint
 pnpm audit --audit-level moderate
@@ -65,7 +67,7 @@ pnpm release:preflight
 pnpm build
 ```
 
-Las pruebas cubren cálculos de herramientas, utilidades y componentes, además de rutas de la API. Los tests que usan Prisma requieren el cliente generado; los flujos de autenticación y pagos necesitan sus propias pruebas de integración. El badge enlaza al resultado del workflow real.
+Las pruebas cubren cálculos de herramientas, utilidades y componentes, además de rutas de la API. Los tests que usan Prisma requieren el cliente generado; los flujos de autenticación necesitan sus propias pruebas de integración. `pnpm release:preflight` corre también antes de cada `git push` (lefthook) y no se salta con `--no-verify`. El badge enlaza al resultado del workflow real.
 
 La auditoría de dependencias bloquea el preflight y la integración continua cuando encuentra avisos moderados o superiores. Las migraciones de seguridad y sus pruebas están documentadas en [SPEC-107](specs/107-dependency-security/spec.md) y [ADR-0012](docs/adr/0012-security-dependency-migrations.md). SheetJS se instala desde su distribución oficial en `cdn.sheetjs.com`, con URL e integridad SHA-512 fijadas en el lockfile; ese dominio debe ser accesible durante la instalación.
 
@@ -77,7 +79,7 @@ Para evaluar una herramienta concreta, revisa su código, casos de prueba y limi
 
 ## Documentación y contribuciones
 
-- [Guía principal](docs/MASTER_DOCUMENTATION.md)
+- [Guía principal](docs/MASTER_DOCUMENTATION.md) · [Arquitectura](ARCHITECTURE.md) · [Índice de documentación](docs/INDEX.md)
 - [Decisiones de arquitectura](docs/adr/)
 - [Contratos](docs/contracts/)
 - [Especificaciones](specs/README.md)

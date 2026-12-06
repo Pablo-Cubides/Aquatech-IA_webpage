@@ -1,12 +1,12 @@
 import { revalidatePath } from "next/cache";
 
-/** Dónde vive (o vivía) un artículo: lo único que hace falta para saber qué rutas dependen de él. */
 /**
  * Destino del rewrite `/sitemap.xml` -> `/seo/sitemap` (next.config.mjs): la ruta que Next etiqueta es esta, no la pública.
  * El sitemap no puede servirse desde `/sitemap.xml` directamente: en Vercel esa ruta quedaba como estático del despliegue.
  */
 export const SITEMAP_ROUTE = "/seo/sitemap";
 
+/** Dónde vive (o vivía) un artículo: lo único que hace falta para saber qué rutas dependen de él. */
 export interface ArticleLocation {
   portal: string;
   slug: string;

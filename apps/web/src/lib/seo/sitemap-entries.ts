@@ -6,7 +6,8 @@ import { SITE_URL } from "@/lib/site-config";
 import { realModifiedDate, toSchemaDateTime } from "@/lib/seo/article-dates";
 
 /**
- * Entradas del sitemap. Las sirve app/sitemap.xml/route.ts (un route handler, NO sitemap.ts): ver ese archivo.
+ * Entradas del sitemap. Las sirve app/seo/sitemap/route.ts (un route handler, NO sitemap.ts) y /sitemap.xml se
+ * reescribe a esa ruta en next.config.mjs: ver el encabezado de ese archivo.
  */
 export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL;

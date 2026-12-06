@@ -21,4 +21,4 @@
 - [x] T019 — Revalidate the indexing surfaces (`/sitemap.xml`, `/llms.txt`, `/llms-full.txt`, `/md/{portal}/{slug}`) together with the article page and blog index on every create, edit, pause, resume and delete; the previous slug/portal is revalidated too; a failed revalidation never fails the save.
 - [x] T020 — `/sitemap.xml` is a rewrite (`next.config.mjs`) to a route handler outside the metadata path (`app/seo/sitemap/route.ts`, static + `revalidate = 3600` + `s-maxage`), and `revalidatePath` targets the destination `/seo/sitemap`, so the sitemap is actually regenerated in production (a handler at `app/sitemap.xml/` was still served as a static deployment file); the entries live in `lib/seo/sitemap-entries.ts`.
 
-> Keep the spec in `implementing` until the change is reviewed and merged; production articles are not modified by this implementation.
+> The spec moved to `implemented` on 2026-12-06, once the change was merged. Pending live check: a real panel save should turn `/sitemap.xml` into `REVALIDATED`/`MISS` (see the spec's «Closing status»). Production articles were not modified by this implementation.

@@ -3,6 +3,8 @@
 > Fuente única de verdad para todos los contratos de datos del proyecto.  
 > Single source of truth for all data contracts in the project.
 
+> **Update 2026-12-06**: the canonical Zod schemas now live in `packages/@ia-next/contracts` (imported as `@ia-next/contracts`; ADR-0016). `article.zod.ts` and `image-manifest.zod.ts` here are older copies that no longer match them, and `openapi.yaml` still lists payment and credit endpoints whose code was removed on 2026-11-17. The CI workflows still point at these copies in their log messages.
+
 ---
 
 ## Files / Archivos
