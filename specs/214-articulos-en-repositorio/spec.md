@@ -13,7 +13,7 @@ updated: 2026-12-06
 
 Fourteen of the 25 published articles lived only in PostgreSQL (`BlogPost`) and won over code. Correcting one meant editing a database row from `/admin/content`, by hand, with no review, no diff and no history; the owner decided on 2026-12-06 that he must not apply corrections by hand and that agents apply them through pull requests (ING-ART-REPO). A change to an article should be a PR: Redacción edits a file, Rigor checks the figures, the coordinator merges.
 
-## 2. Decision
+## 2. Constraints (the decision)
 
 - **Repository first.** Every published article is a file `apps/web/src/lib/articles/<portal>/<slug>.ts` registered in `articles/index.ts` and validated by `blogArticleSchema`. For a slug that is in that registry, **code wins over the database** (it used to be the opposite). A database row with the same slug is hidden and not served.
 - **PostgreSQL stays for new work.** Drafts and articles that are born in the panel or through the agent API keep living in `BlogPost` until someone moves them into the repository.
@@ -28,7 +28,9 @@ Fourteen of the 25 published articles lived only in PostgreSQL (`BlogPost`) and 
 - Removing the panel, the agent API or the database rows. The shadowed rows stay as they are; deleting them is optional clean-up.
 - Changing the contract (`blogArticleSchema`), the categories or the tags.
 
-## 4. Acceptance criteria
+## 4. User Stories and acceptance criteria
+
+As the coordinator I want a content correction to be a reviewed pull request, not a hand edit in the panel, so that the owner never applies corrections by hand.
 
 1. The 14 migrated articles pass `blogArticleSchema` (12 of them through the two-tag exception) and appear once in each list, in the same order as before.
 2. Zero change for readers and engines: the rendered text of each migrated article (HTML, `.md`, `llms-full.txt`), the sitemap, `llms.txt`, the JSON-LD (`wordCount`, `articleSection`, dates, keywords), the metadata and the category pages are identical in the pull request preview and in production (0 changed sentences). The proof is attached to the PR.
