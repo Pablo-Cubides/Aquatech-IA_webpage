@@ -6,5 +6,5 @@
 - [x] T004 — Flip precedence in `blog-articles.ts` (`isManagedInRepository`, `codeArticle`, `composeArticles`): code wins; the database no longer sits in front of a registry slug.
 - [x] T005 — Admin API: `409` on `PATCH` and `POST` for repository slugs; the list hides shadowed rows and shows the code version; panel note «Este artículo se gestiona en el repositorio».
 - [x] T006 — Tests: precedence, admin guards, two-tag exception; adapt contract, JSON-LD, llms and frozen-hash tests to the new set of code articles.
-- [ ] T007 — Zero-change proof, production vs the PR preview, attached to the PR.
+- [x] T007 — Zero-change proof, production vs the PR build (74 checks, 0 changed sentences), attached to the PR as a comment.
 - [x] T008 — Docs: ARCHITECTURE.md, census, MASTER_DOCUMENTATION, README. The CLAUDE.md line («Corregir un artículo publicado…») is proposed in the PR body: the harness refused the edit to that file, so it needs the owner's or coordinator's hand.
