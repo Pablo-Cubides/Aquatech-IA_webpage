@@ -28,6 +28,11 @@ export type ArticleReviewGuide = {
   portal: "ia" | "ambiental";
   slug: string;
   title: string;
+  /**
+   * Set when the guide must NOT be offered any more (reason shown in the panel): no proposals, no «Aceptar todas». The
+   * changes stay in this file for the record and for engine tests; the panel ignores them.
+   */
+  retired?: string;
   changes: ArticleReviewChange[];
 };
 
@@ -81,6 +86,7 @@ export const ARTICLE_REVIEW_GUIDES: ArticleReviewGuide[] = [
     portal: "ia",
     slug: agentsSlug,
     title: "Agentes de inteligencia artificial para negocios",
+    retired: "El 5-dic-2026 «Aceptar todas y guardar» borró texto de este artículo (Fase 2, Fase 3, la viñeta ACP/UCP y las etiquetas en negrita). Se restauró a mano el 6-dic; estas propuestas quedan retiradas y no se pueden aplicar desde el panel.",
     changes: [
       ready(agentsSlug, { id: "agents-gartner", label: "Pronóstico Gartner", field: "content", location: "intro.gartner_forecast", intent: "replace", proposedText: `Gartner pronosticó en agosto de 2025 que hasta el 40 % de las aplicaciones empresariales incluirían agentes específicos para tareas antes de que terminara 2026, frente a menos del 5 % en 2025. Es una predicción, no una medición ([Gartner, 2025](${S.gartner})).`, sourceUrls: [S.gartner], rationale: "Formula correctamente la previsión y deja claro que no es una medición observada.", matchTerms: ["Gartner", "40", "2026"] }),
       ready(agentsSlug, { id: "agents-mckinsey-roi", label: "Productividad / ROI / ingresos", field: "content", location: "intro.mckinsey_benefits", intent: "remove", sourceUrls: [], rationale: "Retira la oración que mezcla métricas de IA generativa general y agentes.", matchTerms: ["McKinsey", "26", "3.70", "15"] }),

@@ -125,7 +125,7 @@ describe("article admin editing helpers", () => {
         sections: [{
           id: "footprint",
           title: "Huella de agua",
-          content: "**Contexto válido** con [fuente](https://example.org/ref). El centro consume 5 millones de galones al día. La fabricación usa 100 litros de agua ultrapura. Esta otra explicación conserva `código`.",
+          content: "**Contexto válido** con [fuente](https://example.org/ref). El centro consume 5 millones de galones al día. La fabricación usa 100 litros de agua ultrapura y 140–160 litros de agua ordinaria. Esta otra explicación conserva `código`.",
         }],
       },
     };
@@ -134,7 +134,7 @@ describe("article admin editing helpers", () => {
     const dataCenterSearch = findArticleReviewCandidates(article, dataCenterProposal);
     const chipsSearch = findArticleReviewCandidates(article, chipsProposal);
     expect(dataCenterSearch.candidates.map(({ text }) => text)).toEqual(["El centro consume 5 millones de galones al día."]);
-    expect(chipsSearch.candidates.map(({ text }) => text)).toEqual(["La fabricación usa 100 litros de agua ultrapura."]);
+    expect(chipsSearch.candidates.map(({ text }) => text)).toEqual(["La fabricación usa 100 litros de agua ultrapura y 140–160 litros de agua ordinaria."]);
 
     const afterDataCenter = applyArticleReviewProposal(article, dataCenterProposal, dataCenterSearch.candidates[0]);
     expect(afterDataCenter).toMatchObject({ ok: true });
@@ -269,7 +269,7 @@ describe("article admin editing helpers", () => {
     const synthetic = (id: string, term: string, proposedText: string): ArticleReviewChange => ({ id, label: id, slug: "x", field: "content", location: "intro.x", intent: "replace", proposedText, sourceUrls: [], rationale: "", status: "ready_to_bind", matchTerms: [term] });
 
     it("applies only the unique safe proposals in one pass and lists every skipped one with a reason", () => {
-      const article = { title: "Agua", excerpt: "Resumen", content: { introduction: "Intro", sections: [{ id: "footprint", title: "Huella de agua", content: "**Contexto** con [fuente](https://example.org/ref). El centro consume 5 millones de galones al día. La fabricación usa 100 litros de agua ultrapura. Fin con `código`." }] } };
+      const article = { title: "Agua", excerpt: "Resumen", content: { introduction: "Intro", sections: [{ id: "footprint", title: "Huella de agua", content: "**Contexto** con [fuente](https://example.org/ref). El centro consume 5 millones de galones al día. La fabricación usa 100 litros de agua ultrapura y 140–160 litros de agua ordinaria. Fin con `código`." }] } };
       const outcome = acceptAllReviewProposals(article, article, waterGuide());
       expect(outcome.total).toBe(16);
       expect(outcome.applied).toEqual(["water-title", "water-excerpt", "water-data-center", "water-chips"]);
