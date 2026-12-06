@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ArticleReviewChange } from "./article-review-guides";
 import { ARTICLE_REVIEW_GUIDES } from "./article-review-guides";
-import { acceptAllReviewProposals, describeGuideState, findArticleReviewCandidates, findCollateralLoss } from "./article-editing";
+import { acceptAllReviewProposals, describeGuideState, findArticleReviewCandidates, findCollateralLoss, summarizeChanges } from "./article-editing";
 
 // Salvaguardas añadidas tras el incidente del 5-dic-2026 (SPEC-213, T021): coincidencia por palabra completa, encabezados y
 // etiquetas en negrita fuera de la «oración», «ya aplicada» solo si el original desapareció y red de seguridad de «Aceptar todas».
@@ -90,5 +90,31 @@ describe("guía retirada", () => {
   it("la guía de agentes está retirada y explica por qué", () => {
     const agents = ARTICLE_REVIEW_GUIDES.find((guide) => guide.slug === "agentes-de-inteligencia-artificial-para-negocios");
     expect(agents?.retired).toMatch(/Aceptar todas/);
+  });
+});
+
+describe("evidencia de «ya aplicada» y resumen de cambios (T022)", () => {
+  it("una propuesta ya aplicada trae el fragmento del artículo que lo demuestra", () => {
+    const record = article("Glean ahora reporta 80 millones de acciones.");
+    const state = describeGuideState(record, [proposal("glean", ["Glean", "100 millones"], "Glean ahora reporta 80 millones de acciones.")]);
+    expect(state.already[0].evidence).toContain("Glean ahora reporta 80 millones de acciones.");
+  });
+
+  it("un retiro sin zona ni cifra ya no cuenta como aplicado si algo aún lleva los indicios", () => {
+    const record = article("Oxfam y Querétaro siguen citados en otra frase.");
+    const state = describeGuideState(record, [proposal("drop", ["Oxfam", "Querétaro"], "", { intent: "remove", location: "section.cooling", proposedText: undefined })]);
+    expect(state.already.map((item) => item.id)).not.toContain("drop");
+  });
+
+  it("summarizeChanges cuenta frases cambiadas, borradas netas, palabras y párrafos", () => {
+    const before = { introduction: "Uno dos tres. Cuatro cinco.\n\nSeis siete ocho nueve." };
+    const replaced = summarizeChanges(before, { introduction: "Uno dos tres. Cuatro cinco seis.\n\nSeis siete ocho nueve." });
+    expect(replaced.changedSentences).toBe(1);
+    expect(replaced.deletedSentences).toBe(0);
+    const removed = summarizeChanges(before, { introduction: "Uno dos tres. Cuatro cinco." });
+    expect(removed.deletedSentences).toBe(1);
+    expect(removed.deletedWords).toBe(4);
+    expect(removed.paragraphDeleted).toBe(true);
+    expect(removed.deletedPercent).toBeGreaterThan(5);
   });
 });

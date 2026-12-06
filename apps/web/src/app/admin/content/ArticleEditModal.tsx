@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 import { AlertCircle, Check, LoaderCircle, RotateCcw, X } from "lucide-react";
 import { formatInvalidBody, parseUpdateBody } from "@/lib/schemas/blog-article.zod";
-import { acceptAllReviewProposals, describeGuideState, applyArticleReviewProposal, buildArticleEditPatch, findArticleReviewCandidates, normalizeTags, type AcceptAllSkipped, type ArticleReviewCandidate, type ArticleReviewResult, type ProposalSearch } from "@/lib/admin/article-editing";
+import { acceptAllReviewProposals, describeGuideState, applyArticleReviewProposal, buildArticleEditPatch, findArticleReviewCandidates, normalizeTags, summarizeChanges, type ChangeSummary, type AcceptAllSkipped, type ArticleReviewCandidate, type ArticleReviewResult, type ProposalSearch } from "@/lib/admin/article-editing";
 import { ARTICLE_REVIEW_GUIDES } from "@/lib/admin/article-review-guides";
 
 export type EditableContent = {
@@ -39,6 +39,7 @@ export type EditableArticleRecord = {
 
 type AcceptSummary = { applied: number; total: number; already: AcceptAllSkipped[]; skipped: AcceptAllSkipped[]; manualIncluded: boolean; saved: boolean; lostText: string[] };
 type UndoSnapshot = { fields: Fields; keys: Array<keyof Fields> };
+type AcceptPreview = { accepted: Fields; acceptPatch: Record<string, unknown>; applied: string[]; impact: ChangeSummary; diff: TextChange[]; acknowledged: boolean };
 
 const toFields = (record: EditableArticleRecord): Fields => ({
   title: record.title,
@@ -49,6 +50,27 @@ const toFields = (record: EditableArticleRecord): Fields => ({
 });
 
 type TextChange = { path: string; before: string; after: string };
+
+/** «Artículo.content.sections[4].content» → «Sección 4: Plan de implementación» (the owner never reads JSON paths). */
+function friendlyPath(content: unknown, path: string): string {
+  const field = path.replace(/^Artículo\./, "");
+  if (field === "title") return "Título";
+  if (field === "excerpt") return "Extracto";
+  if (field.startsWith("tags")) return "Etiquetas";
+  if (field.startsWith("references")) return "Referencias";
+  if (field === "content") return "Contenido (Markdown)";
+  if (field === "content.introduction") return "Introducción";
+  if (field === "content.conclusion") return "Conclusión";
+  const section = field.match(/^content\.sections\[(\d+)\](?:\.subsections\[(\d+)\])?/);
+  if (section && content && typeof content === "object") {
+    const sections = (content as { sections?: Array<{ title?: string; subsections?: Array<{ title?: string }> }> }).sections ?? [];
+    const parent = sections[Number(section[1]) - 1];
+    const base = `Sección ${section[1]}${parent?.title ? `: ${parent.title}` : ""}`;
+    if (!section[2]) return base;
+    return `${base} › Subsección ${section[2]}${parent?.subsections?.[Number(section[2]) - 1]?.title ? `: ${parent.subsections[Number(section[2]) - 1].title}` : ""}`;
+  }
+  return field;
+}
 
 function collectChanges(before: unknown, after: unknown, path: string): TextChange[] {
   if (before === after) return [];
@@ -105,6 +127,8 @@ export default function ArticleEditModal({
   const [acceptSummary, setAcceptSummary] = useState<AcceptSummary | null>(null);
   const [acceptedIds, setAcceptedIds] = useState<string[]>([]);
   const [undoSnapshot, setUndoSnapshot] = useState<UndoSnapshot | null>(null);
+  const [acceptPreview, setAcceptPreview] = useState<AcceptPreview | null>(null);
+  const [lastSaved, setLastSaved] = useState<{ labels: string[]; places: string[]; href: string } | null>(null);
   const matchedGuide = ARTICLE_REVIEW_GUIDES.find((item) => item.portal === article.portal && item.slug === article.slug);
   // A retired guide is never offered: no proposals, no «Aceptar todas» (only the reason is shown).
   const guide = matchedGuide?.retired ? undefined : matchedGuide;
@@ -222,7 +246,7 @@ export default function ArticleEditModal({
       setSaving(false);
     }
   };
-  // One click, no second confirmation (owner's request): apply every unique+safe proposal, then PATCH only the changed fields.
+  // Two steps (SPEC-213 T022): «Aceptar todas» only computes and shows what would change; «Guardar N cambios» saves it.
   // Unsaved manual edits already in the draft are included in the same save and reported in the summary.
   const acceptAll = async () => {
     if (!guide || saving) return;
@@ -232,6 +256,7 @@ export default function ArticleEditModal({
     setConfirmingSave(false);
     setNotice(null);
     setAcceptSummary(summary);
+    setAcceptPreview(null);
     // Safeguard: the run would delete text no proposal points at. Nothing is applied or saved; what would be lost is listed.
     if (outcome.lostText.length > 0) {
       setError(`No se guardó nada: aplicar las propuestas borraría ${outcome.lostText.length} fragmento(s) de texto que ninguna propuesta señala. Revisa la lista de abajo y aplica las propuestas una a una.`);
@@ -246,8 +271,24 @@ export default function ArticleEditModal({
       }
       return;
     }
+    // Step 1 ends here: nothing is saved. The owner sees the summary and the diff, and only «Guardar N cambios» saves.
     const accepted = outcome.value as Fields;
-    const acceptPatch = buildArticleEditPatch(original, accepted);
+    setError(null);
+    setAcceptPreview({
+      accepted,
+      acceptPatch: buildArticleEditPatch(original, accepted),
+      applied: outcome.applied,
+      impact: summarizeChanges(original, accepted),
+      diff: collectChanges(original, accepted, "Artículo"),
+      acknowledged: false,
+    });
+  };
+  // Step 2: the owner confirmed the preview. One save with only the changed fields.
+  const saveAccepted = async () => {
+    if (!acceptPreview || !acceptSummary || saving) return;
+    const { accepted, acceptPatch, applied: appliedIds, diff } = acceptPreview;
+    const needsAck = acceptPreview.impact.paragraphDeleted || acceptPreview.impact.deletedPercent > 5;
+    if (needsAck && !acceptPreview.acknowledged) return;
     const previous = structuredClone(original);
     setError(null);
     setSaving(true);
@@ -259,13 +300,15 @@ export default function ArticleEditModal({
       setReviewResults({});
       setProposalSearches({});
       setSelectedCandidates({});
-      setAcceptedIds(outcome.applied);
+      setAcceptedIds(appliedIds);
       setUndoSnapshot({ fields: previous, keys: Object.keys(acceptPatch) as Array<keyof Fields> });
-      setAcceptSummary({ ...summary, saved: true });
+      setAcceptSummary({ ...acceptSummary, saved: true });
+      setLastSaved({ labels: appliedIds.map((id) => guide?.changes.find((item) => item.id === id)?.label ?? id), places: [...new Set(diff.map((change) => friendlyPath(accepted.content, change.path)))], href: `/${saved.portal}/blog/${saved.slug}` });
+      setAcceptPreview(null);
       setNotice("Guardado en PostgreSQL.");
     } catch (cause) {
       setEdited(accepted);
-      setReviewResults(Object.fromEntries(outcome.applied.map((id) => [id, { id, status: "applied" as const, matches: 1 }])));
+      setReviewResults(Object.fromEntries(appliedIds.map((id) => [id, { id, status: "applied" as const, matches: 1 }])));
       setError(`${cause instanceof Error ? cause.message : "No se pudo guardar el artículo."} No se guardó nada: las propuestas aplicadas quedan en el borrador local.`);
     } finally {
       setSaving(false);
@@ -284,6 +327,7 @@ export default function ArticleEditModal({
       setUndoSnapshot(null);
       setAcceptedIds([]);
       setAcceptSummary(null);
+      setLastSaved(null);
       setNotice("Se restauró la versión anterior y se guardó en PostgreSQL.");
     } catch (cause) {
       setError(`${cause instanceof Error ? cause.message : "No se pudo restaurar el artículo."} La versión aceptada sigue guardada; puedes reintentar Deshacer.`);
@@ -419,11 +463,42 @@ export default function ArticleEditModal({
                     ? <p role="status" className="rounded-lg border border-emerald-700 bg-emerald-950/40 p-2 text-sm font-semibold text-emerald-200">Nada pendiente: las {guideState.total} propuestas ya están en el artículo.</p>
                     : <p role="status" className="rounded-lg border border-amber-700 bg-amber-950/30 p-2 text-sm font-semibold text-amber-200">Pendientes: {guideState.applicable.length + guideState.manual.length}<span className="block text-xs font-normal text-amber-100/80">{guideState.applicable.length} se aplican con un clic · {guideState.manual.length} requieren revisión manual · {guideState.already.length} ya aplicadas</span></p>)}
                   <button type="button" onClick={acceptAll} disabled={saving || guideState?.nothingPending === true || (guideState?.blocked.length ?? 0) > 0} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}{guideState?.nothingPending ? "Nada pendiente" : "Aceptar todas y guardar"}</button>
-                  <p className="text-[11px] text-slate-400">Aplica todas las propuestas con un único fragmento seguro y guarda de inmediato, sin segundo paso de confirmación. Las demás se omiten y se listan abajo para revisarlas a mano. Si hay cambios manuales sin guardar, se guardan en el mismo paso.</p>
+                  <p className="text-[11px] text-slate-400">Prepara todas las propuestas con un único fragmento seguro y te muestra qué cambiaría y qué se borraría. No se guarda nada hasta que pulses «Guardar N cambios». Las demás se omiten y se listan abajo para revisarlas a mano. Si hay cambios manuales sin guardar, se incluyen en el mismo guardado y se avisa.</p>
+                  {acceptPreview && (() => {
+                    const { impact, diff, applied: appliedIds } = acceptPreview;
+                    const needsAck = impact.paragraphDeleted || impact.deletedPercent > 5;
+                    const count = diff.length;
+                    return <div role="region" aria-label="Resumen previo al guardado" className="space-y-2 rounded-lg border border-cyan-700 bg-slate-950/70 p-3 text-xs text-slate-200">
+                      <p className="font-semibold text-white">Se cambiarán {impact.changedSentences} frases · Se borrarán {impact.deletedSentences} frases ({impact.deletedWords} palabras) · {acceptSummary?.skipped.length ?? 0} no aplicables · {acceptSummary?.already.length ?? 0} ya estaban</p>
+                      {acceptSummary?.manualIncluded && <p className="text-amber-200">Se incluyen también los cambios manuales que ya estaban en el borrador.</p>}
+                      {needsAck && <div role="alert" className="space-y-2 rounded border border-amber-600 bg-amber-950/50 p-2 text-amber-100">
+                        <p className="font-semibold">{impact.paragraphDeleted ? "Esto borra un párrafo completo" : "Esto borra una parte grande del texto"}: {impact.deletedWords} palabras ({impact.deletedPercent.toFixed(1)} % del artículo).</p>
+                        <label className="flex items-start gap-2"><input type="checkbox" checked={acceptPreview.acknowledged} onChange={(event) => setAcceptPreview((current) => (current ? { ...current, acknowledged: event.target.checked } : current))} />Entiendo que se borrará ese texto y quiero guardarlo.</label>
+                      </div>}
+                      <div className="max-h-[40vh] space-y-2 overflow-y-auto pr-1">
+                        {diff.map((change) => <details key={change.path} open className="rounded border border-slate-800 bg-slate-900 p-2">
+                          <summary className="cursor-pointer font-semibold text-emerald-300">{friendlyPath(acceptPreview.accepted.content, change.path)}</summary>
+                          <p className="mt-2 text-[11px] text-slate-500">Antes</p><pre className="max-h-28 overflow-auto whitespace-pre-wrap break-words rounded bg-red-950/30 p-2 text-[11px] text-red-200">{change.before}</pre>
+                          <p className="mt-2 text-[11px] text-slate-500">Después</p><pre className="max-h-28 overflow-auto whitespace-pre-wrap break-words rounded bg-emerald-950/30 p-2 text-[11px] text-emerald-200">{change.after}</pre>
+                        </details>)}
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" onClick={saveAccepted} disabled={saving || (needsAck && !acceptPreview.acknowledged)} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}Guardar {appliedIds.length} {appliedIds.length === 1 ? "cambio" : "cambios"}</button>
+                        <button type="button" onClick={() => setAcceptPreview(null)} disabled={saving} className="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300">Cancelar</button>
+                      </div>
+                      <p className="text-[11px] text-slate-500">{count} {count === 1 ? "campo modificado" : "campos modificados"}; solo se envían los campos que cambian.</p>
+                    </div>;
+                  })()}
+                  {lastSaved && <div role="region" aria-label="Último guardado" className="space-y-1 rounded-lg border border-emerald-700 bg-emerald-950/30 p-3 text-xs text-emerald-100">
+                    <p className="font-semibold text-white">Último guardado</p>
+                    {lastSaved.labels.length > 0 && <p>Propuestas aplicadas: {lastSaved.labels.join(" · ")}</p>}
+                    {lastSaved.places.length > 0 && <p>Cambió: {lastSaved.places.join(" · ")}</p>}
+                    <a className="text-cyan-300 underline" href={lastSaved.href} target="_blank" rel="noreferrer">Ver el artículo publicado</a>
+                  </div>}
                   {acceptSummary && <div role="region" aria-label="Resumen de Aceptar todas" className="space-y-2 text-xs text-slate-200">
                     <p className="font-semibold text-white">Aplicadas {acceptSummary.applied} de {acceptSummary.total}{acceptSummary.applied > 0 && !acceptSummary.saved ? " (sin guardar)" : ""}</p>
                     {acceptSummary.manualIncluded && <p className="text-amber-200">Se incluyeron también los cambios manuales que ya estaban en el borrador.</p>}
-                    {acceptSummary.already.length > 0 && <div><p className="text-emerald-200">Ya aplicadas {acceptSummary.already.length}:</p><ul className="mt-1 list-disc space-y-1 pl-4">{acceptSummary.already.map((done) => <li key={done.id}><span className="font-semibold">{done.label}</span>: {done.reason}</li>)}</ul></div>}
+                    {acceptSummary.already.length > 0 && <div><p className="text-emerald-200">Ya aplicadas {acceptSummary.already.length}:</p><ul className="mt-1 list-disc space-y-1 pl-4">{acceptSummary.already.map((done) => <li key={done.id}><span className="font-semibold">{done.label}</span>: {done.reason}{done.evidence && <blockquote className="mt-1 border-l-2 border-emerald-700 pl-2 text-[11px] text-slate-300">{done.evidence}</blockquote>}</li>)}</ul></div>}
                     {acceptSummary.lostText.length > 0 && <div role="alert"><p className="text-red-200">No se guardó nada. Se habría perdido este texto ({acceptSummary.lostText.length}):</p><ul className="mt-1 list-disc space-y-1 pl-4">{acceptSummary.lostText.map((text, index) => <li key={index} className="break-words">{text.length > 160 ? `${text.slice(0, 160)}…` : text}</li>)}</ul></div>}
                     {acceptSummary.skipped.length > 0 && <div><p className="text-amber-200">Omitidas {acceptSummary.skipped.length}:</p><ul className="mt-1 list-disc space-y-1 pl-4">{acceptSummary.skipped.map((skipped) => <li key={skipped.id}><span className="font-semibold">{skipped.label}</span>: {skipped.reason}</li>)}</ul></div>}
                     {undoSnapshot && acceptSummary.saved && <button type="button" onClick={undoAcceptAll} disabled={saving} className="rounded-lg border border-amber-700 px-3 py-2 text-xs font-semibold text-amber-100 hover:bg-amber-900/40 disabled:opacity-50">Deshacer</button>}
@@ -444,6 +519,7 @@ export default function ArticleEditModal({
                     return <li key={item.id} className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
                       <p className="font-semibold text-white">{item.label} <span className={tone}>{stateLabel}</span></p>
                       <p className="mt-1">{item.rationale}</p>
+                      {alreadyDone && (guideState?.already.find((done) => done.id === item.id)?.evidence ?? acceptSummary?.already.find((done) => done.id === item.id)?.evidence) && <p className="mt-1 border-l-2 border-emerald-700 pl-2 text-[11px] text-slate-300"><span className="text-emerald-300">Evidencia en el artículo: </span>{guideState?.already.find((done) => done.id === item.id)?.evidence ?? acceptSummary?.already.find((done) => done.id === item.id)?.evidence}</p>}
                       <details className="mt-2 rounded border border-slate-800 p-2">
                         <summary className="cursor-pointer text-cyan-200">Ver localizador y propuesta</summary>
                         <p className="mt-2 text-[11px] text-slate-500">Localización semántica · {item.field} · {item.location}</p>
@@ -477,7 +553,7 @@ export default function ArticleEditModal({
                     </details>}
                   </>;
                 })()}
-                <p className="text-[11px] text-slate-500">Los candidatos se leen del registro cargado desde el servidor. Si hay varias ubicaciones, puedes elegir el fragmento exacto del original; el diff es local y el PATCH requiere confirmación explícita.</p>
+                <p className="text-[11px] text-slate-500">Los candidatos se leen del registro cargado desde el servidor. Si hay varias ubicaciones, puedes elegir el fragmento exacto del original; el diff es local y guardar siempre requiere tu confirmación explícita.</p>
               </section>
             )}
 
@@ -485,8 +561,8 @@ export default function ArticleEditModal({
               <div className="flex items-center justify-between"><h3 className="font-semibold text-white">Vista previa de cambios</h3><span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300">{changes.length}</span></div>
               {changes.length === 0 ? <p className="text-xs text-slate-500">Sin cambios pendientes.</p> : (
                 <div className="max-h-[48vh] space-y-3 overflow-y-auto pr-1">
-                  {changes.map((change) => <details key={change.path} className="rounded-lg border border-slate-800 bg-slate-900 p-3" open={changes.length <= 4}>
-                    <summary className="cursor-pointer text-xs font-semibold text-emerald-300">{change.path}</summary>
+                  {changes.map((change) => <details key={change.path} className="rounded-lg border border-slate-800 bg-slate-900 p-3" open>
+                    <summary className="cursor-pointer text-xs font-semibold text-emerald-300">{friendlyPath(edited.content, change.path)}</summary>
                     <p className="mt-2 text-[11px] text-slate-500">Antes</p><pre className="max-h-28 overflow-auto whitespace-pre-wrap break-words rounded bg-red-950/30 p-2 text-[11px] text-red-200">{change.before}</pre>
                     <p className="mt-2 text-[11px] text-slate-500">Propuesta</p><pre className="max-h-28 overflow-auto whitespace-pre-wrap break-words rounded bg-emerald-950/30 p-2 text-[11px] text-emerald-200">{change.after}</pre>
                   </details>)}
@@ -497,7 +573,7 @@ export default function ArticleEditModal({
         </div>
 
         {confirmingSave && <div className="mx-5 mb-3 rounded-lg border border-amber-700 bg-amber-950/40 p-3 text-sm text-amber-100" role="alertdialog" aria-label="Confirmar guardado">
-          <p>¿Confirmas guardar {changes.length} campo(s) modificado(s) en PostgreSQL? El PATCH solo incluirá los campos modificados.</p>
+          <p>¿Confirmas guardar {changes.length} campo(s) modificado(s) en PostgreSQL? Solo se guardan los campos modificados.</p>
           <div className="mt-3 flex justify-end gap-2"><button type="button" onClick={() => setConfirmingSave(false)} className="rounded-lg border border-slate-700 px-3 py-2 text-sm">Seguir revisando</button><button type="button" onClick={save} disabled={saving} className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold">Sí, guardar</button></div>
         </div>}
         {(error || notice) && <div className={`mx-5 mb-3 flex items-start gap-2 rounded-lg border p-3 text-sm ${error ? "border-red-800 bg-red-950/40 text-red-200" : "border-emerald-800 bg-emerald-950/30 text-emerald-200"}`} role={error ? "alert" : "status"}>{error ? <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> : <Check className="mt-0.5 h-4 w-4 shrink-0" />}{error || notice}</div>}

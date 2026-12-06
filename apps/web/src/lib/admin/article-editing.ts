@@ -436,7 +436,9 @@ export function applyArticleReviewProposal<T extends { title: string; excerpt: s
   return { ok: true, value: { ...fields, content: result.value } };
 }
 
-export type AcceptAllSkipped = { id: string; label: string; reason: string };
+/** `evidence` (only on «ya aplicada» entries): the fragment of the article that proves it. No evidence, no «ya aplicada». */
+export type AcceptAllSkipped = { id: string; label: string; reason: string; evidence?: string };
+const clip = (text: string, max = 240) => { const flat = text.replace(/\s+/g, " ").trim(); return flat.length > max ? `${flat.slice(0, max)}…` : flat; };
 export type AcceptAllResult<T> = {
   value: T;
   applied: string[];
@@ -493,6 +495,41 @@ export function findCollateralLoss(before: unknown, after: unknown, boundFragmen
   return [...lost];
 }
 
+export type ChangeSummary = {
+  /** Sentences replaced by another one. */
+  changedSentences: number;
+  /** Net sentences / words that disappear (a replacement does not count as a deletion). */
+  deletedSentences: number;
+  deletedWords: number;
+  totalWords: number;
+  deletedPercent: number;
+  /** A whole paragraph (blank-line separated block) is gone. */
+  paragraphDeleted: boolean;
+};
+const wordCount = (text: string) => (text.match(/[\p{L}\p{N}]+/gu) ?? []).length;
+const paragraphCount = (text: string) => text.split(/\n\s*\n/).filter((block) => block.trim()).length;
+/** What a save would do to the article, in units the owner can read: changed sentences, net deleted sentences/words, whole paragraphs. */
+export function summarizeChanges(before: unknown, after: unknown): ChangeSummary {
+  const beforeStrings = collectStrings(before);
+  const afterStrings = collectStrings(after);
+  const beforeUnits = beforeStrings.flatMap(textUnits);
+  const afterUnits = afterStrings.flatMap(textUnits);
+  const beforeSet = new Set(beforeUnits);
+  const afterSet = new Set(afterUnits);
+  const removed = beforeUnits.filter((unit) => !afterSet.has(unit));
+  const added = afterUnits.filter((unit) => !beforeSet.has(unit));
+  const sum = (units: string[]) => units.reduce((total, unit) => total + wordCount(unit), 0);
+  const totalWords = beforeStrings.reduce((total, text) => total + wordCount(text), 0);
+  const deletedWords = Math.max(0, sum(removed) - sum(added));
+  return {
+    changedSentences: Math.min(removed.length, added.length),
+    deletedSentences: Math.max(0, removed.length - added.length),
+    deletedWords,
+    totalWords,
+    deletedPercent: totalWords > 0 ? (deletedWords / totalWords) * 100 : 0,
+    paragraphDeleted: beforeStrings.reduce((total, text) => total + paragraphCount(text), 0) > afterStrings.reduce((total, text) => total + paragraphCount(text), 0),
+  };
+}
 /**
  * True when the draft already holds the proposed text inside the proposal's own scope (same zone,
  * same section), so a proposal that shares its wording with another one (Gartner intro/FAQ) is never
@@ -505,22 +542,35 @@ function containsWholeText(text: string, needle: string): boolean {
   }
   return false;
 }
-function proposalAlreadyApplied(fields: { title: string; excerpt: string; content: unknown }, proposal: ArticleReviewChange): boolean {
-  if (proposal.intent !== "replace" || !proposal.proposedText) return false;
-  if (proposal.field !== "content") return fields[proposal.field] === proposal.proposedText;
+/** The passage of the article that shows a proposal is done, or null when there is none (then it is NOT «ya aplicada»). */
+function proposalAlreadyApplied(fields: { title: string; excerpt: string; content: unknown }, proposal: ArticleReviewChange): string | null {
+  if (proposal.intent !== "replace" || !proposal.proposedText) return null;
+  if (proposal.field !== "content") return fields[proposal.field] === proposal.proposedText ? clip(proposal.proposedText) : null;
   if (proposal.location === "conclusion.latin_america_verb") {
     // End state: «El caso de Chile» already followed by a singular verb, whichever one.
     const agreed = new RegExp(String.raw`\bEl\s+caso\s+de\s+Chile\s+(?:${Object.values(PLURAL_TO_SINGULAR_VERB).join("|")})\b`);
-    return collectCandidates(fields.content, proposal.location).some((candidate) => scopeMatches(candidate, proposal.location) && agreed.test(candidate.text));
+    const hit = collectCandidates(fields.content, proposal.location).find((candidate) => scopeMatches(candidate, proposal.location) && agreed.test(candidate.text));
+    return hit ? clip(hit.text) : null;
   }
   const proposed = proposal.proposedText;
-  const inPlace = collectCandidates(fields.content, proposal.location).some((candidate) => scopeMatches(candidate, proposal.location) && containsWholeText(candidate.text, proposed));
-  if (!inPlace) return false;
+  const placed = collectCandidates(fields.content, proposal.location).find((candidate) => scopeMatches(candidate, proposal.location) && containsWholeText(candidate.text, proposed));
+  if (!placed) return null;
   // «Ya aplicada» needs BOTH halves: the proposed text sits in its zone AND the original fragment is gone. If something
   // that still matches the proposal's cues is not (part of) the proposed text, the original is still there and the
   // proposal is pending, however much the proposed wording also appears nearby.
   const remaining = findArticleReviewCandidates(fields, proposal).candidates.filter((candidate) => !proposed.includes(candidate.text.trim()));
-  return remaining.length === 0;
+  return remaining.length === 0 ? clip(placed.text) : null;
+}
+/** Evidence for a removal that is already done: the text now found in the proposal's zone (null when the zone does not exist). */
+function zoneEvidence(fields: { content: unknown }, proposal: ArticleReviewChange): string | null {
+  const hit = collectCandidates(fields.content, proposal.location).find((candidate) => scopeMatches(candidate, proposal.location) && candidate.text.trim());
+  if (hit) return `La zona «${proposal.location}» ya no contiene el fragmento. Texto actual de la zona: ${clip(hit.text, 160)}`;
+  // The zone itself is gone (its only mention was removed): the proof is that nowhere in the article does a sentence
+  // still carry the proposal's cues.
+  const terms = proposal.matchTerms ?? [];
+  if (terms.length === 0) return null;
+  const stillThere = collectStrings(fields.content).some((text) => textUnits(text).some((unit) => meetsCues(unit, terms)));
+  return stillThere ? null : `Ninguna frase del artículo contiene ya ${terms.map((term) => `«${term}»`).join(" + ")}.`;
 }
 
 /**
@@ -542,13 +592,17 @@ export function acceptAllReviewProposals<T extends { title: string; excerpt: str
   const skipped: AcceptAllSkipped[] = [];
   for (const proposal of proposals) {
     const skip = (reason: string) => skipped.push({ id: proposal.id, label: proposal.label, reason });
-    const already = (reason: string) => alreadyApplied.push({ id: proposal.id, label: proposal.label, reason });
+    const already = (reason: string, evidence: string) => alreadyApplied.push({ id: proposal.id, label: proposal.label, reason, evidence });
     if (proposal.status === "pending_source") { skip("pendiente de fuente o confirmación editorial"); continue; }
-    if (proposalAlreadyApplied(working, proposal)) { already("el texto propuesto ya está en el artículo"); continue; }
+    const placedEvidence = proposalAlreadyApplied(working, proposal);
+    if (placedEvidence) { already("el texto propuesto ya está en el artículo", placedEvidence); continue; }
     const search = findArticleReviewCandidates(original, proposal);
     if (search.status === "missing") {
-      if (proposal.intent === "remove") already("el fragmento ya no aparece en la zona indicada");
-      else skip("no se encontró un fragmento candidato en el original cargado");
+      if (proposal.intent === "remove") {
+        const evidence = zoneEvidence(working, proposal);
+        if (evidence) already("el fragmento ya no aparece en la zona indicada", evidence);
+        else skip("la zona indicada no existe en el artículo: no hay evidencia de que ya esté aplicada");
+      } else skip("no se encontró un fragmento candidato en el original cargado");
       continue;
     }
     if (search.status === "ambiguous") { skip(`${search.candidates.length} candidatos en el original; elige el fragmento manualmente`); continue; }
@@ -556,11 +610,12 @@ export function acceptAllReviewProposals<T extends { title: string; excerpt: str
     if (search.status !== "unique") { skip("sin candidato aplicable"); continue; }
     const result = applyArticleReviewProposal(working, proposal, search.candidates[0]);
     if (!result.ok) {
-      if (proposal.intent === "remove" && result.reason === "missing") already("el fragmento ya no aparece en el borrador");
+      const evidence = proposal.intent === "remove" && result.reason === "missing" ? zoneEvidence(working, proposal) : null;
+      if (evidence) already("el fragmento ya no aparece en el borrador", evidence);
       else skip("el fragmento ya no aparece de forma única en el borrador (lo cambió otra propuesta o una edición manual)");
       continue;
     }
-    if (JSON.stringify(result.value) === JSON.stringify(working)) { already("el texto ya coincide con la propuesta"); continue; }
+    if (JSON.stringify(result.value) === JSON.stringify(working)) { already("el texto ya coincide con la propuesta", clip(search.candidates[0].text)); continue; }
     working = result.value;
     applied.push(proposal.id);
     boundFragments.push(search.candidates[0].text);

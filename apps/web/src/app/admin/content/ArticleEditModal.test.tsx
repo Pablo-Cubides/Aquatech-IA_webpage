@@ -148,7 +148,10 @@ describe("ArticleEditModal", () => {
       content: { introduction: "Introducción", sections: bodies.map((body, index) => ({ id: `s-${index}`, title: index === 0 ? "Casos de uso" : "Aplicaciones", content: body, customMetadata: { keep: true } })) },
     });
     const echoFetch = (article: EditableArticleRecord) => vi.fn(async (_url: string, init: { body: string }) => ({ ok: true, json: async () => ({ article: { ...article, ...JSON.parse(init.body) } }) }));
-    const clickAcceptAll = () => fireEvent.click(screen.getByRole("button", { name: "Aceptar todas y guardar" }));
+    const clickPreview = () => fireEvent.click(screen.getByRole("button", { name: "Aceptar todas y guardar" }));
+    const saveButton = () => screen.queryByRole("button", { name: /^Guardar \d+ cambios?$/ });
+    // Two steps (T022): the first click only prepares and shows the preview; the save button does the PATCH.
+    const clickAcceptAll = () => { clickPreview(); const save = saveButton(); if (save) fireEvent.click(save); };
 
     it("applies every unique proposal and PATCHes once with no confirmation step, listing the skipped ones", async () => {
       const article = agentsArticle("Glean reportó 100 millones de acciones en su producto.");
