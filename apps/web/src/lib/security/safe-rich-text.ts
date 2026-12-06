@@ -81,8 +81,16 @@ const CODE_BLOCK_CLASS =
 const INLINE_CODE_CLASS = "rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[0.9em] text-slate-100";
 const TABLE_WRAPPER_CLASS = "my-4 overflow-x-auto";
 const TABLE_CLASS = "w-full border-collapse text-left text-sm";
-const TH_CLASS = "border border-slate-700 bg-slate-800 px-3 py-2 font-semibold";
-const TD_CLASS = "border border-slate-700 px-3 py-2 align-top";
+// Las celdas parten por palabras (`overflow-wrap: normal`), no por sílabas: el `anywhere` del contenedor es para huellas
+// largas (SHA-256) en párrafos y no debe romper «Modalidad» en una tabla. El texto del `th` es claro sobre su fondo oscuro
+// en los dos portales (antes heredaba el gris de la prosa: ~1,9:1 en el portal ambiental).
+const TH_CLASS = "border border-slate-700 bg-slate-800 px-3 py-2 font-semibold text-slate-100 [overflow-wrap:normal]";
+const TD_CLASS = "border border-slate-700 px-3 py-2 align-top [overflow-wrap:normal]";
+const LIST_CLASS = "my-3 list-disc space-y-1.5 pl-6";
+/** `* item` / `- item` (el marcador lleva espacio detrás: `**negrita**` no es una viñeta). */
+const LIST_ITEM = /^[ \t]{0,3}[*-][ \t]+(\S.*)$/;
+/** `### Título` (nivel 3 exacto: `####` no coincide porque tras los tres `#` exige espacio). */
+const H3_LINE = /^[ \t]{0,3}###[ \t]+(\S.*?)[ \t]*$/;
 
 /** Límites para que un texto malicioso o enorme no genere HTML desproporcionado. */
 const MAX_TABLE_COLUMNS = 12;
@@ -177,13 +185,42 @@ export function renderSafeRichText(input: string, strongClass: string): string {
           return `<tr>${cells.map((cell) => `<td class="${TD_CLASS}">${renderInline(cell)}</td>`).join("")}</tr>`;
         })
         .join("")}</tbody>`;
-      output.push(stashBlock(`<div class="${TABLE_WRAPPER_CLASS}"><table class="${TABLE_CLASS}">${head}${body}</table></div>`));
+      // Con tres o más columnas la tabla puede desbordar en móvil: una pista (solo en pantallas estrechas) avisa de que se desliza.
+      const swipeHint = columns >= 3 ? `<p aria-hidden="true" class="mb-1 mt-4 text-xs opacity-70 md:hidden">Desliza → para ver más columnas</p>` : "";
+      output.push(stashBlock(`${swipeHint}<div class="${TABLE_WRAPPER_CLASS}"><table class="${TABLE_CLASS}">${head}${body}</table></div>`));
       i = j - 1;
     } else {
       output.push(header);
     }
   }
   text = output.join("\n");
+
+  // 3b. Encabezados `### ` y listas `* `/`- ` al inicio de línea. Un encabezado es su propio bloque aunque venga pegado a
+  //     su párrafo con un solo salto de línea; las líneas de lista consecutivas forman un único <ul>. El contenido de
+  //     cada uno pasa por el mismo escape y la misma lista blanca de enlaces que el resto del texto.
+  const blockLines = text.split("\n");
+  const rebuilt: string[] = [];
+  for (let i = 0; i < blockLines.length; i++) {
+    const line = blockLines[i];
+    const heading = H3_LINE.exec(line);
+    if (heading) {
+      rebuilt.push(stashBlock(`<h3 class="mt-6 mb-2 text-xl font-bold ${strongClass}">${renderInline(heading[1])}</h3>`));
+      continue;
+    }
+    if (LIST_ITEM.test(line)) {
+      const items: string[] = [];
+      let j = i;
+      while (j < blockLines.length && LIST_ITEM.test(blockLines[j])) {
+        items.push((LIST_ITEM.exec(blockLines[j]) as RegExpExecArray)[1]);
+        j++;
+      }
+      rebuilt.push(stashBlock(`<ul class="${LIST_CLASS}">${items.map((item) => `<li>${renderInline(item)}</li>`).join("")}</ul>`));
+      i = j - 1;
+      continue;
+    }
+    rebuilt.push(line);
+  }
+  text = rebuilt.join("\n");
 
   // 4. El resto del texto: escape, enlaces y formato en línea.
   const formatted = renderInline(text)
