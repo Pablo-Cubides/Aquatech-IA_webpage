@@ -1,6 +1,6 @@
 /**
  * Cobertura del sitemap: toda pagina real del App Router debe estar en el sitemap o figurar aqui como excluida con su motivo.
- * Si agregas una pagina publica y esta prueba falla: agregala a sitemap.ts (o, si no debe indexarse, a EXCLUDED con su razon).
+ * Si agregas una pagina publica y esta prueba falla: agregala a sitemap-entries.ts (o, si no debe indexarse, a EXCLUDED con su razon).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -17,7 +17,7 @@ vi.mock("@/lib/articles-for-indexing", () => ({
   getArticlesForIndexing: async (portal: string) => [{ slug: `${portal}-articulo`, date: "2026-01-02" }],
 }));
 
-import sitemap from "@/app/sitemap";
+import { buildSitemapEntries as sitemap } from "@/lib/seo/sitemap-entries";
 import { getToolsByPortal } from "@/lib/services/tools-registry";
 
 const APP_DIR = path.resolve(__dirname, "../../../app");
@@ -88,7 +88,7 @@ describe("sitemap.xml: cobertura de paginas", () => {
     const routes = discoverRoutes(APP_DIR).map((r) => (r === "/" ? "/" : r.replace(/\/$/, "")));
     expect(routes.length).toBeGreaterThan(50);
     const unlisted = routes.filter((route) => !pathnames.has(route) && !(route in DYNAMIC_COVERED) && !isExcluded(route));
-    expect(unlisted, `Paginas publicas sin listar en sitemap.ts ni en EXCLUDED:\n${unlisted.join("\n")}`).toEqual([]);
+    expect(unlisted, `Paginas publicas sin listar en sitemap-entries.ts ni en EXCLUDED:\n${unlisted.join("\n")}`).toEqual([]);
   });
 
   it("ninguna URL del sitemap esta en EXCLUDED (no listar noindex, redirecciones ni duplicados)", () => {

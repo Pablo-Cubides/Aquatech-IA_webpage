@@ -1,14 +1,14 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 import { getToolsByPortal } from "@/lib/services/tools-registry";
 import { getCategories } from "@/lib/blog-seo";
 import { getArticlesForIndexing } from "@/lib/articles-for-indexing";
 import { SITE_URL } from "@/lib/site-config";
 import { realModifiedDate, toSchemaDateTime } from "@/lib/seo/article-dates";
 
-// Los articulos del agente se publican por la API sin desplegar: sin esto el sitemap quedaba congelado hasta el siguiente deploy.
-export const revalidate = 3600;
-
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+/**
+ * Entradas del sitemap. Las sirve app/sitemap.xml/route.ts (un route handler, NO sitemap.ts): ver ese archivo.
+ */
+export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL;
   // lastmod solo donde es real: los articulos usan su fecha; el resto lo omite (antes todo decia "ahora" y Google lo ignoraba).
   const realDate = (value?: string) => {
@@ -248,4 +248,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...ambientalCategoryPages,
     ...ambientalArticlePages,
   ];
+}
+
+const XML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" };
+const escapeXml = (value: string) => value.replace(/[&<>"']/g, (char) => XML_ESCAPES[char]);
+
+/** Mismo formato que genera Next para sitemap.ts (loc, lastmod ISO, changefreq, priority), sin alternates ni imagenes: este sitio no los usa. */
+export function renderSitemapXml(entries: MetadataRoute.Sitemap): string {
+  const lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
+  for (const entry of entries) {
+    lines.push("<url>", `<loc>${escapeXml(entry.url)}</loc>`);
+    if (entry.lastModified) {
+      const date = new Date(entry.lastModified);
+      if (!Number.isNaN(date.getTime())) lines.push(`<lastmod>${date.toISOString()}</lastmod>`);
+    }
+    if (entry.changeFrequency) lines.push(`<changefreq>${entry.changeFrequency}</changefreq>`);
+    if (typeof entry.priority === "number") lines.push(`<priority>${entry.priority}</priority>`);
+    lines.push("</url>");
+  }
+  lines.push("</urlset>", "");
+  return lines.join("\n");
 }

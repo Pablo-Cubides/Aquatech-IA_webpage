@@ -135,7 +135,7 @@ describe("sitemap: lastmod coherente con el JSON-LD", () => {
             ]
           : [],
     }));
-    const { default: sitemap } = await import("@/app/sitemap");
+    const { buildSitemapEntries: sitemap } = await import("@/lib/seo/sitemap-entries");
     const entries = (await sitemap()) as MetadataRoute.Sitemap;
     const find = (slug: string) => entries.find((entry) => entry.url.endsWith(`/ia/blog/${slug}`));
     const sin = find("sin-modificacion")?.lastModified as Date;
