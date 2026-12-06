@@ -18,6 +18,8 @@
  * plain-text.ts sin cambios: lo único que cambia es que el corpus de artículos de código tiene 14 artículos más.
  * Recalculado el 2026-12-06 por cambio de CONTENIDO (RIGOR-004 / RED-003: correcciones en 4 artículos: aguas residuales,
  * guía de implementación, agentes para negocios y consumo de agua); sobre main d1442c8; plain-text.ts sin cambios.
+ * Recalculado el 2026-12-06 por cambio de CONTENIDO (RIG-005 / RED-004: 6 retoques en aguas residuales y en la guía de
+ * implementación), sobre main 666df28; plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -25,7 +27,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "41f8da88b7d6569ce4bef4d00328ebdce1e57ade72f42da75a564212a5ae7509";
+const EXPECTED_SHA256 = "edcd8e2b9aa1f085421b6c24e5953fa9569839385d6f5a1a949509c8fca11e4e";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
