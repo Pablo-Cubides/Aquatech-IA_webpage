@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { buildSitemapEntries, renderSitemapXml } from "@/lib/seo/sitemap-entries";
 
-// Route handler y no `sitemap.ts` a proposito (SPEC-213 T020): sitemap.ts es una ruta de metadatos que Next sirve con
-// `Cache-Control: public, max-age=0, must-revalidate`, y en Vercel quedo como archivo estatico del despliegue
-// (X-Vercel-Cache: HIT con Age > 3600): ni `revalidate` ni `revalidatePath("/sitemap.xml")` lo regeneraban, y un
-// articulo publicado, pausado o con otro slug no entraba ni salia hasta el siguiente deploy. Con el mismo patron que
-// llms.txt, llms-full.txt y md/[portal]/[slug] (estatico + revalidate + Cache-Control con s-maxage) si se regenera.
-// La URL sigue siendo /sitemap.xml y robots.ts la sigue declarando.
+// Este handler NO vive en app/sitemap.xml/ a proposito (SPEC-213 T020). Ni sitemap.ts (ruta de metadatos, con
+// `Cache-Control: public, max-age=0, must-revalidate`) ni un route.ts en app/sitemap.xml/ llegaron a regenerarse en
+// Vercel: en produccion /sitemap.xml siguio como archivo estatico del despliegue (X-Vercel-Cache: HIT con Age > 3600,
+// `Content-Type: application/xml` sin charset y el max-age=0 de metadatos) aunque el build local guardaba las cabeceras
+// de este handler. Se trata el pathname /sitemap.xml por su nombre, no por quien lo sirve. Se sirve igual que el .md de
+// cada articulo (/ia/blog/x.md -> /md/ia/x, que si se regenera en produccion): next.config.mjs reescribe /sitemap.xml a
+// /seo/sitemap, y revalidateBlogSurfaces invalida este DESTINO, que es la ruta que Next etiqueta (`_N_T_/seo/sitemap`).
+// La URL publica sigue siendo /sitemap.xml y robots.ts la sigue declarando.
 export const dynamic = "force-static";
 export const revalidate = 3600;
 

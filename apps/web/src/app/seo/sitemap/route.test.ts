@@ -10,7 +10,7 @@ vi.mock("@/lib/seo/sitemap-entries", async (importOriginal) => ({
 
 import { GET, dynamic, revalidate } from "./route";
 
-describe("GET /sitemap.xml (SPEC-213 T020)", () => {
+describe("GET /seo/sitemap, servido como /sitemap.xml (SPEC-213 T020)", () => {
   it("es un route handler estático con revalidación horaria, como llms.txt", () => {
     expect(dynamic).toBe("force-static");
     expect(revalidate).toBe(3600);
