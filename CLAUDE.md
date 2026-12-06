@@ -67,6 +67,7 @@ Para exploración o búsqueda amplia, usa subagentes — no contamines el contex
 
 **Nuevo feature**: `pnpm spec:new <slug>` → spec → plan → tasks → implement → verify  
 **Nuevo artículo**: `pnpm content:new <portal> <slug>` → llenar campos → agregar a `articles/index.ts`  
+**Corregir un artículo publicado** (SPEC-214): todos viven en `apps/web/src/lib/articles/<portal>/<slug>.ts` y el código gana a la BD. Redacción edita el archivo en una rama y abre una PR → Rigor coteja cifras y fuentes → el coordinador fusiona. Nunca se le pide al dueño que corrija a mano en `/admin/content` (la API responde `409`); el panel queda para borradores y artículos nuevos.  
 **Nueva imagen**: `pnpm img:optimize <input> --context=hero|inline|tool|author`  
 **Pre-push**: `pnpm release:preflight` (o se ejecuta automáticamente vía hook)
 
