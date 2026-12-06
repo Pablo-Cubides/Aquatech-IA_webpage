@@ -89,20 +89,9 @@ El conocimiento se carga desde `public/knowledge.json`:
 }
 ```
 
-## Paquete Externo
+## Lógica
 
-La lógica core está en un paquete separado para reutilización:
-
-```
-packages/@ia-next/matriz-generator/
-├── src/
-│   ├── leopold.ts      # Cálculos Leopold
-│   ├── conesa.ts       # Cálculos Conesa
-│   ├── battelle.ts     # Cálculos Battelle
-│   └── export.ts       # Generación PDF/Excel
-├── types/
-└── tests/
-```
+No existe un paquete `@ia-next/matriz-generator` (se planeó y no se creó). Los cálculos de apoyo están en `apps/web/src/lib/matrices.ts` (con su test) y en una copia ligeramente distinta en `src/lib/matrices.ts` de esta carpeta, que ninguna página importa hoy.
 
 ## Rutas Disponibles
 
@@ -124,7 +113,7 @@ packages/@ia-next/matriz-generator/
 
 ## Notas de Desarrollo
 
-> ⚠️ Mantener la interfaz del paquete `@ia-next/matriz-generator` estable para permitir reutilización en otros proyectos.
+> Hay dos copias de `matrices.ts` que ya divergen (línea 36); antes de tocar cálculos, decide cuál es la fuente y elimina la otra.
 
 ---
 

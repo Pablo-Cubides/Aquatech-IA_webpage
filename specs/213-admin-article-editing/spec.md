@@ -4,7 +4,7 @@ title: Admin editing and editorial review for database articles
 status: implementing
 owner: Pablo Cubides
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-06
 ---
 
 # SPEC-213 — Admin editing and editorial review for database articles
@@ -97,5 +97,6 @@ The existing ADMIN session owner reviewing and correcting dynamic articles from 
 - Tags tests (T018): normalization, patch with only `tags`, invalid lists blocked in the client, the PATCH route (publish rejected with 2 tags, tags saved, resume accepted afterwards) and the contract explanation.
 - Revalidation tests (T019): paths revalidated when publishing (POST), resuming, pausing, editing, changing the slug and deleting; the `.md` is invalidated by its destination path; nothing is revalidated when the save fails; a throwing `revalidatePath` leaves POST 201, PATCH 200 and DELETE 200, and one failing path does not skip the rest.
 - Sitemap tests (T020): the handler is static with `revalidate = 3600` and an `s-maxage` Cache-Control, the XML escapes `loc` and prints ISO `lastmod`, `app/sitemap.ts` and `app/sitemap.xml/` must not exist, the rewrite `/sitemap.xml` → `/seo/sitemap` is declared, and each revalidated indexing path maps to a route handler folder.
+- Status (2026-12-06): all twenty tasks are merged but the spec stays `implementing`, because US-004's guarantee was broken in production: «Aceptar todas y guardar» on the agents article removed text no proposal targeted (the «Fase 2»/«Fase 3» sections, the ACP/UCP bullet and bold labels) and left the four real corrections unapplied; the other three articles diff clean. Redacción's probable cause (not reproduced with a test): a heading and its paragraph share one block with no blank line, and the sentence-level replacement took the whole block; a proposal whose proposed text already appears in its zone is then counted as «ya aplicada». The engine fix is tracked outside this PR; move the spec to `implemented` once it is merged and a full before/after diff of the four articles is clean. Verified in production: `/sitemap.xml` answers `Cache-Control: public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400` (the CDN folds `s-maxage` into `max-age=3600` for the client), `application/xml; charset=utf-8` and a prerendered `X-Vercel-Cache`. NOT verified in production: that a real panel save (publish, pause or resume) turns `/sitemap.xml` into `REVALIDATED`/`MISS` with a low `Age`; it is covered by tests with a mocked `revalidatePath` and by the Next 16 cache-tag mechanism, not by a live observation. Check it the first time the owner saves from the panel.
 - API tests cover strict database failure behavior, reject CODE article edits and return CODE articles for `includeCode=true`.
 - Run the full web test suite, typecheck and lint. Do not claim production persistence was verified unless the authorized server/database path is reachable; do not change production content from this implementation.
