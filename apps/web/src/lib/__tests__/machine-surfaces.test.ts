@@ -15,7 +15,7 @@ vi.mock("@/lib/observability/degradation", () => ({ reportDegradation: vi.fn() }
 import { getAllArticles, getAllArticlesStrict, getArticle } from "@/lib/blog-articles";
 import { countArticleWords, readTimeFromContent } from "@/lib/article-metrics";
 import { generateArticleSchema } from "@/lib/blog-seo";
-import { categoryLabel } from "@/lib/blog-categories";
+import { categoryLabel, mapArticleCategoryToSeoCategory } from "@/lib/blog-categories";
 import { renderArticle } from "@/lib/seo/llms";
 
 const words = (count: number) => Array.from({ length: count }, (_, index) => `palabra${index}`).join(" ");
@@ -78,6 +78,21 @@ describe("categoría legible", () => {
     const text = renderArticle(article, "ia", "https://example.org");
     expect(text).not.toContain("Categoría: fundamentos-inteligencia-artificial");
     expect(text).toContain(`Categoría: ${categoryLabel("ia", "fundamentos-inteligencia-artificial")}`);
+  });
+
+  it("un slug NO canónico («automatizacion») se resuelve a la categoría canónica donde ya cae en las listas", () => {
+    expect(categoryLabel("ia", "automatizacion")).toBe(categoryLabel("ia", "productividad-automatizacion-ia"));
+    expect(categoryLabel("ia", "automatizacion")).not.toMatch(/-|^automatizacion$/);
+    expect(mapArticleCategoryToSeoCategory("ia", "automatizacion")?.slug).toBe("productividad-automatizacion-ia");
+  });
+
+  it("el JSON-LD usa la misma función: articleSection con el nombre y keywords con el nombre de la categoría solo si la etiqueta es su slug", async () => {
+    db.rows = [row("guia", { category: "automatizacion", tags: ["automatizacion", "fundamentos-inteligencia-artificial", "Agentes"] })];
+    const article = await getArticle("ia", "guia");
+    if (!article) throw new Error("article missing");
+    const schema = generateArticleSchema(article, "ia") as { articleSection: string; keywords: string };
+    expect(schema.articleSection).toBe(categoryLabel("ia", "productividad-automatizacion-ia"));
+    expect(schema.keywords).toBe(`automatizacion, ${categoryLabel("ia", "fundamentos-inteligencia-artificial")}, Agentes`);
   });
 
   it("una categoría que no es slug conocido se deja tal cual", () => {
