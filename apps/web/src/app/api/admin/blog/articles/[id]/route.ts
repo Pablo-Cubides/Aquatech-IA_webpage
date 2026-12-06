@@ -15,6 +15,7 @@ import {
 } from "@/lib/services/blog-store";
 import { revalidateBlogSurfaces } from "@/lib/services/blog-revalidation";
 import { checkPatchForPublication, describePublicationFailure } from "@/lib/services/blog-publication";
+import { isManagedInRepository, REPOSITORY_MANAGED_MESSAGE } from "@/lib/blog-articles";
 
 // PATCH /api/admin/blog/articles/[id]
 export async function PATCH(
@@ -60,6 +61,12 @@ export async function PATCH(
     }
     if (existing.source === "CODE") {
       return NextResponse.json({ error: "Los artículos de código son de solo lectura." }, { status: 400 });
+    }
+    // SPEC-214: ni editar, ni publicar, ni reanudar, ni pausar un artículo cuyo slug vive en el repositorio (aunque aún exista su fila en la base de datos), ni renombrar otro a ese slug.
+    const newSlug = typeof parsed.data.slug === "string" ? parsed.data.slug : undefined;
+    const newPortal = parsed.data.portal ?? existing.portal;
+    if (isManagedInRepository(existing.portal, existing.slug) || (newSlug && isManagedInRepository(newPortal, newSlug))) {
+      return NextResponse.json({ error: REPOSITORY_MANAGED_MESSAGE, code: "repository_managed" }, { status: 409 });
     }
 
     // SEC-004b: el resultado de un PATCH que deja el artículo visible cumple el contrato canónico.

@@ -28,7 +28,8 @@ describe("JSON-LD sin fechas inventadas", () => {
 });
 
 describe("Article JSON-LD", () => {
-  const article = getStaticArticles("ambiental")[0];
+  // Un artículo con imagen local: las de Cloudinary (p. ej. los migrados de la BD, SPEC-214) ya son URL absolutas y se dejan tal cual.
+  const article = getStaticArticles("ambiental").find((candidate) => candidate.heroImage.startsWith("/")) ?? getStaticArticles("ambiental")[0];
 
   it("la imagen es URL absoluta", () => {
     const schema = generateArticleSchema(article, "ambiental", "https://aquatechia.com");

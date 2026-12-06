@@ -46,6 +46,7 @@
 | [SPEC-211](211-aquaquiz/spec.md)                  | AquaQuiz: preguntas en vivo y asistencia | IA / Autor | implementing | 2026-10-30 |
 | [SPEC-212](212-consulta-calificaciones-colega/spec.md) | Calificaciones y sincronización de Colega | implemented | 2026-11-02 |
 | [SPEC-213](213-admin-article-editing/spec.md) | Admin editing and editorial review for database articles | implementing | 2026-12-06 |
+| [SPEC-214](214-articulos-en-repositorio/spec.md) | Published articles live in the repository (code wins over the database) | implementing | 2026-12-06 |
 
 <!-- NEW SPECS ABOVE THIS LINE -->
 

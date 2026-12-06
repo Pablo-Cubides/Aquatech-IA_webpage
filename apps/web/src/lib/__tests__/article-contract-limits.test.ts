@@ -6,7 +6,8 @@ import { getStaticArticles } from "@/lib/blog-articles";
  * SEC-004b (ADR-0016): campos nuevos (dateModified, references), esquemas de URL y topes de longitud
  * del contrato canónico. Un artículo real y válido es el control positivo de cada caso.
  */
-const base = getStaticArticles("ia")[0];
+// Un artículo que cumple el contrato íntegro (los migrados con dos etiquetas no sirven de control positivo: SPEC-214).
+const base = getStaticArticles("ia").find((article) => article.tags.length >= 3) ?? getStaticArticles("ia")[0];
 const valid = () => structuredClone(base) as Record<string, any>;
 const fails = (article: unknown, path?: string) => {
   const result = blogArticleSchema.safeParse(article);

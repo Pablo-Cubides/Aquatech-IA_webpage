@@ -10,8 +10,9 @@ import {
   createStoredArticle,
   CreateArticleInput,
   getStoredArticlesStrict,
+  slugify,
 } from "@/lib/services/blog-store";
-import { getStaticArticles } from "@/lib/blog-articles";
+import { getStaticArticles, isManagedInRepository, REPOSITORY_MANAGED_MESSAGE } from "@/lib/blog-articles";
 import { revalidateBlogSurfaces } from "@/lib/services/blog-revalidation";
 import { checkCreateForPublication, describePublicationFailure } from "@/lib/services/blog-publication";
 
@@ -34,7 +35,8 @@ export async function GET(req: NextRequest) {
   const { portal, status, includeCode } = query.data;
 
   try {
-    let dynamicArticles = await getStoredArticlesStrict();
+    // SPEC-214: una fila de la base de datos con el slug de un artículo del repositorio queda tapada; se lista la versión de código (solo lectura).
+    let dynamicArticles = (await getStoredArticlesStrict()).filter((article) => !isManagedInRepository(article.portal, article.slug));
 
     if (portal) dynamicArticles = dynamicArticles.filter((a) => a.portal === portal);
     if (status && status !== "ALL") dynamicArticles = dynamicArticles.filter((a) => a.status === status);
@@ -43,8 +45,7 @@ export async function GET(req: NextRequest) {
     if (includeCode) {
       const portalsToFetch: ("ia" | "ambiental")[] = portal ? [portal] : ["ia", "ambiental"];
       for (const p of portalsToFetch) {
-        const dynamicSlugs = new Set(allResults.filter((article) => article.portal === p).map((article) => article.slug));
-        const staticList = getStaticArticles(p).filter((article) => !dynamicSlugs.has(article.slug)).map((a) => ({
+        const staticList = getStaticArticles(p).map((a) => ({
           ...a,
           id: `code_${p}_${a.slug}`,
           portal: p,
@@ -88,6 +89,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(describeInvalidBody(parsed.error), { status: 400 });
     }
     const body = parsed.data;
+
+    // SPEC-214: POST hace upsert por (portal, slug); un slug del repositorio no se crea ni se pisa desde el panel o la API del agente.
+    const targetSlug = body.slug?.trim() ? slugify(body.slug) : slugify(body.title);
+    if (isManagedInRepository(body.portal, targetSlug)) {
+      return NextResponse.json({ error: REPOSITORY_MANAGED_MESSAGE, code: "repository_managed" }, { status: 409 });
+    }
 
     const defaultCategory =
       body.portal === "ia" ? "Inteligencia Artificial" : "Gestión Ambiental";

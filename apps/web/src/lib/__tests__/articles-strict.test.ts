@@ -78,13 +78,17 @@ describe("con la base de datos sana", () => {
     expect(strict).toHaveLength(lenient.length);
   });
 
-  it("aplica el mismo filtrado y la misma precedencia: borrador y futuro fuera, la base manda", async () => {
+  it("aplica el mismo filtrado y la misma precedencia: borrador y futuro fuera, el repositorio manda (SPEC-214)", async () => {
     const ia = await getAllArticlesStrict("ia");
     const list = slugs(ia);
     expect(list).toContain("solo-en-base-de-datos");
     expect(list).not.toContain("borrador-no-publico");
     expect(list).not.toContain("programado-en-el-futuro");
-    expect(ia.find((a) => a.slug === "difusion-stable-diffusion")?.title).toBe("Editado desde el admin");
+    // Una fila de la base con el slug de un artículo del registro queda tapada: gana el código.
+    const overridden = ia.find((a) => a.slug === "difusion-stable-diffusion");
+    expect(overridden?.source).toBe("CODE");
+    expect(overridden?.title).not.toBe("Editado desde el admin");
+    expect(ia.filter((a) => a.slug === "difusion-stable-diffusion")).toHaveLength(1);
     // un artículo ambiental de la base no aparece en el portal IA
     expect(list).not.toContain("solo-ambiental-en-base-de-datos");
   });

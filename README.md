@@ -14,7 +14,7 @@ AquatechIA reúne herramientas educativas de inteligencia artificial y aplicacio
 | Analizar datos ambientales | Carga y visualización de datos, cálculos de correlación y herramientas de calidad del agua | [Herramientas ambientales](apps/web/src/app/(portals)/ambiental/(marketing)/herramientas/) |
 | Consultar reglas de dominio | Normativa ambiental y matrices con criterios explícitos | [Portal ambiental](apps/web/src/app/(portals)/ambiental/) |
 | Revisar una integración de producto | Autenticación, correo transaccional (Brevo), reportes de notas y AquaQuiz | [API](apps/api/src/app/api/) |
-| Gestionar el blog | Panel `/admin/content`: publicar, pausar y editar artículos de la base de datos | [Administración](apps/web/src/app/admin/content/) |
+| Gestionar el blog | Los artículos publicados viven en el repositorio (`apps/web/src/lib/articles/`) y se corrigen con una PR; el panel `/admin/content` gestiona borradores y artículos nuevos de la base de datos | [Administración](apps/web/src/app/admin/content/) · [SPEC-214](specs/214-articulos-en-repositorio/spec.md) |
 
 Las herramientas de aula y consulta de notas tienen reglas de acceso y visibilidad propias; no todas las rutas están pensadas como demos públicas. Las integraciones con cuentas, pagos o proveedores externos requieren su configuración correspondiente.
 

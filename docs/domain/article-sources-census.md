@@ -1,5 +1,7 @@
 # Censo de fuentes de artículos · mapa fuente × superficie
 
+> **Actualización 2026-12-06 (SPEC-214, ING-ART-REPO): el repositorio manda.** Los 14 artículos públicos que solo vivían en PostgreSQL se migraron a `lib/articles/<portal>/*.ts`, y la precedencia se invirtió (§3): para un slug del registro gana el código y la fila de la BD queda tapada. Hoy hay **25 publicados, todos en código** (IA 9, Ambiental 16). Las tablas y la prueba de §1–§7 son la medición histórica del 2026-11-15; la cifra vigente y el flujo de contenido están en §8.
+
 > **Encargo**: ARQ-004 · **Fecha de medición**: 2026-11-15 · **Medido sobre**: rama `refactor/ARQ-004-censo-articulos` (desde `main` `df6d41e`).
 > Lo que no se pudo medir desde aquí (la base de datos de producción) está marcado como tal; no se ha estimado.
 
@@ -9,8 +11,8 @@
 |---|---|---|---|---|---|
 | 1 | ~~`lib/blog-articles.ts` (`IA_ARTICLES`, `AMBIENTAL_ARTICLES`)~~ | Heredados: los primeros artículos, a mano. **Migrados a la fuente 3 en ARQ-007** (2026-11-17); `blog-articles.ts` ya no contiene artículos, solo la lógica de composición | 0 | 0 | — |
 | 2 | ~~`lib/new-blog-articles.ts`~~ (borrado en ARQ-006a), ~~`lib/new-ambiental-articles.ts`~~ (borrado en ARQ-007) | Segunda tanda, a mano. Sus 5 artículos vivos pasaron a la fuente 3 | 0 | 0 | — |
-| 3 | `lib/articles/index.ts` + `lib/articles/<portal>/*.ts` | Registro "un archivo por artículo" (SPEC-100, ADR-0008, `pnpm content:new`). Desde ARQ-007 es la **única** fuente estática: cada archivo valida su artículo con `blogArticleSchema` al cargarse | 2 | 9 | **IA 2 · Amb 9** |
-| 4 | PostgreSQL (`BlogPost`) | Artículos publicados por la API del agente y el admin, sin desplegar | ~12 (dato de CONT) | — | **no verificado desde aquí** (sin acceso a la base) |
+| 3 | `lib/articles/index.ts` + `lib/articles/<portal>/*.ts` | Registro "un archivo por artículo" (SPEC-100, ADR-0008, `pnpm content:new`). Desde ARQ-007 es la **única** fuente estática: cada archivo valida su artículo con `blogArticleSchema` al cargarse | 2 (**9** desde SPEC-214) | 9 (**16**) | **IA 2 · Amb 9** (a 2026-11-15; hoy IA 9 · Amb 16, ver §8) |
+| 4 | PostgreSQL (`BlogPost`) | Artículos publicados por la API del agente y el admin, sin desplegar | ~12 (dato de CONT) | — | **no verificado desde aquí** (a 2026-11-15). Medido el 2026-12-06: 20 filas, 14 públicas, ya migradas al registro (§8) |
 | 5 | Caché de disco `content/blog/articles.json` | Copia de respaldo que escribe `blog-store`; fallback si la BD falla | 1 | 0 | 1 (`introduccion-a-los-agentes-autonomos-en-ingenieria`, obsoleto respecto de la BD) |
 | — | `lib/retired-articles.mjs` | No es una fuente: lista de 14 slugs retirados y su redirección | | | |
 
@@ -31,11 +33,11 @@
 
 ## 3. Precedencia (decidida)
 
-De menor a mayor: heredados < `new-*` < `articles/index.ts` < **PostgreSQL**. Está en el código (`getStaticArticleMap` y `composeArticles` en `lib/blog-articles.ts`) y deja de ser provisional.
+**Vigente desde 2026-12-06 (SPEC-214): `articles/index.ts` > PostgreSQL.** Para un slug que está en el registro se sirve siempre el código; una fila de la BD con ese slug queda tapada (`isManagedInRepository`, `composeArticles` y `getArticle` en `lib/blog-articles.ts`). PostgreSQL solo aporta los artículos cuyo slug no está en el registro (borradores y artículos nuevos).
 
-- La base manda porque es donde se edita en caliente: un artículo corregido por el admin debe sustituir a su copia en código.
-- Entre fuentes de código gana la más reciente del flujo de trabajo.
-- Hoy es irrelevante (0 colisiones) pero está probado: la prueba falla si aparece una. Si falla, se borra o renombra el duplicado; no se reordena.
+- ~~La base manda porque es donde se edita en caliente~~ (decisión de ARQ-004, **revocada**): corregir un artículo a mano en la BD no deja revisión, diff ni historia; el dueño decidió que no aplica correcciones a mano y que los agentes las aplican con una PR.
+- Entre fuentes de código no hay precedencia: un slug repetido en el registro es un error y la prueba lo detecta (`findStaticSlugCollisions`). Se borra o renombra el duplicado; no se reordena.
+- Antes (histórico, 2026-11-15): heredados < `new-*` < `articles/index.ts` < PostgreSQL.
 
 ## 4. Mapa fuente × superficie
 
@@ -68,6 +70,22 @@ Leyenda: ✔ la ve · ✘ no la ve · ◐ solo como respaldo si la BD falla.
 - `getStoredArticlesStrict()` y `getAllArticlesStrict()`: mismo filtrado, misma fusión y misma precedencia que las tolerantes (comparten `composeArticles` e `isPubliclyVisible`) pero **no capturan** el error de la BD. Con tests que fijan: BD sana ⇒ estricta = tolerante; BD caída ⇒ la estricta lanza y la tolerante degrada.
 - `getArticlesForIndexing(portal)` (sitemap, `llms.txt`, `llms-full.txt`): en producción de Vercel el fallo **se propaga** (rompe el build y el despliegue anterior sigue sirviendo; en una revalidación en caliente Next conserva la última versión buena). En otros entornos degrada con error en el log y señal de observabilidad (`indexable-articles-incomplete`). Salida de emergencia: `ALLOW_INCOMPLETE_CONTENT=1`.
 - `getPublishedArticleCount(portal)`: `null` si la BD falla. Los "Nosotros" no pintan la tarjeta en ese caso.
+
+## 8. Migración al repositorio (SPEC-214, 2026-12-06)
+
+**Medido** con una lectura de solo lectura de `blog_posts` a través de `@ia-next/database` (TLS verificado), contrastada con el sitemap y `llms-full.txt` de producción (cada fila visible está en ambos con el mismo título; las futuras, la archivada y la retirada no): 20 filas.
+
+| Portal | En la BD | Migrados al repositorio | Se quedan en la BD |
+|---|---|---|---|
+| IA | 11 | 7 (`agentes-de-inteligencia-artificial-para-negocios`, `chatgpt-gemini-claude-para-empresas`, `consumo-de-agua-de-la-inteligencia-artificial`, `disfraz-halloween-inteligencia-artificial`, `guia-practica-implementacion-ia-empresas`, `introduccion-a-los-agentes-autonomos-en-ingenieria`, `que-es-un-modelo-de-lenguaje`) | 4: `como-implementar-ia-en-una-empresa` (retirado), `riesgos-inteligencia-artificial-tratamiento-agua` (archivado), `ia-para-cierre-de-ano-empresa` y `tendencias-inteligencia-artificial-2027-empresas` (programados a futuro) |
+| Ambiental | 9 | 7 (`como-leer-informe-laboratorio-agua-parametros`, `como-predecir-riesgos-de-calidad-del-agua-con-turbidez-ph-cloro-residual-e-irca`, `gestion-ambiental-empresarial-colombia`, `humedales-artificiales-aguas-residuales`, `plan-de-contingencia-sequia-industria-colombia`, `software-gestion-ambiental-agua`, `tratamiento-de-aguas-residuales-industriales-en-colombia`) | 2: `que-hacer-si-el-irca-es-alto` y `residuos-fiestas-fin-de-ano-agua` (programados a futuro) |
+
+- **Precedencia vigente:** registro de código > PostgreSQL. `isManagedInRepository(portal, slug)` (`lib/blog-articles.ts`) decide; la fila tapada no se sirve, no se lista en el panel y la API de admin rechaza modificarla (`409`). PostgreSQL sigue siendo la fuente de los borradores y de los artículos que nacen en el panel o con la API del agente.
+- **Por qué no se migraron los programados a futuro:** un artículo de código no mira `status` ni la fecha, así que migrarlos los publicaría antes de tiempo. El día que cada uno se publique se mueve al repositorio con la misma receta.
+- **Cero cambios:** el texto se guardó tal cual (mismo Markdown, etiquetas, categoría, fechas, extracto, imagen, autor, referencias y FAQ), sin `dateModified` (los de la BD no lo tenían) y con `readTime` igual al que el sitio ya derivaba del contenido. Prueba comparativa producción vs vista previa adjunta a la PR.
+- **Excepción de etiquetas:** 12 de los 14 se publicaron con dos etiquetas antes de SEC-004b; se conservan (`lib/articles/migrated-legacy.ts`, solo puede encoger). Están en `KNOWN_VIOLATIONS` de `articles-contract.test.ts`.
+- **Flujo de contenido:** Redacción edita el archivo y abre una PR; Rigor comprueba cifras y fuentes; el coordinador la fusiona. El panel no sirve para corregir estos artículos.
+- **Caché de disco** (`content/blog/articles.json`, fuente 5): ya no puede servir ninguno de estos slugs, porque el código gana antes de consultarla.
 
 ## 7. Poda de ARQ-006a (2026-11-15)
 

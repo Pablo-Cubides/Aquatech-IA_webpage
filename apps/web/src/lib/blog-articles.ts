@@ -31,10 +31,10 @@ export type BlogArticle = ContractBlogArticle & {
  * convertido en un mapa slug -> artículo. Antes había tres fuentes (blog-articles.ts, new-ambiental-
  * articles.ts y el registro); ARQ-007 las unificó en el registro.
  *
- * PRECEDENCIA: PostgreSQL (BlogPost) queda fuera de este mapa y SIEMPRE tiene prioridad sobre él:
- * getArticle() y getAllArticles() lo consultan primero y sustituyen el estático con el mismo slug.
- * La base de datos manda sobre el código porque es donde se edita en caliente (admin y API del
- * agente). Censo de fuentes: docs/domain/article-sources-census.md.
+ * PRECEDENCIA (SPEC-214): el REPOSITORIO manda. Un slug que está en el registro se sirve siempre desde el código; una
+ * fila de PostgreSQL (BlogPost) con ese mismo slug queda tapada y no se muestra ni se edita (el panel lo enseña como
+ * solo lectura y la API de admin rechaza modificarlo). PostgreSQL sigue siendo la fuente de los borradores y de los
+ * artículos nuevos que nacen en el panel o con la API del agente. Censo de fuentes: docs/domain/article-sources-census.md.
  *
  * Un slug repetido dentro del registro de un portal es un error: gana el último y un test falla
  * (findStaticSlugCollisions). Borra o renombra el duplicado.
@@ -45,6 +45,15 @@ function registeredArticles(portal: "ia" | "ambiental"): BlogArticle[] {
 
 function getStaticArticleMap(portal: "ia" | "ambiental"): Record<string, BlogArticle> {
   return Object.fromEntries(registeredArticles(portal).map((article) => [article.slug, article as BlogArticle]));
+}
+
+/** Motivo que se da al administrador cuando intenta cambiar un artículo que vive en el repositorio (SPEC-214). */
+export const REPOSITORY_MANAGED_MESSAGE =
+  "Este artículo se gestiona en el repositorio: se corrige con una PR sobre apps/web/src/lib/articles/<portal>/<slug>.ts, no desde el panel.";
+
+/** ¿El slug está en el registro de código del portal? Entonces el repositorio es su fuente y la base de datos no lo modifica. */
+export function isManagedInRepository(portal: "ia" | "ambiental", slug: string): boolean {
+  return Object.prototype.hasOwnProperty.call(getStaticArticleMap(portal), slug);
 }
 
 /** Los slugs repetidos dentro del registro de un portal (para el test de colisiones). */
@@ -100,21 +109,28 @@ export function getStaticArticles(portal: Portal): BlogArticle[] {
  * síncrona, para que no puedan divergir.
  */
 function composeArticles(portal: Portal, stored: StoredBlogArticle[], includeUnpublished: boolean): BlogArticle[] {
-  const dynamicArticles = stored.filter((a) => a.portal === portal);
+  // El código gana: una fila de la base de datos con un slug del registro queda tapada (SPEC-214).
+  const dynamicArticles = stored.filter((a) => a.portal === portal && !isManagedInRepository(portal, a.slug));
   // Un slug retirado (301/308 a otra página) nunca se sirve al público, sea cual sea su estado en la base de datos: si
   // alguien lo publica o reanuda, sitemap, llms.txt, llms-full.txt y .md siguen sin listarlo. El panel (includeUnpublished)
   // sí lo ve, para poder pausarlo o borrarlo.
   const filteredDynamic = includeUnpublished
     ? dynamicArticles.map(withRealReadTime)
     : dynamicArticles.filter((a) => isPubliclyVisible(a) && !isRetiredArticle(portal, a.slug)).map(withRealReadTime);
-  const dynamicSlugs = new Set(filteredDynamic.map((a) => a.slug));
-  const nonOverriddenStatic = staticArticlesFor(portal).filter((a) => !dynamicSlugs.has(a.slug));
+  const staticArticles = staticArticlesFor(portal);
   // Orden: fecha descendente. DESEMPATE: Array.prototype.sort es estable (ES2019), así que a igual
   // fecha manda el orden de la lista de entrada: primero los de la base de datos, luego los del código
   // en el orden de su registro (articles/index.ts). No reordenes el registro sin querer cambiar los listados.
-  return [...filteredDynamic, ...nonOverriddenStatic].sort(
+  return [...filteredDynamic, ...staticArticles].sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
   );
+}
+
+/** El artículo del registro de código con ese slug (null si no existe o está retirado), con su tiempo de lectura real. */
+function codeArticle(portal: Portal, slug: string): BlogArticle | null {
+  if (isRetiredArticle(portal, slug)) return null;
+  const found = getStaticArticleMap(portal)[slug];
+  return found ? withRealReadTime(found) : null;
 }
 
 function pickStored(
@@ -136,6 +152,9 @@ export async function getArticle(
   slug: string,
   includeUnpublished = false
 ): Promise<BlogArticle | null> {
+  // El repositorio manda: si el slug está en el registro no se consulta la base de datos (SPEC-214).
+  if (isManagedInRepository(portal, slug)) return codeArticle(portal, slug);
+
   try {
     const stored = await getStoredArticles();
     if (stored.some((a) => a.portal === portal && a.slug === slug)) {
@@ -145,9 +164,7 @@ export async function getArticle(
     // Dynamic read fallback
   }
 
-  if (isRetiredArticle(portal, slug)) return null;
-  const found = getStaticArticleMap(portal)[slug];
-  return found ? withRealReadTime(found) : null;
+  return codeArticle(portal, slug);
 }
 
 // Synchronous version for fallback
@@ -156,6 +173,8 @@ export function getArticleSync(
   slug: string,
   includeUnpublished = false
 ): BlogArticle | null {
+  if (isManagedInRepository(portal, slug)) return codeArticle(portal, slug);
+
   try {
     const stored = getStoredArticlesSync();
     if (stored.some((a) => a.portal === portal && a.slug === slug)) {
@@ -165,9 +184,7 @@ export function getArticleSync(
     // Fallback
   }
 
-  if (isRetiredArticle(portal, slug)) return null;
-  const found = getStaticArticleMap(portal)[slug];
-  return found ? withRealReadTime(found) : null;
+  return codeArticle(portal, slug);
 }
 
 // Helper function to get all articles from a portal. TOLERANTE: si la base falla degrada a
