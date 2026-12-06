@@ -8,7 +8,7 @@ import ArticleEditModal, { type EditableArticleRecord } from "./ArticleEditModal
 // proposals, so here the guides are loaded without the `retired` flag. The retired behaviour has its own test file.
 vi.mock("@/lib/admin/article-review-guides", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/admin/article-review-guides")>();
-  return { ...original, ARTICLE_REVIEW_GUIDES: original.ARTICLE_REVIEW_GUIDES.map(({ retired: _retired, ...guide }) => guide) };
+  return { ...original, ARTICLE_REVIEW_GUIDES: original.ARTICLE_REVIEW_GUIDES.map((guide) => ({ ...guide, retired: undefined })) };
 });
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });

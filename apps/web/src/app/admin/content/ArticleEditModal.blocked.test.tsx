@@ -6,7 +6,7 @@ import ArticleEditModal, { type EditableArticleRecord } from "./ArticleEditModal
 // Aquí se fuerza ese resultado para comprobar lo que hace el panel: no guardar nada y mostrar lo que se perdería.
 vi.mock("@/lib/admin/article-review-guides", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/admin/article-review-guides")>();
-  return { ...original, ARTICLE_REVIEW_GUIDES: original.ARTICLE_REVIEW_GUIDES.map(({ retired: _retired, ...guide }) => guide) };
+  return { ...original, ARTICLE_REVIEW_GUIDES: original.ARTICLE_REVIEW_GUIDES.map((guide) => ({ ...guide, retired: undefined })) };
 });
 vi.mock("@/lib/admin/article-editing", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/admin/article-editing")>();
