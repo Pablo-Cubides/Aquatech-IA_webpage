@@ -6,7 +6,7 @@ import type { BlogArticle } from "@ia-next/contracts";
 // contrato al cargar el módulo; no relajes los topes del esquema para que pase.
 const article: BlogArticle = blogArticleSchema.parse({
   slug: "consumo-de-agua-de-la-inteligencia-artificial",
-  title: "¿Cuánta agua consume la IA? Litros por consulta, por día y por año",
+  title: "¿Cuánta agua consume la IA? Litros por consulta, día y año",
   category: "fundamentos-inteligencia-artificial",
   date: "2026-10-12",
   readTime: 11,

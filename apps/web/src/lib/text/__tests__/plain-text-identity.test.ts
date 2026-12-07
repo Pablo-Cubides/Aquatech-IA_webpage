@@ -28,6 +28,8 @@
  * Recalculado el 2026-12-07 por cambio de CONTENIDO (RED-006 ronda 2 / RIG-010: cifras por día y año rotuladas como
  * globales, Altman y Mistral atribuidos, 519 ml fuera del cuerpo, enlaces canónicos y Microsoft en `references`);
  * plain-text.ts sin cambios.
+ * Recalculado el 2026-12-07 por cambio de CONTENIDO (RED-007 / SPEC-214: título del artículo de consumo de agua acortado
+ * a 58 caracteres para que el `<title>` lo conserve entero), sobre main 87a6f5c; plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -35,7 +37,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "7f920e71a7a816b16e5c8a2ecb18aca9daf640516e8018258a268e6f2042be53";
+const EXPECTED_SHA256 = "01ed11825b31d018956e542202a2ff1f51e94216033df1de048c7c1082ad0dea";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
