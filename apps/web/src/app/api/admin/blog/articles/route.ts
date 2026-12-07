@@ -16,10 +16,18 @@ import { getStaticArticles, isManagedInRepository, REPOSITORY_MANAGED_MESSAGE } 
 import { revalidateBlogSurfaces } from "@/lib/services/blog-revalidation";
 import { checkCreateForPublication, describePublicationFailure } from "@/lib/services/blog-publication";
 
+// Contrato de la consulta (docs/contracts/admin-blog-articles-api.md). Sigue siendo estricto: un parámetro desconocido o un
+// valor inválido responde 400. Se toleran dos usos que los clientes externos ya tenían (ING-API-LIMIT):
+//  - `status` sin distinguir mayúsculas (`scheduled` = `SCHEDULED`);
+//  - `limit`: entero de 1 a 1000 que recorta la lista ya ordenada.
 const articleListQuerySchema = z.object({
   portal: z.enum(["ia", "ambiental"]).optional(),
-  status: z.enum(["ALL", "PUBLISHED", "SCHEDULED", "PAUSED", "ARCHIVED", "DRAFT"]).optional(),
+  status: z.preprocess(
+    (value) => (typeof value === "string" ? value.toUpperCase() : value),
+    z.enum(["ALL", "PUBLISHED", "SCHEDULED", "PAUSED", "ARCHIVED", "DRAFT"]).optional(),
+  ),
   includeCode: z.enum(["true", "false"]).optional(),
+  limit: z.coerce.number().int().min(1).max(1000).optional(),
 }).strict();
 
 // GET /api/admin/blog/articles
@@ -32,7 +40,9 @@ export async function GET(req: NextRequest) {
   if (!query.success) {
     return NextResponse.json({ error: "Parámetros de consulta inválidos." }, { status: 400 });
   }
-  const { portal, status, includeCode } = query.data;
+  const { portal, status, limit } = query.data;
+  // `includeCode=false` es "no": antes se leía como verdadero porque la cadena "false" no está vacía.
+  const includeCode = query.data.includeCode === "true";
 
   try {
     // SPEC-214: una fila de la base de datos con el slug de un artículo del repositorio queda tapada; se lista la versión de código (solo lectura).
@@ -60,7 +70,9 @@ export async function GET(req: NextRequest) {
     }
 
     allResults.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    return NextResponse.json({ success: true, total: allResults.length, articles: allResults });
+    // `total` cuenta todo lo que cumple el filtro; `articles` es el recorte a `limit` (el mismo orden de siempre).
+    const articles = limit ? allResults.slice(0, limit) : allResults;
+    return NextResponse.json({ success: true, total: allResults.length, returned: articles.length, articles });
   } catch (error) {
     console.error("[API Blog Articles] PostgreSQL list failed:", error);
     return NextResponse.json(
