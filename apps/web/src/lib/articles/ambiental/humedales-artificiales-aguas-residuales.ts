@@ -56,7 +56,22 @@ const article: BlogArticle = parseMigratedArticle({
   },
   tags: [
     "nuevas-tecnologias-ambientales",
-    "AMBIENTAL"
+    "AMBIENTAL",
+    "Humedales artificiales"
+  ],
+  references: [
+    {
+      title: "Constructed Wetlands for Wastewater Treatment",
+      url: "https://doi.org/10.3390/w2030530",
+      source: "Vymazal, J. (2010), Water, 2(3), 530",
+      description: "Síntesis de cinco décadas de humedales artificiales que el texto cita como «Vymazal (2010)». Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "Les filtres plantés de végétaux pour le traitement des eaux usées domestiques en milieu tropical. Guide de dimensionnement de la filière tropicalisée",
+      url: "https://ofb.gouv.fr/doc/les-filtres-plantes-de-vegetaux-pour-le-traitement-des-eaux-usees-domestiques-en-milieu",
+      source: "Lombard-Latune, R. y Molle, P. (2017), Agence française pour la biodiversité (hoy OFB)",
+      description: "Guía que el texto cita como «Lombard-Latune y Molle (2017)» para los filtros verticales en clima tropical. Página de la OFB; la guía está en francés. Consultado el 7 de diciembre de 2026.",
+    },
   ]
 });
 

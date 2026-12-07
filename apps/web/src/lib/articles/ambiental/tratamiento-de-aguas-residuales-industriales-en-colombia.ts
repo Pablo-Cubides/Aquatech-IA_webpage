@@ -61,7 +61,58 @@ const article: BlogArticle = parseMigratedArticle({
   },
   tags: [
     "nuevas-tecnologias-ambientales",
-    "AMBIENTAL"
+    "AMBIENTAL",
+    "Aguas residuales industriales"
+  ],
+  references: [
+    {
+      title: "Ley 99 de 1993: crea el Ministerio del Medio Ambiente y organiza el Sistema Nacional Ambiental (SINA)",
+      url: "https://normas.cra.gov.co/gestor/docs/ley_0099_1993.htm",
+      source: "Congreso de la República, reproducida en el Gestor Normativo de la CRA",
+      description: "Norma que el texto cita como base del control de la contaminación hídrica y del SINA. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "Decreto 1076 de 2015: Decreto Único Reglamentario del Sector Ambiente y Desarrollo Sostenible",
+      url: "https://normas.cra.gov.co/gestor/docs/decreto_1076_2015.htm",
+      source: "Ministerio de Ambiente y Desarrollo Sostenible, reproducido en el Gestor Normativo de la CRA",
+      description: "Compilación de los decretos reglamentarios del sector ambiental. El texto cita su art. 2.2.3.3.4.17 (obligaciones de los suscriptores en los vertimientos a la red de alcantarillado) y el art. 2.2.3.3.4.18 (obligaciones del prestador del servicio de alcantarillado). Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "Resolución 631 de 2015: parámetros y valores límites máximos permisibles en los vertimientos puntuales a cuerpos de aguas superficiales y a los sistemas de alcantarillado público",
+      url: "https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_0631_2015.htm",
+      source: "Ministerio de Ambiente y Desarrollo Sostenible, reproducida en el Gestor Normativo de la CRA",
+      description: "Norma de los límites de vertimiento a aguas superficiales y alcantarillado; el texto cita su art. 16. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "Resolución 1256 de 2021: por la cual se reglamenta el uso de las aguas residuales",
+      url: "https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_1256_2021.htm",
+      source: "Ministerio de Ambiente y Desarrollo Sostenible, reproducida en el Gestor Normativo de la CRA",
+      description: "Norma que define recirculación y reúso; el texto la cita en la tabla y en el art. 8, que deroga la Resolución 1207 de 2014. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "Resolución 1207 de 2014: disposiciones relacionadas con el uso de aguas residuales tratadas",
+      url: "https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_1207_2014.htm",
+      source: "Ministerio de Ambiente y Desarrollo Sostenible, reproducida en el Gestor Normativo de la CRA",
+      description: "Norma anterior de reúso, que el texto menciona como derogada por la Resolución 1256 de 2021. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "Concepto SSPD-OJ-2024-325 (31 de julio de 2024)",
+      url: "https://normas.cra.gov.co/gestor/docs/concepto_superservicios_0000325_2024.htm",
+      source: "Superintendencia de Servicios Públicos Domiciliarios, reproducido en el Gestor Normativo de la CRA",
+      description: "Concepto que el texto cita como orientación no vinculante sobre la distribución de agua con fines diferentes al consumo. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "Acueducto de Bogotá radicó solicitud para aprovechar agua PTAR Salitre",
+      url: "https://bogota.gov.co/mi-ciudad/habitat/acueducto-de-bogota-radico-solicitud-para-aprovechar-agua-ptar-salitre",
+      source: "Alcaldía de Bogotá, Bogota.gov.co (comunicado del 11 de marzo de 2025)",
+      description: "Comunicado que el texto cita para la solicitud de concesión de reúso de 77 litros por segundo de la PTAR Salitre. Es un comunicado: no informa de que la concesión se hubiera otorgado. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "Sello Ambiental Colombiano (SAC)",
+      url: "https://www.minambiente.gov.co/asuntos-ambientales-sectorial-y-urbana/sello-ambiental-colombiano-sac/",
+      source: "Ministerio de Ambiente y Desarrollo Sostenible",
+      description: "Página oficial del distintivo voluntario que el texto describe en los incentivos. Consultado el 7 de diciembre de 2026.",
+    },
   ]
 });
 

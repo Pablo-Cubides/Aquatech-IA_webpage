@@ -65,7 +65,22 @@ const article: BlogArticle = parseMigratedArticle({
   },
   tags: [
     "nuevas-tecnologias-ambientales",
-    "AMBIENTAL"
+    "AMBIENTAL",
+    "Sequía y El Niño"
+  ],
+  references: [
+    {
+      title: "ISO 46001:2019: Water efficiency management systems. Requirements with guidance for use",
+      url: "https://www.iso.org/standard/68286.html",
+      source: "Organización Internacional de Normalización (ISO), 2019",
+      description: "Norma de sistemas de gestión de eficiencia hídrica que el texto cita en el plan de contingencia. Ficha oficial; el texto completo de la norma es de pago. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "ISO 14046:2014: Environmental management. Water footprint. Principles, requirements and guidelines",
+      url: "https://www.iso.org/standard/43263.html",
+      source: "Organización Internacional de Normalización (ISO), 2014",
+      description: "Norma de huella de agua que el texto contrapone a la ISO 46001. Ficha oficial; el texto completo de la norma es de pago. Consultado el 7 de diciembre de 2026.",
+    },
   ]
 });
 

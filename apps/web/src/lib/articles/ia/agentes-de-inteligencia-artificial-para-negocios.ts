@@ -61,7 +61,46 @@ const article: BlogArticle = parseMigratedArticle({
   },
   tags: [
     "fundamentos-inteligencia-artificial",
-    "IA"
+    "IA",
+    "Agentes IA"
+  ],
+  references: [
+    {
+      title: "Donating MCP to the Agentic AI Foundation",
+      url: "https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation",
+      source: "Anthropic (2025)",
+      description: "Anuncio que el texto cita para la donación del Model Context Protocol (MCP) a la Agentic AI Foundation y las descargas de sus SDK. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "Built by Lawyers, Tailored by You",
+      url: "https://www.harvey.ai/blog/built-by-lawyers-tailored-by-you",
+      source: "Harvey (mayo de 2026)",
+      description: "Entrada del blog de la empresa que el texto cita para el dato de sus clientes del sector jurídico; es una cifra de la propia empresa, no una medición independiente. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "The state of AI in 2026: On the road to ROI",
+      url: "https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai",
+      source: "McKinsey & Company (agosto de 2026)",
+      description: "Encuesta global que el texto cita para la proporción de organizaciones que escalan agentes de IA en al menos una función. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "From Ambition to Activation: Organizations Stand at the Untapped Edge of AI’s Potential, Reveals Deloitte Survey",
+      url: "https://www.deloitte.com/us/en/about/press-room/state-of-ai-report-2026.html",
+      source: "Deloitte, State of AI in the Enterprise 2026",
+      description: "Comunicado de prensa que el texto cita para la proporción de empresas con un modelo maduro de gobernanza de agentes. La dirección que usa el texto redirige a esta (.html). Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "AI’s productivity promise: mind the value gap",
+      url: "https://www.pwc.ie/reports/ceo-survey-2025/artificial-intelligence.html",
+      source: "PwC Irlanda (2025), edición irlandesa de la encuesta anual a directores generales",
+      description: "Fuente de las cifras del 44 % y el 24 % que cita el texto. Son de la edición irlandesa, no de la encuesta global, y se refieren a la IA generativa en general, no solo a agentes. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "Gartner Predicts 40% of Enterprise Apps Will Feature Task-Specific AI Agents by 2026, Up from Less Than 5% in 2025",
+      url: "https://www.gartner.com/en/newsroom/press-releases/2025-08-26-gartner-predicts-40-percent-of-enterprise-apps-will-feature-task-specific-ai-agents-by-2026-up-from-less-than-5-percent-in-2025",
+      source: "Gartner (agosto de 2025)",
+      description: "Comunicado que el texto cita; es una predicción, no una medición. Consultado el 7 de diciembre de 2026.",
+    },
   ]
 });
 

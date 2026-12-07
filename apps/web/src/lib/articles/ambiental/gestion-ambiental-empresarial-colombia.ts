@@ -66,7 +66,8 @@ const article: BlogArticle = parseMigratedArticle({
   },
   tags: [
     "gestion-ambiental-instrumentos",
-    "AMBIENTAL"
+    "AMBIENTAL",
+    "Beneficios tributarios ambientales"
   ]
 });
 

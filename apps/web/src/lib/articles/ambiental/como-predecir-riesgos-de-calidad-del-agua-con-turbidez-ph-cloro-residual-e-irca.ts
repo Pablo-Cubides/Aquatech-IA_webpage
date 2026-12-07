@@ -61,7 +61,16 @@ const article: BlogArticle = parseMigratedArticle({
   },
   tags: [
     "nuevas-tecnologias-ambientales",
-    "AMBIENTAL"
+    "AMBIENTAL",
+    "IRCA"
+  ],
+  references: [
+    {
+      title: "Resolución 2115 de 2007: características, instrumentos básicos y frecuencias del sistema de control y vigilancia de la calidad del agua para consumo humano",
+      url: "https://cancilleria.gov.co/normograma/compilacion/docs/resolucion_minproteccion_2115_2007.htm",
+      source: "Ministerio de la Protección Social y MAVDT, reproducida en el Normograma de la Cancillería",
+      description: "Norma del IRCA que el texto cita, incluido el rango de cloro residual libre de 0,3 a 2,0 mg/L en la red de distribución. Consultado el 7 de diciembre de 2026.",
+    },
   ]
 });
 

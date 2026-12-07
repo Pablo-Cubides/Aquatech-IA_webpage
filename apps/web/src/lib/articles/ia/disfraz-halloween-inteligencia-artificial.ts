@@ -60,7 +60,22 @@ const article: BlogArticle = parseMigratedArticle({
   },
   tags: [
     "fundamentos-inteligencia-artificial",
-    "IA"
+    "IA",
+    "Generación de Imágenes"
+  ],
+  references: [
+    {
+      title: "How to Write Effective AI Image Prompts",
+      url: "https://leonardo.ai/news/ai-image-prompts",
+      source: "Leonardo.Ai, empresa de generación de imágenes",
+      description: "Guía del proveedor que el texto enlaza para escribir instrucciones (prompts) de imagen. Es una fuente del propio proveedor de la herramienta. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "Virtual Try On: Try On Clothes Online Free with AI",
+      url: "https://aiclothswap.com/virtual-try-on",
+      source: "AI Cloth Swap, herramienta de prueba virtual",
+      description: "Página del proveedor que el texto enlaza como ejemplo de probador virtual. Es una fuente del propio proveedor de la herramienta. Consultado el 7 de diciembre de 2026.",
+    },
   ]
 });
 

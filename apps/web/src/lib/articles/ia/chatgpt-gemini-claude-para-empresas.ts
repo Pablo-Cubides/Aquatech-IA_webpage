@@ -51,7 +51,8 @@ const article: BlogArticle = parseMigratedArticle({
   },
   tags: [
     "fundamentos-inteligencia-artificial",
-    "IA"
+    "IA",
+    "ChatGPT vs Gemini vs Claude"
   ]
 });
 

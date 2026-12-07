@@ -61,7 +61,8 @@ const article: BlogArticle = parseMigratedArticle({
   },
   tags: [
     "nuevas-tecnologias-ambientales",
-    "AMBIENTAL"
+    "AMBIENTAL",
+    "Software de gestión ambiental"
   ]
 });
 

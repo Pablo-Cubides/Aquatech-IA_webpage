@@ -61,7 +61,22 @@ const article: BlogArticle = parseMigratedArticle({
   },
   tags: [
     "nuevas-tecnologias-ambientales",
-    "AMBIENTAL"
+    "AMBIENTAL",
+    "Calidad del Agua"
+  ],
+  references: [
+    {
+      title: "DBO vs DQO en aguas residuales industriales",
+      url: "https://tratamientodeaguascolombia.com/dbo-dqo-aguas-residuales-industriales/",
+      source: "Tratamiento de Aguas Colombia (TAC), empresa de servicios",
+      description: "Página que el texto enlaza al mencionar el Standard Methods for the Examination of Water and Wastewater. Es una fuente secundaria, de una empresa; la referencia normativa original es el Standard Methods, que no se enlaza. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "Conductividad vs. Salinidad vs. Sólidos Disueltos Totales (TDS): Guía de conversión",
+      url: "https://wizsensor.com/es/conductividad-vs-salinidad-vs-tds/",
+      source: "WizSensor, fabricante de sensores",
+      description: "Página que el texto enlaza para la relación entre conductividad y sólidos disueltos totales. Es una fuente secundaria, de un fabricante. Consultado el 7 de diciembre de 2026.",
+    },
   ]
 });
 
