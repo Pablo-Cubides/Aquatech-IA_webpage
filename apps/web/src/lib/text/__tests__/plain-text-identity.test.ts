@@ -21,7 +21,7 @@
  * Recalculado el 2026-12-06 por cambio de CONTENIDO (RIG-005 / RED-004: 6 retoques en aguas residuales y en la guía de
  * implementación), sobre main 666df28; plain-text.ts sin cambios.
  * Recalculado el 2026-12-07 por cambio de CONTENIDO (RED-005 / SPEC-214: tercera etiqueta en 12 artículos migrados y
- * `references` en 9 de los 14), sobre main c72499d; plain-text.ts sin cambios.
+ * `references` en 7 de los 14 tras la ronda de RIG-007), sobre main c72499d; plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -29,7 +29,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "4b0994a7a429c6e4eecb28adb89c41553d2deda0ad118073b2095c7e4ac1902d";
+const EXPECTED_SHA256 = "e723259e6c79f2506f21d8b96f94fadfddbc0e2c5b1823d3de4ee7d869da40f1";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 

@@ -23,7 +23,7 @@ const article: BlogArticle = parseMigratedArticle({
       {
         id: "estructura-formal-y-elementos-de-aseguramiento-de-calidad-en-el-reporte",
         title: "Estructura formal y elementos de aseguramiento de calidad en el reporte",
-        content: "Interpretar un reporte analítico exige validar la trazabilidad metrológica y validez legal antes de examinar cifras individuales. Todo informe técnico de un laboratorio ambiental debe consignar la acreditación oficial bajo la certificación ISO y los datos de la cadena de custodia. Las auditorías ambientales demuestran que laboratorios no certificados por ISO generan inconsistencias en el aseguramiento de calidad QA que distorsionan los resultados analíticos. Los ensayos deben ejecutarse conforme a compendios normativos estandarizados, principalmente el [Standard Methods for the Examination of Water and Wastewater](https://tratamientodeaguascolombia.com/dbo-dqo-aguas-residuales-industriales/), publicado conjuntamente por APHA, AWWA y WEF.\n\nEn el encabezado se detallan las fechas y horas de toma de muestra, ingreso al laboratorio e inicio del análisis. Parámetros como pH, cloro residual, temperatura y oxígeno disuelto se degradan con rapidez si no se analizan dentro de sus periodos de retención máximos holding time. Asimismo, la documentación técnica debe certificar la preservación adecuada con refrigeración continua y adición de reactivos preservantes. En infraestructuras hídricas y pozos profundos se recomienda realizar evaluaciones mensuales cuando el agua es salobre y análisis bacteriológicos cada seis meses en tanques y reservorios. Un informe donde el tiempo transcurrido exceda los umbrales estandarizados carece de validez probatoria ante auditorías de cumplimiento.\n\nEn la sección de control de calidad interno QA y QC, los laboratorios reportan límites de detección del método LDM y límites de cuantificación LC. Cuando un resultado figura como inferior al límite de cuantificación, indica que la sustancia no es detectable por la técnica empleada en el ensayo. Comprender este criterio previene interpretaciones erróneas y permite planificar la [gestión ambiental empresarial en Colombia](/ambiental/blog/gestion-ambiental-empresarial-colombia) con datos trazables ante la autoridad."
+        content: "Interpretar un reporte analítico exige validar la trazabilidad metrológica y validez legal antes de examinar cifras individuales. Todo informe técnico de un laboratorio ambiental debe consignar la acreditación oficial bajo la certificación ISO y los datos de la cadena de custodia. Las auditorías ambientales demuestran que laboratorios no certificados por ISO generan inconsistencias en el aseguramiento de calidad QA que distorsionan los resultados analíticos. Los ensayos deben ejecutarse conforme a compendios normativos estandarizados, principalmente el Standard Methods for the Examination of Water and Wastewater, publicado conjuntamente por APHA, AWWA y WEF.\n\nEn el encabezado se detallan las fechas y horas de toma de muestra, ingreso al laboratorio e inicio del análisis. Parámetros como pH, cloro residual, temperatura y oxígeno disuelto se degradan con rapidez si no se analizan dentro de sus periodos de retención máximos holding time. Asimismo, la documentación técnica debe certificar la preservación adecuada con refrigeración continua y adición de reactivos preservantes. En infraestructuras hídricas y pozos profundos se recomienda realizar evaluaciones mensuales cuando el agua es salobre y análisis bacteriológicos cada seis meses en tanques y reservorios. Un informe donde el tiempo transcurrido exceda los umbrales estandarizados carece de validez probatoria ante auditorías de cumplimiento.\n\nEn la sección de control de calidad interno QA y QC, los laboratorios reportan límites de detección del método LDM y límites de cuantificación LC. Cuando un resultado figura como inferior al límite de cuantificación, indica que la sustancia no es detectable por la técnica empleada en el ensayo. Comprender este criterio previene interpretaciones erróneas y permite planificar la [gestión ambiental empresarial en Colombia](/ambiental/blog/gestion-ambiental-empresarial-colombia) con datos trazables ante la autoridad."
       },
       {
         id: "el-ph-y-el-equilibrio-fisicoquimico-impacto-operativo-y-limites-permisibles",
@@ -63,20 +63,6 @@ const article: BlogArticle = parseMigratedArticle({
     "nuevas-tecnologias-ambientales",
     "AMBIENTAL",
     "Calidad del Agua"
-  ],
-  references: [
-    {
-      title: "DBO vs DQO en aguas residuales industriales",
-      url: "https://tratamientodeaguascolombia.com/dbo-dqo-aguas-residuales-industriales/",
-      source: "Tratamiento de Aguas Colombia (TAC), empresa de servicios",
-      description: "Página que el texto enlaza al mencionar el Standard Methods for the Examination of Water and Wastewater. Es una fuente secundaria, de una empresa; la referencia normativa original es el Standard Methods, que no se enlaza. Consultado el 7 de diciembre de 2026.",
-    },
-    {
-      title: "Conductividad vs. Salinidad vs. Sólidos Disueltos Totales (TDS): Guía de conversión",
-      url: "https://wizsensor.com/es/conductividad-vs-salinidad-vs-tds/",
-      source: "WizSensor, fabricante de sensores",
-      description: "Página que el texto enlaza para la relación entre conductividad y sólidos disueltos totales. Es una fuente secundaria, de un fabricante. Consultado el 7 de diciembre de 2026.",
-    },
   ]
 });
 

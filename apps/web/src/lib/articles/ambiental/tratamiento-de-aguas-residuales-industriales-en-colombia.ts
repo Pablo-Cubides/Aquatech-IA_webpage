@@ -113,6 +113,12 @@ const article: BlogArticle = parseMigratedArticle({
       source: "Ministerio de Ambiente y Desarrollo Sostenible",
       description: "Página oficial del distintivo voluntario que el texto describe en los incentivos. Consultado el 7 de diciembre de 2026.",
     },
+    {
+      title: "Resolución 2115 de 2007: características, instrumentos básicos y frecuencias del sistema de control y vigilancia de la calidad del agua para consumo humano",
+      url: "https://cancilleria.gov.co/normograma/compilacion/docs/resolucion_minproteccion_2115_2007.htm",
+      source: "Ministerio de la Protección Social y MAVDT, reproducida en el Normograma de la Cancillería",
+      description: "Norma del IRCA que el texto menciona al aclarar que el IRCA mide el agua de abastecimiento para consumo humano y no los vertimientos. Consultado el 7 de diciembre de 2026.",
+    },
   ]
 });
 

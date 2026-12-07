@@ -80,13 +80,13 @@ const article: BlogArticle = blogArticleSchema.parse({
     },
     {
       title: "AI’s Water Use Is in the Spotlight. Meat Deserves a Look, Too.",
-      url: "https://sentientmedia.org/?p=52568",
+      url: "https://sentientmedia.org/chatgpts-water-use-what-uses-more/",
       source: "Sentient Media",
-      description: "Medio que recoge la aclaración de Shaolei Ren que el texto cita sobre la estimación de 519 ml. Es una fuente secundaria. Consultado el 7 de diciembre de 2026.",
+      description: "Medio que recoge la aclaración de Shaolei Ren que el texto cita sobre la estimación de 2024 de The Washington Post con UC Riverside. Es una fuente secundaria. Consultado el 7 de diciembre de 2026.",
     },
     {
       title: "The sustainability of chip making needs closer scrutiny",
-      url: "https://www.techmonitor.ai/?p=357375",
+      url: "https://www.techmonitor.ai/leadership/sustainability/chip-making-and-sustainability-intel-tsmc",
       source: "Tech Monitor (2021)",
       description: "Fuente secundaria que el texto cita para el consumo de agua de TSMC en 2020. Consultado el 7 de diciembre de 2026.",
     },

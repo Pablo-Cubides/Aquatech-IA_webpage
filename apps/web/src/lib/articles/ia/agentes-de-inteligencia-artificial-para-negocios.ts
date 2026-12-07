@@ -87,7 +87,7 @@ const article: BlogArticle = parseMigratedArticle({
       title: "From Ambition to Activation: Organizations Stand at the Untapped Edge of AI’s Potential, Reveals Deloitte Survey",
       url: "https://www.deloitte.com/us/en/about/press-room/state-of-ai-report-2026.html",
       source: "Deloitte, State of AI in the Enterprise 2026",
-      description: "Comunicado de prensa que el texto cita para la proporción de empresas con un modelo maduro de gobernanza de agentes. La dirección que usa el texto redirige a esta (.html). Consultado el 7 de diciembre de 2026.",
+      description: "Comunicado de prensa que el texto cita para el 21 % de las empresas que planean desplegar agentes y dicen tener un modelo maduro de gobernanza para ellos. La dirección que usa el texto redirige a esta (.html). Consultado el 7 de diciembre de 2026.",
     },
     {
       title: "AI’s productivity promise: mind the value gap",
