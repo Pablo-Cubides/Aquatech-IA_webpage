@@ -307,6 +307,77 @@ describe("GET /api/admin/blog/articles", () => {
     expect(getStaticArticlesMock).toHaveBeenCalledWith("ia");
   });
 
+  describe("consulta tolerante a limit y a status en minúsculas (ING-API-LIMIT)", () => {
+    const row = (slug: string, date: string, status: string) => ({ ...existingArticle, id: slug, slug, date, status });
+    const list = (query: string) => GET(new NextRequest(`http://localhost/api/admin/blog/articles${query}`));
+
+    beforeEach(() => {
+      getStoredStrictMock.mockResolvedValue([
+        row("a-viejo", "2025-01-01", "PUBLISHED"),
+        row("b-medio", "2025-02-01", "SCHEDULED"),
+        row("c-nuevo", "2025-03-01", "PUBLISHED"),
+        row("d-programado", "2025-04-01", "SCHEDULED"),
+      ]);
+      getStaticArticlesMock.mockReturnValue([]);
+    });
+
+    it("limit recorta la lista ya ordenada (la misma de siempre) e informa total y returned", async () => {
+      const full = await (await list("")).json();
+      const response = await list("?limit=2");
+      const body = await response.json();
+      expect(response.status).toBe(200);
+      expect(body.articles.map((a: { slug: string }) => a.slug)).toEqual(["d-programado", "c-nuevo"]);
+      expect(body.articles).toEqual(full.articles.slice(0, 2));
+      expect(body.total).toBe(4);
+      expect(body.returned).toBe(2);
+    });
+
+    it("un limit mayor que la lista devuelve todo; 500 y 1000 son válidos", async () => {
+      for (const limit of ["500", "1000"]) {
+        const body = await (await list(`?limit=${limit}`)).json();
+        expect(body.articles).toHaveLength(4);
+        expect(body.returned).toBe(4);
+      }
+    });
+
+    it("limit se aplica después de los filtros", async () => {
+      const body = await (await list("?status=PUBLISHED&limit=1")).json();
+      expect(body.articles.map((a: { slug: string }) => a.slug)).toEqual(["c-nuevo"]);
+      expect(body.total).toBe(2);
+    });
+
+    it("status acepta minúsculas y mezcla: scheduled = SCHEDULED", async () => {
+      for (const status of ["scheduled", "Scheduled", "SCHEDULED"]) {
+        const response = await list(`?status=${status}`);
+        expect(response.status).toBe(200);
+        expect((await response.json()).articles.map((a: { slug: string }) => a.slug)).toEqual(["d-programado", "b-medio"]);
+      }
+      expect((await (await list("?status=all")).json()).articles).toHaveLength(4);
+    });
+
+    it("sigue rechazando con 400 un parámetro desconocido", async () => {
+      for (const query of ["?foo=1", "?limit=5&offset=10", "?Limit=5", "?includecode=true"]) {
+        const response = await list(query);
+        expect(response.status, query).toBe(400);
+        expect((await response.json()).error).toBe("Parámetros de consulta inválidos.");
+      }
+    });
+
+    it("sigue rechazando con 400 un valor inválido", async () => {
+      for (const query of ["?limit=0", "?limit=-1", "?limit=1001", "?limit=abc", "?limit=", "?limit=2.5", "?status=borrador", "?status=", "?portal=IA"]) {
+        expect((await list(query)).status, query).toBe(400);
+      }
+    });
+
+    it("includeCode=false ya no incluye los artículos del repositorio", async () => {
+      getStaticArticlesMock.mockReturnValue([{ ...validPost, slug: "articulo-code", date: "2025-05-01" }]);
+      const off = await (await list("?includeCode=false")).json();
+      expect(off.articles.some((a: { source: string }) => a.source === "CODE")).toBe(false);
+      const on = await (await list("?includeCode=true")).json();
+      expect(on.articles.some((a: { source: string }) => a.source === "CODE")).toBe(true);
+    });
+  });
+
   it("informa si falla la base en vez de presentar artículos de respaldo como lista completa", async () => {
     getStoredStrictMock.mockRejectedValue(new Error("database unavailable"));
     const response = await GET(new NextRequest("http://localhost/api/admin/blog/articles?includeCode=true"));

@@ -51,7 +51,7 @@ Public tool routes live under `/ia/herramientas/*` and `/ambiental/herramientas/
 
 - Users: **NextAuth** with Google and credentials providers, Prisma adapter, **JWT sessions** (`apps/web/src/lib/auth.ts`). Login attempts are rate limited and never reveal whether an email exists (SEC-002).
 - Roles: `USER`, `ADMIN`, `MODERATOR`. `ADMIN` is re-read from the database on every admin action, not from the JWT, so a demoted admin loses access immediately; if the DB is down the answer is "not admin" (`lib/security/admin-session.ts`).
-- `/api/admin/blog/*` accepts an ADMIN session **or** `Authorization: Bearer <BLOG_AGENT_API_KEY>` (agents); token attempts are rate limited per IP and fail closed (`lib/security/blog-admin-auth.ts`).
+- `/api/admin/blog/*` accepts an ADMIN session **or** `Authorization: Bearer <BLOG_AGENT_API_KEY>` (agents); token attempts are rate limited per IP and fail closed (`lib/security/blog-admin-auth.ts`). The list query (`portal`, `status`, `includeCode`, `limit`) is documented in [docs/contracts/admin-blog-articles-api.md](docs/contracts/admin-blog-articles-api.md).
 - `apps/api` `/api/auth` is a deliberate `501 Not implemented` placeholder; there is no Firebase flow in the code today.
 - Brevo webhooks authenticate with a Bearer secret (`BREVO_WEBHOOK_SECRET`), not an HMAC signature (SEC-004).
 

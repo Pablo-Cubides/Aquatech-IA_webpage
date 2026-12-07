@@ -13,6 +13,7 @@
 |---|---|---|
 | [article.zod.ts](article.zod.ts) | `BlogArticle` Zod schema + derived TypeScript types | All article files in `apps/web/src/lib/articles/` |
 | [image-manifest.zod.ts](image-manifest.zod.ts) | Schema for AI-generated image manifests | `*.image-manifest.json` files alongside AI images |
+| [admin-blog-articles-api.md](admin-blog-articles-api.md) | Query contract of `GET /api/admin/blog/articles` (`portal`, `status`, `includeCode`, `limit`) | `apps/web/src/app/api/admin/blog/articles/route.ts` |
 | [openapi.yaml](openapi.yaml) | OpenAPI 3.1 spec for all public API endpoints | Generated from Zod schemas in `apps/api/` |
 
 ---
