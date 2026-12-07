@@ -22,6 +22,9 @@
  * implementación), sobre main 666df28; plain-text.ts sin cambios.
  * Recalculado el 2026-12-07 por cambio de CONTENIDO (RED-005 / SPEC-214: tercera etiqueta en 12 artículos migrados y
  * `references` en 7 de los 14 tras la ronda de RIG-007), sobre main c72499d; plain-text.ts sin cambios.
+ * Recalculado el 2026-12-07 por cambio de CONTENIDO (RED-006 / SPEC-214: título, descripción, respuesta corta en litros
+ * con cifras de proveedores, primera pregunta frecuente y 3 referencias nuevas en el artículo de consumo de agua), sobre
+ * main 9f43d1d; plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -29,7 +32,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "e723259e6c79f2506f21d8b96f94fadfddbc0e2c5b1823d3de4ee7d869da40f1";
+const EXPECTED_SHA256 = "0cd9d5623d5cbdf8785228690924ac7b6a88707a3e23ad45694133197bc8fe03";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
