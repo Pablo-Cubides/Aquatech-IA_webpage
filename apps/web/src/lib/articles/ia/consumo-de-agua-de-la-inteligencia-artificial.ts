@@ -64,6 +64,38 @@ const article: BlogArticle = blogArticleSchema.parse({
     "Centros de datos",
     "Consumo de agua",
     "Sostenibilidad"
+  ],
+  references: [
+    {
+      title: "Energy-saving designs for data-intensive computer processing",
+      url: "https://aihub.org/2020/07/06/energy-saving-designs-for-data-intensive-computer-processing/",
+      source: "AIhub (2020), reproduce un comunicado de la Universidad Rice",
+      description: "Fuente que el texto cita para la afirmación de la investigadora Yingyan Lin (Universidad Rice) sobre la electricidad que se va en mover datos. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "Making AI Less “Thirsty”: Uncovering and Addressing the Secret Water Footprint of AI Models",
+      url: "https://arxiv.org/abs/2304.03271",
+      source: "arXiv:2304.03271 (Li, Yang, Islam y Ren, 2023)",
+      description: "Estudio que el texto cita como «Li et al., 2023» para el agua del entrenamiento de GPT-3 y la estimación de 500 ml por entre 10 y 50 respuestas. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "AI’s Water Use Is in the Spotlight. Meat Deserves a Look, Too.",
+      url: "https://sentientmedia.org/chatgpts-water-use-what-uses-more/",
+      source: "Sentient Media",
+      description: "Medio que recoge la aclaración de Shaolei Ren que el texto cita sobre la estimación de 2024 de The Washington Post con UC Riverside. Es una fuente secundaria. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "The sustainability of chip making needs closer scrutiny",
+      url: "https://www.techmonitor.ai/leadership/sustainability/chip-making-and-sustainability-intel-tsmc",
+      source: "Tech Monitor (2021)",
+      description: "Fuente secundaria que el texto cita para el consumo de agua de TSMC en 2020. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "The carbon and water footprints of data centers and what this could mean for artificial intelligence",
+      url: "https://doi.org/10.1016/j.patter.2025.101430",
+      source: "de Vries-Gao, A. (2025), Patterns",
+      description: "Estudio que el texto cita para el rango de la huella hídrica global de la IA en 2025. Consultado el 7 de diciembre de 2026.",
+    },
   ]
 });
 

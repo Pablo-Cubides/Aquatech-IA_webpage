@@ -71,7 +71,28 @@ const article: BlogArticle = parseMigratedArticle({
   },
   tags: [
     "automatizacion",
-    "IA"
+    "IA",
+    "Implementación de IA"
+  ],
+  references: [
+    {
+      title: "CONPES 4144: Política Nacional de Inteligencia Artificial",
+      url: "https://colaboracion.dnp.gov.co/CDT/Conpes/Econ%C3%B3micos/4144.pdf",
+      source: "Departamento Nacional de Planeación (14 de febrero de 2025)",
+      description: "Documento de política pública con plan de acción para entidades del Estado; no es una norma que obligue por sí sola a las empresas privadas. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "Proyecto de Ley 025/2026 Cámara: por medio de la cual se regula la inteligencia artificial en Colombia",
+      url: "https://www.camara.gov.co/inteligencia-artificial-2/",
+      source: "Cámara de Representantes (radicado en julio de 2026; en trámite en la Comisión Sexta)",
+      description: "Ficha del proyecto de ley que el texto cita; es un proyecto en trámite, todavía no es ley ni obliga a las empresas. Consultado el 7 de diciembre de 2026.",
+    },
+    {
+      title: "Ley 1581 de 2012: disposiciones generales para la protección de datos personales",
+      url: "https://normas.cra.gov.co/gestor/docs/ley_1581_2012.htm",
+      source: "Congreso de la República, reproducida en el Gestor Normativo de la CRA",
+      description: "Norma de protección de datos personales que el texto cita como obligatoria para las empresas. Consultado el 7 de diciembre de 2026.",
+    },
   ]
 });
 

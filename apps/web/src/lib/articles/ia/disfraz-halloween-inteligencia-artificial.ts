@@ -60,7 +60,8 @@ const article: BlogArticle = parseMigratedArticle({
   },
   tags: [
     "fundamentos-inteligencia-artificial",
-    "IA"
+    "IA",
+    "Generación de Imágenes"
   ]
 });
 

@@ -61,7 +61,8 @@ const article: BlogArticle = parseMigratedArticle({
   },
   tags: [
     "modelos-lenguaje-asistentes-llm",
-    "IA"
+    "IA",
+    "LLMs"
   ]
 });
 

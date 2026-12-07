@@ -10,20 +10,7 @@ import { z } from "zod";
  * Esta lista solo puede ENCOGER: cuando Redacción añada la tercera etiqueta de un artículo, se quita su slug de aquí y el
  * contrato canónico vuelve a aplicarse íntegro (lo exige `migrated-legacy.test.ts`). Ningún artículo nuevo entra en ella.
  */
-export const MIGRATED_WITH_SHORT_TAGS: readonly string[] = [
-  "agentes-de-inteligencia-artificial-para-negocios",
-  "chatgpt-gemini-claude-para-empresas",
-  "disfraz-halloween-inteligencia-artificial",
-  "guia-practica-implementacion-ia-empresas",
-  "que-es-un-modelo-de-lenguaje",
-  "como-leer-informe-laboratorio-agua-parametros",
-  "como-predecir-riesgos-de-calidad-del-agua-con-turbidez-ph-cloro-residual-e-irca",
-  "gestion-ambiental-empresarial-colombia",
-  "humedales-artificiales-aguas-residuales",
-  "plan-de-contingencia-sequia-industria-colombia",
-  "software-gestion-ambiental-agua",
-  "tratamiento-de-aguas-residuales-industriales-en-colombia",
-];
+export const MIGRATED_WITH_SHORT_TAGS: readonly string[] = [];
 
 // Es el contrato canónico con una sola diferencia: se aceptan 1-7 etiquetas en lugar de 3-7.
 const migratedShortTagsSchema = blogArticleBaseSchema
