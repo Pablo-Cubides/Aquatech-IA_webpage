@@ -4,6 +4,8 @@ Implementación: `apps/web/src/app/api/admin/blog/articles/route.ts` (`articleLi
 
 La consulta es **estricta**: un parámetro que no esté en la tabla, o un valor inválido, responde `400 {"error": "Parámetros de consulta inválidos."}`. Las únicas tolerancias son las dos marcadas abajo (ING-API-LIMIT, SPEC-213).
 
+> ⚠️ **Para listar el sitio completo usa `includeCode=true`:** sin él, la respuesta trae solo los artículos de la base de datos (hoy 6), no los 25 que viven en el repositorio (SPEC-214). Un cliente que liste con `?limit=500` sin `includeCode=true` verá un sitio de 6 artículos. (Cifras al 2026-12-07.)
+
 | Parámetro | Valores | Efecto |
 |---|---|---|
 | `portal` | `ia` \| `ambiental` | Solo artículos de ese portal. Sin él, ambos. Minúsculas exactas. |
