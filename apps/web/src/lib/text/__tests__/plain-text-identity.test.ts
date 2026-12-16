@@ -33,6 +33,8 @@
  * Recalculado el 2026-12-16 por cambio de CONTENIDO (RED-008 / SPEC-214: sección con las cifras de OpenAI de diciembre de
  * 2026, sección sobre el agua por imagen, 3 preguntas frecuentes, descripción y 3 referencias nuevas en el artículo de
  * consumo de agua), sobre main 5d07145; plain-text.ts sin cambios.
+ * Recalculado el 2026-12-16 por cambio de CONTENIDO (RED-008, segundo commit: sin pregunta frecuente duplicada; «¿Por qué
+ * la inteligencia artificial necesita agua?» pasa a «¿Por qué la IA usa agua?»); plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -40,7 +42,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "03ebd21a182ee32ca8e4cfaaf8aa1a8e7fe94c76cdfee10db65d1459c9bf6760";
+const EXPECTED_SHA256 = "6bfbf487e79d6091c639df7653cc5b7bc942402a2c2458713f4e79ce7b1a0959";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
