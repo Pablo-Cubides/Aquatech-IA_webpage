@@ -30,6 +30,9 @@
  * plain-text.ts sin cambios.
  * Recalculado el 2026-12-07 por cambio de CONTENIDO (RED-007 / SPEC-214: título del artículo de consumo de agua acortado
  * a 58 caracteres para que el `<title>` lo conserve entero), sobre main 87a6f5c; plain-text.ts sin cambios.
+ * Recalculado el 2026-12-16 por cambio de CONTENIDO (RED-008 / SPEC-214: sección con las cifras de OpenAI de diciembre de
+ * 2026, sección sobre el agua por imagen, 3 preguntas frecuentes, descripción y 3 referencias nuevas en el artículo de
+ * consumo de agua), sobre main 5d07145; plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -37,7 +40,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "01ed11825b31d018956e542202a2ff1f51e94216033df1de048c7c1082ad0dea";
+const EXPECTED_SHA256 = "03ebd21a182ee32ca8e4cfaaf8aa1a8e7fe94c76cdfee10db65d1459c9bf6760";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
