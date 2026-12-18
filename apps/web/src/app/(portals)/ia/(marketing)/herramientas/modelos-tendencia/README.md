@@ -6,11 +6,11 @@
 
 ## Overview
 
-Interactive tool to explore the most popular AI models from Hugging Face Hub. Users can filter by trending period (last week/month) and category to discover the latest advances in machine learning.
+Interactive tool to explore the AI models that Hugging Face lists as trending. Users can filter by period (last week/month) and category. Popularity is not quality: check each model card.
 
 ## Features
 
-- 🔥 **Trending Models**: Real-time data from Hugging Face API
+- 🔥 **Trending Models**: Hugging Face trending order (not real time; 1-hour cache)
 - 📅 **Period Filter**: Last 7 days or last 30 days
 - 🏷️ **Category Filter**: Text generation, image generation, speech, etc.
 - 📊 **Statistics**: Likes, downloads, trending score

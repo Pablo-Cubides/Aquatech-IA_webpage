@@ -84,8 +84,8 @@ export const TOOL_SPECS: Record<string, ToolSpec> = {
     outputs: "Secuencia de imágenes con el ruido restante en cada paso, panel explicativo y GIF descargable.",
   },
   "modelos-tendencia": {
-    does: "Lista los modelos de IA más populares del Hugging Face Hub, con filtros por periodo (última semana o último mes) y por categoría, y muestra sus likes, descargas y puntaje de tendencia.",
-    method: "No calcula: consulta la API del Hugging Face Hub y guarda el resultado en caché durante una hora.",
+    does: "Lista los modelos del Hugging Face Hub que Hugging Face destaca como en tendencia esta semana o este mes, con filtro por categoría, y muestra likes totales, descargas de los últimos 30 días y puntaje de tendencia.",
+    method: "No calcula: consulta la API del Hugging Face Hub y guarda el resultado en caché durante una hora. Ordena según el criterio de tendencia de Hugging Face (en la vista semanal, el mismo de su puntaje de tendencia).",
     inputs: "Periodo y categoría (opcionales).",
     outputs: "Tarjetas de modelos con estadísticas y enlace al modelo en Hugging Face.",
   },
@@ -96,9 +96,3 @@ export const TOOL_SPECS: Record<string, ToolSpec> = {
     outputs: "Lista paginada de artículos con título, autores, resumen y enlaces.",
   },
 };
-
-/**
- * La guia registrada con el mismo slug describe otra cosa (prueba de Mann-Kendall) y no la herramienta de Hugging Face:
- * no se usa como metodologia en llms-full.txt. Pendiente de corregir en guides-data (contenido, cargo CONT).
- */
-export const GUIDE_MISMATCH_SLUGS: ReadonlySet<string> = new Set(["modelos-tendencia"]);

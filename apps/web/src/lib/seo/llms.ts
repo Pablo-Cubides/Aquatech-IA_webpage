@@ -11,7 +11,7 @@ import { categoryLabel } from "@/lib/blog-categories";
 import { getArticlesForIndexing } from "@/lib/articles-for-indexing";
 import { guidesData } from "@/lib/guides-data";
 import { getToolsByPortal } from "@/lib/services/tools-registry";
-import { GUIDE_MISMATCH_SLUGS, TOOL_SPECS } from "@/lib/seo/tool-specs";
+import { TOOL_SPECS } from "@/lib/seo/tool-specs";
 import { TOOL_PUBLISHED } from "@/lib/seo/tool-dates";
 import { toPlainText } from "@/lib/text/plain-text";
 import { realModifiedDate } from "@/lib/seo/article-dates";
@@ -108,7 +108,7 @@ export function renderArticle(article: BlogArticle, portal: Portal, baseUrl: str
 
 export function renderTool(tool: Tool, baseUrl: string): string {
   const spec = TOOL_SPECS[tool.slug];
-  const guide = GUIDE_MISMATCH_SLUGS.has(tool.slug) ? undefined : guidesData[tool.slug];
+  const guide = guidesData[tool.slug];
   const out: string[] = [
     `### ${toPlainText(tool.name)}`,
     "",

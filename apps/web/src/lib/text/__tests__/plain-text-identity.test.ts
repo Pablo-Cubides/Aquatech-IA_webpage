@@ -42,6 +42,8 @@
  * Recalculado el 2026-12-18 por cambio de CONTENIDO (RED-010 / SPEC-214 / RIG-014 y RIG-015: dos artículos que seguían solo en la
  * base de datos, el de cierre de año y el de residuos de fin de año, entran en el registro de código con sus correcciones),
  * sobre main 212164f; plain-text.ts sin cambios.
+ * Recalculado el 2026-12-18 por cambio de CONTENIDO (RED-009 / B2: la guía de «Modelos en tendencia» deja de describir Mann-Kendall y
+ * pasa a describir la herramienta de Hugging Face, con RIG-014 §1), sobre main 02ea988; plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -49,7 +51,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "15b6f8367c593934275a962b6b09478db74dc0437bdbf1f12bc3a53f02c809dc";
+const EXPECTED_SHA256 = "deb4241d9d7f6a3307b91572801fba324e3e11bffb357045c3a44e1248706e1d";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 

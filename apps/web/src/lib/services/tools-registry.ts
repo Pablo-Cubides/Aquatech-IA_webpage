@@ -109,7 +109,7 @@ export const iaTools: Tool[] = [
     slug: "modelos-tendencia",
     name: "Modelos de IA en Tendencia",
     description:
-      "Explora los modelos de inteligencia artificial más populares de Hugging Face. Filtra por tendencia semanal o mensual y descubre los últimos avances en machine learning.",
+      "Lista los modelos de IA que Hugging Face destaca como en tendencia esta semana o este mes, con filtros por categoría. Muestra likes, descargas (últimos 30 días) y puntaje de tendencia, con datos que pueden tener hasta una hora de retraso.",
     type: "public",
     url: "/ia/herramientas/modelos-tendencia",
     owner: "IA-Next",
@@ -119,7 +119,7 @@ export const iaTools: Tool[] = [
     seo: {
       title: "Modelos de IA en tendencia: Hugging Face | AquatechIA",
       description:
-        "Descubre los modelos de inteligencia artificial más populares de Hugging Face con estadísticas en tiempo real.",
+        "Modelos de IA en tendencia en Hugging Face esta semana o este mes: likes, descargas y categoría, con filtros. Datos con hasta una hora de retraso.",
       keywords: [
         "modelos de IA",
         "Hugging Face",
