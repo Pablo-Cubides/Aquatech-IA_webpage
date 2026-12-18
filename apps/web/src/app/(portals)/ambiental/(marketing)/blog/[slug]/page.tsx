@@ -159,7 +159,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
             <nav className="mb-8 text-sm">
               <ol className="flex items-center space-x-2 text-gray-500">
                 <li>
-                  <Link href="/ambiental" className="hover:text-[#10B981]">
+                  <Link href="/ambiental" className="hover:text-[#047857]">
                     Inicio
                   </Link>
                 </li>
@@ -167,14 +167,14 @@ export default async function BlogArticlePage({ params }: PageProps) {
                   <span>›</span>
                 </li>
                 <li>
-                  <Link href="/ambiental/blog" className="hover:text-[#10B981]">
+                  <Link href="/ambiental/blog" className="hover:text-[#047857]">
                     Blog
                   </Link>
                 </li>
                 <li>
                   <span>›</span>
                 </li>
-                <li className="text-[#10B981] font-medium">
+                <li className="text-[#047857] font-medium">
                   {categoryLabel("ambiental", article.category)}
                 </li>
               </ol>
@@ -364,7 +364,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                           section.callout.type === "info"
                             ? "text-[#059669]"
                             : section.callout.type === "success"
-                              ? "text-[#10B981]"
+                              ? "text-[#047857]"
                               : "text-red-500"
                         }`}
                       >
@@ -375,7 +375,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                             : "⚠️"}
                       </div>
                       <div>
-                        <h4
+                        <p
                           className={`font-semibold text-lg mb-1 ${
                             section.callout.type === "info"
                               ? "text-blue-800"
@@ -385,7 +385,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                           }`}
                         >
                           {section.callout.title}
-                        </h4>
+                        </p>
                         <div
                           className={
                             section.callout.type === "info"
@@ -474,7 +474,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                   {toc.map((item) => (
                     <li key={item.id}>
                       <a
-                        className="text-gray-600 hover:text-[#10B981] transition-colors block py-1"
+                        className="text-gray-600 hover:text-[#047857] transition-colors block py-1"
                         href={`#${item.id}`}
                       >
                         {item.title}
@@ -484,7 +484,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                           {item.subsections.map((sub) => (
                             <li key={sub.id}>
                               <a
-                                className="text-sm text-gray-500 hover:text-[#10B981] transition-colors block py-1"
+                                className="text-sm text-gray-500 hover:text-[#047857] transition-colors block py-1"
                                 href={`#${sub.id}`}
                               >
                                 {sub.title}
@@ -506,7 +506,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                   type="text"
                   aria-label="Buscar artículos en el blog ambiental"
                   placeholder="Buscar artículos..."
-                  className="w-full pl-10 pr-4 py-3 bg-gray-100 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#10B981] focus:border-[#10B981] text-[#0D161C] placeholder-gray-400 transition-colors"
+                  className="w-full pl-10 pr-4 py-3 bg-gray-100 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#047857] focus:border-[#047857] text-[#0D161C] placeholder-gray-400 transition-colors"
                 />
                 <svg
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5"
@@ -542,7 +542,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                   <li key={category.name}>
                     <Link
                       href={`/ambiental/blog?categoria=${category.name.toLowerCase().replace(/\s+/g, "-")}`}
-                      className="flex justify-between items-center text-gray-600 hover:text-[#10B981] transition-colors py-1"
+                      className="flex justify-between items-center text-gray-600 hover:text-[#047857] transition-colors py-1"
                     >
                       <span>{category.name}</span>
                       <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
@@ -569,7 +569,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                 />
                 <button
                   type="submit"
-                  className="w-full bg-[#F5F9F8] text-[#10B981] font-bold py-3 px-4 rounded-lg hover:bg-gray-100 transition-colors"
+                  className="w-full bg-[#F5F9F8] text-[#047857] font-bold py-3 px-4 rounded-lg hover:bg-gray-100 transition-colors"
                 >
                   Suscribirme
                 </button>

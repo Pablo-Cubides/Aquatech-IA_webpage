@@ -15,7 +15,7 @@ export default function LinkHubPage() {
         isIA ? "bg-[#0B0F19] text-white" : "bg-slate-50 text-slate-900"
       }`}
     >
-      <div className="w-full max-w-md mx-auto flex flex-col items-center">
+      <main className="w-full max-w-md mx-auto flex flex-col items-center">
         {/* Brand Header */}
         <div className="text-center mb-6">
           <div className="relative w-28 h-28 mx-auto mb-4 rounded-full overflow-hidden border-2 border-cyan-400/80 shadow-2xl p-0.5 bg-slate-900 flex items-center justify-center">
@@ -92,9 +92,9 @@ export default function LinkHubPage() {
                 🤖
               </span>
               <div className="text-left">
-                <h3 className="font-bold text-sm leading-tight">
+                <h2 className="font-bold text-sm leading-tight">
                   Explorar Portal de Inteligencia Artificial
-                </h3>
+                </h2>
                 <span className="text-[11px] opacity-75 font-normal">
                   Modelos, LLMs, visores y herramientas IA
                 </span>
@@ -119,9 +119,9 @@ export default function LinkHubPage() {
                 🌿
               </span>
               <div className="text-left">
-                <h3 className="font-bold text-sm leading-tight">
+                <h2 className="font-bold text-sm leading-tight">
                   Explorar Portal de Ingeniería Ambiental
-                </h3>
+                </h2>
                 <span className="text-[11px] opacity-75 font-normal">
                   Visores de mapas, índices de calidad e investigaciones
                 </span>
@@ -146,9 +146,9 @@ export default function LinkHubPage() {
                 👤
               </span>
               <div className="text-left">
-                <h3 className="font-bold text-sm leading-tight">
+                <h2 className="font-bold text-sm leading-tight">
                   Perfil del Autor — Pablo Cubides
-                </h3>
+                </h2>
                 <span className="text-[11px] opacity-75 font-normal">
                   Trayectoria, proyectos y herramientas educativas
                 </span>
@@ -182,9 +182,9 @@ export default function LinkHubPage() {
                 </svg>
               </div>
               <div className="text-left">
-                <h3 className="font-bold text-sm leading-tight">
+                <h2 className="font-bold text-sm leading-tight">
                   Instagram Aquatech IA
-                </h3>
+                </h2>
                 <span className="text-[11px] opacity-75 font-normal">
                   @aquatech_ia • Reels, proyectos y contenido diario
                 </span>
@@ -213,9 +213,9 @@ export default function LinkHubPage() {
                 </svg>
               </div>
               <div className="text-left">
-                <h3 className="font-bold text-sm leading-tight">
+                <h2 className="font-bold text-sm leading-tight">
                   Facebook Aquatech IA
-                </h3>
+                </h2>
                 <span className="text-[11px] opacity-75 font-normal">
                   Comunidad oficial y actualizaciones de proyectos
                 </span>
@@ -247,9 +247,9 @@ export default function LinkHubPage() {
                 </svg>
               </div>
               <div className="text-left">
-                <h3 className="font-bold text-sm leading-tight">
+                <h2 className="font-bold text-sm leading-tight">
                   X (Twitter) Aquatech IA
-                </h3>
+                </h2>
                 <span className="text-[11px] opacity-75 font-normal">
                   @Aquatech_ia • Noticias rápidas, hilos y papers
                 </span>
@@ -260,7 +260,7 @@ export default function LinkHubPage() {
             </span>
           </a>
         </div>
-      </div>
+      </main>
 
       {/* Footer copyright */}
       <footer className="mt-12 text-center text-xs opacity-60">

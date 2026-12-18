@@ -118,9 +118,9 @@ export default function ProfileSection({ portal }: ProfileSectionProps) {
   const cardBorder = isDark ? "border-[#2d2f3d]" : "border-gray-200";
   const inputBg = isDark ? "bg-[#1a1c29]" : "bg-white";
   const inputBorder = isDark ? "border-slate-600" : "border-gray-300";
-  const primaryColor = isDark ? "#00EFFF" : "#10B981";
-  const primaryColorClass = isDark ? "text-[#00EFFF]" : "text-[#10B981]";
-  const primaryBgClass = isDark ? "bg-[#00EFFF]" : "bg-[#10B981]";
+  const primaryColor = isDark ? "#00EFFF" : "#047857";
+  const primaryColorClass = isDark ? "text-[#00EFFF]" : "text-[#047857]";
+  const primaryBgClass = isDark ? "bg-[#00EFFF]" : "bg-[#047857]";
   const primaryButtonText = isDark ? "text-[#10111A]" : "text-white";
 
   return (

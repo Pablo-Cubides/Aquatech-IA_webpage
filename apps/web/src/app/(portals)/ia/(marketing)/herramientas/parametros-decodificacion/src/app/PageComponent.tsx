@@ -367,7 +367,7 @@ export default function Home() {
         description="Playground interactivo para experimentar con Temperatura, Top-k, Top-p y penalización por repetición en modelos de lenguaje grandes."
         url="https://aquatechia.com/ia/herramientas/parametros-decodificacion"
       />
-      <main className="max-w-7xl mx-auto p-8 text-white">
+      <div className="max-w-7xl mx-auto p-8 text-white">
         {/* Enhanced header with LLM Tune logo */}
         <header className="mb-12 animate-slide-down relative">
           <div className="flex flex-col md:flex-row items-start md:items-center gap-8 mb-8">
@@ -1091,7 +1091,7 @@ export default function Home() {
 
       </section>
 
-      <footer className="text-center text-sm text-[#CCCCCC] mt-16 pb-8 border-t border-white/5 pt-8">
+      <div className="text-center text-sm text-[#CCCCCC] mt-16 pb-8 border-t border-white/5 pt-8">
         <div className="flex items-center justify-center gap-2 mb-3">
           <div className="w-8 h-8 rounded-lg bg-gradient-cyber flex items-center justify-center">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -1108,8 +1108,8 @@ export default function Home() {
         <p className="mt-2 text-xs text-gray-600">
           Diseñado con foco en accesibilidad y experiencia de aprendizaje
         </p>
-      </footer>
-    </main>
+      </div>
+    </div>
     </>
   );
 }

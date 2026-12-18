@@ -11,6 +11,8 @@ export const metadata: Metadata = {
     "comparar metodologías EIA",
   ],
   openGraph: {
+    url: "https://aquatechia.com/ambiental/herramientas/generador-matrices/selector",
+    type: "website",
     images: [{ url: "https://aquatechia.com/images/og-image-ambiental.jpg", width: 1200, height: 630 }],
     title: "Selector de Matriz EIA - Encuentra la Metodología Ideal",
     description:
@@ -104,12 +106,12 @@ export default function Selector() {
         <div className="space-y-8">
           {questions.map((q, index) => (
             <div key={q.id} className="border-b pb-6 last:border-b-0">
-              <h3 className="text-xl font-semibold mb-4 flex items-center">
+              <h2 className="text-xl font-semibold mb-4 flex items-center">
                 <span className="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm mr-3">
                   {index + 1}
                 </span>
                 {q.question}
-              </h3>
+              </h2>
               <div className="grid gap-3 ml-11">
                 {q.options.map((option, optIndex) => (
                   <div
@@ -132,9 +134,9 @@ export default function Selector() {
         </div>
 
         <div className="mt-8 p-6 bg-gray-50 rounded-lg">
-          <h3 className="font-semibold text-lg mb-3">
+          <h2 className="font-semibold text-lg mb-3">
             Recomendaciones rápidas por sector:
-          </h3>
+          </h2>
           <div className="grid md:grid-cols-3 gap-4 text-sm">
             <div className="p-3 bg-white rounded border">
               <div className="font-medium text-blue-700">Leopold</div>

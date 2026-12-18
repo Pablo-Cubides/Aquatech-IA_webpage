@@ -36,6 +36,21 @@ export default function ToolSeoBlock({
   const guide = guidesData[slug];
   const url = `${SITE_URL}${tool.url}`;
   const portalName = portal === "ia" ? "Portal IA" : "Portal Ambiental";
+  // Colores por portal: el bloque se pinta sobre el fondo del portal (oscuro en IA, blanco en Ambiental).
+  const tone =
+    portal === "ia"
+      ? {
+          body: "text-gray-300",
+          heading: "text-white",
+          link: "text-cyan-400 underline hover:text-cyan-300",
+          guide: "[&_a]:text-cyan-400 [&_a]:underline [&_a:hover]:text-cyan-300",
+        }
+      : {
+          body: "text-gray-700",
+          heading: "text-slate-900",
+          link: "text-[#0077B6] underline hover:text-[#005a8d]",
+          guide: "[&_a]:text-[#0077B6] [&_a]:underline [&_a:hover]:text-[#005a8d]",
+        };
 
   const faqs = buildToolFaqs(tool, portal);
 
@@ -71,27 +86,27 @@ export default function ToolSeoBlock({
   };
 
   return (
-    <section aria-labelledby={`sobre-${slug}`} className="mx-auto max-w-4xl px-4 py-12 text-gray-300">
+    <section aria-labelledby={`sobre-${slug}`} className={`mx-auto max-w-4xl px-4 py-12 ${tone.body}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(webApp) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumb) }} />
-      <h2 id={`sobre-${slug}`} className="text-2xl font-bold text-white">
+      <h2 id={`sobre-${slug}`} className={`text-2xl font-bold ${tone.heading}`}>
         Sobre {tool.name}
       </h2>
       <p className="mt-3 leading-relaxed">{tool.description}</p>
 
       {guide?.sections?.map((section) => (
         <div key={section.title} className="mt-8">
-          <h3 className="text-xl font-semibold text-white">{section.title}</h3>
-          <div className="mt-2 leading-relaxed" dangerouslySetInnerHTML={{ __html: inlineMarkdownToHtml(section.content) }} />
+          <h3 className={`text-xl font-semibold ${tone.heading}`}>{section.title}</h3>
+          <div className={`mt-2 leading-relaxed ${tone.guide}`} dangerouslySetInnerHTML={{ __html: inlineMarkdownToHtml(section.content) }} />
         </div>
       ))}
 
-      <h2 className="mt-12 text-2xl font-bold text-white">Preguntas frecuentes</h2>
+      <h2 className={`mt-12 text-2xl font-bold ${tone.heading}`}>Preguntas frecuentes</h2>
       <div className="mt-4 space-y-5">
         {faqs.map((faq) => (
           <div key={faq.question}>
-            <h3 className="text-lg font-semibold text-white">{faq.question}</h3>
+            <h3 className={`text-lg font-semibold ${tone.heading}`}>{faq.question}</h3>
             <p className="mt-1 leading-relaxed">{faq.answer}</p>
           </div>
         ))}
@@ -99,11 +114,11 @@ export default function ToolSeoBlock({
 
       {related?.length ? (
         <>
-          <h2 className="mt-12 text-2xl font-bold text-white">Artículos relacionados</h2>
+          <h2 className={`mt-12 text-2xl font-bold ${tone.heading}`}>Artículos relacionados</h2>
           <ul className="mt-4 list-disc space-y-2 pl-5">
             {related.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className="text-cyan-400 underline hover:text-cyan-300">
+                <a href={link.href} className={tone.link}>
                   {link.label}
                 </a>
               </li>

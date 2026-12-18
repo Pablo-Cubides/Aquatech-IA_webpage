@@ -59,13 +59,13 @@ export default async function AmbientalNosotrosPage() {
             <div className="mt-8 flex flex-wrap justify-center gap-4 lg:justify-start">
               <Link
                 href="/ambiental/herramientas"
-                className="inline-block rounded-lg bg-[#10B981] px-6 py-3 text-base font-bold text-white transition-transform duration-200 hover:scale-105"
+                className="inline-block rounded-lg bg-[#047857] px-6 py-3 text-base font-bold text-white transition-transform duration-200 hover:scale-105"
               >
                 Explorar herramientas
               </Link>
               <Link
                 href="/ambiental/blog"
-                className="inline-block rounded-lg border border-gray-300 bg-white px-6 py-3 text-base font-bold transition-all duration-200 hover:scale-105 hover:border-[#10B981] hover:text-[#10B981]"
+                className="inline-block rounded-lg border border-gray-300 bg-white px-6 py-3 text-base font-bold transition-all duration-200 hover:scale-105 hover:border-[#047857] hover:text-[#047857]"
               >
                 Leer nuestro blog
               </Link>
@@ -92,7 +92,7 @@ export default async function AmbientalNosotrosPage() {
           <div className="flex flex-col items-start rounded-lg border border-gray-200 bg-white p-8 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg">
             <div className="mb-4 rounded-full bg-green-100 p-3">
               <svg
-                className="text-[#10B981]"
+                className="text-[#047857]"
                 width="28"
                 height="28"
                 viewBox="0 0 24 24"
@@ -153,7 +153,7 @@ export default async function AmbientalNosotrosPage() {
             </ul>
             <Link
               href="#cta-final"
-              className="mt-6 text-sm font-bold text-[#10B981] hover:underline"
+              className="mt-6 text-sm font-bold text-[#047857] hover:underline"
             >
               Ver casos de uso →
             </Link>
@@ -163,7 +163,7 @@ export default async function AmbientalNosotrosPage() {
           <div className="flex flex-col items-start rounded-lg border border-gray-200 bg-white p-8 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg">
             <div className="mb-4 rounded-full bg-green-100 p-3">
               <svg
-                className="text-[#10B981]"
+                className="text-[#047857]"
                 width="28"
                 height="28"
                 viewBox="0 0 24 24"
@@ -224,7 +224,7 @@ export default async function AmbientalNosotrosPage() {
             </ul>
             <Link
               href="#valores"
-              className="mt-6 text-sm font-bold text-[#10B981] hover:underline"
+              className="mt-6 text-sm font-bold text-[#047857] hover:underline"
             >
               Conoce nuestros valores →
             </Link>
@@ -311,7 +311,7 @@ export default async function AmbientalNosotrosPage() {
                 key={label}
                 className="rounded-lg border border-gray-200 bg-white p-6 text-center shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
               >
-                <div className="text-3xl font-bold text-[#10B981]">{kpi}</div>
+                <div className="text-3xl font-bold text-[#047857]">{kpi}</div>
                 <p className="mt-2 text-sm text-gray-700">{label}</p>
               </div>
             ))}
@@ -344,7 +344,7 @@ export default async function AmbientalNosotrosPage() {
                 <summary className="flex cursor-pointer list-none items-center justify-between p-5 hover:bg-gray-50">
                   <span className="font-medium">{q}</span>
                   <svg
-                    className="h-5 w-5 text-[#10B981] transition-transform duration-300 group-open:rotate-180"
+                    className="h-5 w-5 text-[#047857] transition-transform duration-300 group-open:rotate-180"
                     viewBox="0 0 20 20"
                     fill="currentColor"
                     aria-hidden
@@ -382,13 +382,13 @@ export default async function AmbientalNosotrosPage() {
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link
               href="/ambiental/herramientas"
-              className="inline-block rounded-lg bg-[#10B981] px-8 py-4 text-lg font-bold text-white shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-transform duration-200 hover:scale-105"
+              className="inline-block rounded-lg bg-[#047857] px-8 py-4 text-lg font-bold text-white shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-transform duration-200 hover:scale-105"
             >
               Empezar a explorar
             </Link>
             <Link
               href="/ambiental/productos"
-              className="inline-block rounded-lg border border-gray-300 bg-white px-8 py-4 text-lg font-bold transition-all duration-200 hover:scale-105 hover:border-[#10B981] hover:text-[#10B981]"
+              className="inline-block rounded-lg border border-gray-300 bg-white px-8 py-4 text-lg font-bold transition-all duration-200 hover:scale-105 hover:border-[#047857] hover:text-[#047857]"
             >
               Ver productos
             </Link>

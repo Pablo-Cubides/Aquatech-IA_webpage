@@ -53,7 +53,7 @@ export default function AmbientalLayout({
 }) {
   return (
     <div
-      className="min-h-screen flex flex-col bg-white text-black"
+      className="theme-ambiental min-h-screen flex flex-col bg-white text-black"
       style={
         {
           fontFamily: "var(--font-noto)",
@@ -65,8 +65,16 @@ export default function AmbientalLayout({
         } as React.CSSProperties
       }
     >
+      <a
+        href="#contenido-principal"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-900 focus:shadow-lg"
+      >
+        Saltar al contenido
+      </a>
       <HeaderAmbiental />
-      <main className="flex-grow">{children}</main>
+      <main id="contenido-principal" tabIndex={-1} className="flex-grow focus:outline-none">
+        {children}
+      </main>
       <FooterAmbiental />
     </div>
   );

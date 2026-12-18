@@ -904,7 +904,7 @@ export default function HomePage() {
                   >
                     {card.icon}
                   </div>
-                  <h3
+                  <h2
                     style={{
                       fontSize: "16px",
                       fontWeight: "600",
@@ -913,7 +913,7 @@ export default function HomePage() {
                     }}
                   >
                     {card.title}
-                  </h3>
+                  </h2>
                   <p
                     style={{
                       fontSize: "14px",

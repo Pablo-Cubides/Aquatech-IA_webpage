@@ -12,7 +12,7 @@ export default function AmbientalNotFound() {
         </p>
         <div className="flex flex-col sm:flex-row justify-center gap-4">
           <Link href="/ambiental">
-            <p className="bg-[#10B981] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#0077B6] transition-colors">
+            <p className="bg-[#047857] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#0077B6] transition-colors">
               Volver al inicio
             </p>
           </Link>

@@ -485,7 +485,7 @@ export default function Home() {
       </div>
 
       {/* --- PANELES DE VISUALIZACIÓN --- */}
-      <main className="grid flex-grow grid-cols-1 gap-6 mb-8 lg:grid-cols-3">
+      <div className="grid flex-grow grid-cols-1 gap-6 mb-8 lg:grid-cols-3">
         <div className="flex flex-col card">
           <h2 className="text-xl font-semibold mb-4 text-[#00D4FF]">
             Ruido Inicial
@@ -545,14 +545,14 @@ export default function Home() {
             lowerText={`Modelo: ${selectedModel}\n\nPrompt: ${selectedOriginalPrompt}`}
           />
         </div>
-      </main>
+      </div>
 
-      <footer className="text-center">
+      <div className="text-center">
         <p className="text-sm text-[#FFB700] bg-[#FFB700]/10 border border-[#FFB700]/30 rounded-lg px-4 py-3 max-w-2xl mx-auto">
           ℹ️ Esta es una simulación educativa que demuestra cómo los modelos de
           difusión generan imágenes mejorando progresivamente la calidad.
         </p>
-      </footer>
+      </div>
     </div>
   );
 }

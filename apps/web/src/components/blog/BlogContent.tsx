@@ -486,13 +486,13 @@ export function BlogContent({
                         />
                       </div>
                       <div className="flex-1">
-                        <h4
+                        <p
                           className={`font-semibold text-gray-900 group-hover:text-${primaryColor}-600 transition-colors text-sm leading-tight`}
                         >
                           {post.title.length > 50
                             ? post.title.slice(0, 47) + "..."
                             : post.title}
-                        </h4>
+                        </p>
                         <div
                           className={`flex items-center gap-2 mt-2 text-xs ${textSecondary}`}
                         >

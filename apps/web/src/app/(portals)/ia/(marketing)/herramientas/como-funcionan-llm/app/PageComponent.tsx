@@ -146,7 +146,7 @@ function ExploraModeloApp() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-6 py-12">
+      <div className="max-w-7xl mx-auto px-6 py-12">
         {/* Progress Bar con números de pasos */}
         <div className="mb-12">
           <div className="flex gap-2 items-center overflow-x-auto pb-2">
@@ -301,7 +301,7 @@ function ExploraModeloApp() {
           </div>
 
         </section>
-      </main>
+      </div>
     </div>
     </>
   );

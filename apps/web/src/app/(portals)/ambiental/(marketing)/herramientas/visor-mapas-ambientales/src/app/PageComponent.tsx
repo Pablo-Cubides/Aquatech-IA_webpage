@@ -783,15 +783,7 @@ interface WQPResultItem {
 
   return (
     <ErrorBoundary>
-      {/* Skip Link for Accessibility */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-0 focus:left-0 focus:z-50 focus:p-4 focus:bg-primary-600 focus:text-white focus:font-semibold"
-      >
-        Saltar al contenido principal
-      </a>
-
-      <main id="main-content" className="flex flex-col min-h-screen">
+      <div className="flex flex-col min-h-screen">
         {/* Header */}
         <header
           className="bg-white border-b border-gray-200 shadow-sm"
@@ -1942,7 +1934,7 @@ interface WQPResultItem {
             </div>
           </div>
         </section>
-      </main>
+      </div>
 
       {/* Upload wizard modal */}
       {showUploadWizard && (
