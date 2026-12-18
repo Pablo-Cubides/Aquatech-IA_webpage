@@ -16,6 +16,8 @@
  * se revisaron ambas diferencias y se comprobó que el resto del corpus y plain-text.ts no cambiaron desde ddd98a8.
  * Recalculado el 2026-12-06 por cambio de CONTENIDO (SPEC-214: 14 artículos migrados de PostgreSQL entran en el registro de código);
  * plain-text.ts sin cambios: lo único que cambia es que el corpus de artículos de código tiene 14 artículos más.
+ * Recalculado el 2026-12-18 por cambio de CONTENIDO (A3, RIG-013: la guía de Conesa corrige la fórmula y los umbrales), sobre main 212164f más 58;
+ * comprobado que el único cambio del corpus es esa entrada de guidesData y que plain-text.ts no se tocó.
  * Recalculado el 2026-12-06 por cambio de CONTENIDO (RIGOR-004 / RED-003: correcciones en 4 artículos: aguas residuales,
  * guía de implementación, agentes para negocios y consumo de agua); sobre main d1442c8; plain-text.ts sin cambios.
  * Recalculado el 2026-12-06 por cambio de CONTENIDO (RIG-005 / RED-004: 6 retoques en aguas residuales y en la guía de
@@ -47,7 +49,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "14948defa5825ceb67a56bb86bbde3193c86befe57f5ed2ea571c5cbe7d8ef33";
+const EXPECTED_SHA256 = "15b6f8367c593934275a962b6b09478db74dc0437bdbf1f12bc3a53f02c809dc";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
