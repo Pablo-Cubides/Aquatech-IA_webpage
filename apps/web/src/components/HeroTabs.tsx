@@ -55,9 +55,9 @@ export default function HeroTabs({ knowledge }: HeroTabsProps) {
           <div className="p-6 text-left rounded-lg bg-gray-50">
             {tab === "fundamentos" && (
               <div>
-                <h3 className="mb-4 text-2xl font-semibold">
+                <h2 className="mb-4 text-2xl font-semibold">
                   ¿Qué son las matrices de EIA?
-                </h3>
+                </h2>
                 <div className="overflow-auto leading-relaxed text-gray-700 max-h-64">
                   {knowledge.fundamentos?.[0]?.text?.slice(0, 1500) ??
                     "Las matrices de Evaluación de Impacto Ambiental son herramientas sistemáticas que permiten identificar, valorar y comparar los efectos ambientales de un proyecto sobre los factores del medio ambiente."}
@@ -67,26 +67,26 @@ export default function HeroTabs({ knowledge }: HeroTabsProps) {
 
             {tab === "matrices" && (
               <div>
-                <h3 className="mb-4 text-2xl font-semibold">
+                <h2 className="mb-4 text-2xl font-semibold">
                   Tipos de matrices EIA
-                </h3>
+                </h2>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   <div className="p-4 border rounded-lg">
-                    <h4 className="text-lg font-bold">Leopold</h4>
+                    <h3 className="text-lg font-bold">Leopold</h3>
                     <p className="mt-2 text-sm text-gray-600">
                       Matriz cuali-cuantitativa clásica. Magnitud (-10 a +10) e
                       Importancia (1-10).
                     </p>
                   </div>
                   <div className="p-4 border rounded-lg">
-                    <h4 className="text-lg font-bold">Conesa</h4>
+                    <h3 className="text-lg font-bold">Conesa</h3>
                     <p className="mt-2 text-sm text-gray-600">
                       Evaluación multicriterio con 10 atributos. Más detallada y
                       precisa.
                     </p>
                   </div>
                   <div className="p-4 border rounded-lg">
-                    <h4 className="text-lg font-bold">Battelle-Columbus</h4>
+                    <h3 className="text-lg font-bold">Battelle-Columbus</h3>
                     <p className="mt-2 text-sm text-gray-600">
                       Sistema por parámetros con UIP y calidades. Enfoque
                       cuantitativo.
@@ -98,9 +98,9 @@ export default function HeroTabs({ knowledge }: HeroTabsProps) {
 
             {tab === "casos" && (
               <div>
-                <h3 className="mb-4 text-2xl font-semibold">
+                <h2 className="mb-4 text-2xl font-semibold">
                   Casos de estudio
-                </h3>
+                </h2>
                 <p className="text-gray-700">
                   Aprende con casos reales de diferentes sectores:
                   infraestructura, minería, agricultura y turismo. Cada caso

@@ -33,7 +33,7 @@ const Section = ({ title, children, icon }: { title: string; children: React.Rea
 const IntegrationCard = ({ title, description, badge, color }: { title: string; description: string; badge: string; color: string }) => (
   <div className={`p-6 rounded-2xl border ${color} bg-white h-full hover:shadow-lg transition-all`}>
     <span className="text-xs font-bold uppercase tracking-wider mb-2 block opacity-70">{badge}</span>
-    <h4 className="text-xl font-bold mb-2 text-gray-900">{title}</h4>
+    <h3 className="text-xl font-bold mb-2 text-gray-900">{title}</h3>
     <p className="text-sm text-gray-600 leading-relaxed">{description}</p>
   </div>
 );
@@ -68,7 +68,7 @@ export default function GuiaGeoVisorPage() {
       <div className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-4 gap-12">
         {/* Navigation Sidebar */}
         <aside className="lg:col-span-1 border-r border-gray-200 pr-8 hidden lg:block h-fit sticky top-24">
-          <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">Contenido</h3>
+          <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">Contenido</p>
           <nav className="flex flex-col gap-3">
             <a href="#introduccion" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">📄 Introducción</a>
             <a href="#integraciones-globales" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">🌐 Integraciones</a>
@@ -126,19 +126,19 @@ export default function GuiaGeoVisorPage() {
             <div className="space-y-10">
               <div className="relative pl-8 border-l-2 border-blue-200">
                 <span className="absolute -left-3.5 top-0 w-7 h-7 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">1</span>
-                <h4 className="text-lg font-bold text-gray-900 mb-2">Selecciona la Fuente</h4>
+                <h3 className="text-lg font-bold text-gray-900 mb-2">Selecciona la Fuente</h3>
                 <p className="text-gray-600">Elige entre las capas de APIs externas (Globales) o activa la capa de "Datos Locales" para usar tus propios archivos.</p>
               </div>
               
               <div className="relative pl-8 border-l-2 border-blue-200">
                 <span className="absolute -left-3.5 top-0 w-7 h-7 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">2</span>
-                <h4 className="text-lg font-bold text-gray-900 mb-2">Ajusta los Filtros</h4>
+                <h3 className="text-lg font-bold text-gray-900 mb-2">Ajusta los Filtros</h3>
                 <p className="text-gray-600">Define el país de interés, el rango de fechas y los parámetros específicos que deseas analizar. La mayoría de capas externas requieren un parámetro seleccionado para mostrar puntos.</p>
               </div>
 
               <div className="relative pl-8 border-l-2 border-blue-200">
                 <span className="absolute -left-3.5 top-0 w-7 h-7 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">3</span>
-                <h4 className="text-lg font-bold text-gray-900 mb-2">Explora e Interactúa</h4>
+                <h3 className="text-lg font-bold text-gray-900 mb-2">Explora e Interactúa</h3>
                 <p className="text-gray-600">Haz clic en los puntos del mapa para abrir el panel de detalles. Podrás ver gráficos de tendencias, valores exactos y metadatos de la estación o sensor.</p>
               </div>
             </div>
@@ -146,7 +146,7 @@ export default function GuiaGeoVisorPage() {
 
           <Section title="Tus Propios Datos" icon="📊">
             <div className="bg-slate-900 rounded-3xl p-8 text-white mb-8">
-              <h4 className="text-2xl font-bold mb-4">💾 Pruebalo tú mismo</h4>
+              <h3 className="text-2xl font-bold mb-4">💾 Pruebalo tú mismo</h3>
               <p className="mb-6 opacity-90">Descarga este dataset de ejemplo y súbelo en la sección "Local" de GeoVisor para ver cómo el sistema procesa archivos CSV.</p>
               <a 
                 href="/datasets/ejemplo-calidad-aire.csv" 

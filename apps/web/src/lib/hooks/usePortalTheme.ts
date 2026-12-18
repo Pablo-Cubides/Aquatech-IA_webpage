@@ -34,7 +34,7 @@ export function usePortalTheme(): PortalTheme {
       textSecondary: "text-gray-600",
       textAccent: "text-[#0077B6]",
       borderCard: "border-gray-200",
-      btnPrimary: "bg-gradient-to-r from-[#0077B6] to-[#10B981] hover:opacity-95 text-white shadow-md",
+      btnPrimary: "bg-gradient-to-r from-[#0077B6] to-[#047857] hover:opacity-95 text-white shadow-md",
       btnSecondary: "bg-white border border-[#0077B6] text-[#0077B6] hover:bg-blue-50",
       logoSrc: "/images/logo-aquatech.png",
     };

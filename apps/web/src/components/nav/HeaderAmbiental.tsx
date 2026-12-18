@@ -2,10 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { AuthButton } from "../auth/AuthModal";
 
 export default function HeaderAmbiental() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pathname = usePathname() ?? "";
+  // Página actual: se marca con aria-current y con subrayado (no solo con color).
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header className="sticky top-0 z-50 flex items-center justify-between whitespace-nowrap border-b border-solid border-blue-600/20 bg-white/80 px-10 py-3 backdrop-blur-md transition-all duration-300">
@@ -39,6 +43,7 @@ export default function HeaderAmbiental() {
           </Link>
           <Link
             href="/ambiental"
+            aria-current="true"
             className="rounded-full bg-blue-600 px-4 py-1 font-semibold text-white transition-all duration-300"
           >
             Ambiental
@@ -51,25 +56,29 @@ export default function HeaderAmbiental() {
         <nav aria-label="Navegación principal de Ambiental" className="flex items-center gap-6 text-sm font-medium">
           <Link
             href="/ambiental/nosotros"
-            className="text-gray-700 transition-colors duration-300 hover:text-blue-600"
+            aria-current={isActive("/ambiental/nosotros") ? "page" : undefined}
+            className={`text-gray-700 transition-colors duration-300 hover:text-blue-600 ${isActive("/ambiental/nosotros") ? "!text-blue-700 underline underline-offset-8 decoration-2" : ""}`}
           >
             Nosotros
           </Link>
           <Link
             href="/ambiental/blog"
-            className="text-gray-700 transition-colors duration-300 hover:text-blue-600"
+            aria-current={isActive("/ambiental/blog") ? "page" : undefined}
+            className={`text-gray-700 transition-colors duration-300 hover:text-blue-600 ${isActive("/ambiental/blog") ? "!text-blue-700 underline underline-offset-8 decoration-2" : ""}`}
           >
             Blog
           </Link>
           <Link
             href="/ambiental/herramientas"
-            className="text-gray-700 transition-colors duration-300 hover:text-blue-600"
+            aria-current={isActive("/ambiental/herramientas") ? "page" : undefined}
+            className={`text-gray-700 transition-colors duration-300 hover:text-blue-600 ${isActive("/ambiental/herramientas") ? "!text-blue-700 underline underline-offset-8 decoration-2" : ""}`}
           >
             Herramientas
           </Link>
           <Link
             href="/ambiental/autor"
-            className="text-gray-700 transition-colors duration-300 hover:text-blue-600"
+            aria-current={isActive("/ambiental/autor") ? "page" : undefined}
+            className={`text-gray-700 transition-colors duration-300 hover:text-blue-600 ${isActive("/ambiental/autor") ? "!text-blue-700 underline underline-offset-8 decoration-2" : ""}`}
           >
             Autor
           </Link>
@@ -124,28 +133,32 @@ export default function HeaderAmbiental() {
           <nav aria-label="Navegación móvil de Ambiental" className="flex flex-col p-4 space-y-3">
             <Link
               href="/ambiental/nosotros"
-              className="text-gray-700 transition-colors duration-300 hover:text-blue-600 py-2"
+              aria-current={isActive("/ambiental/nosotros") ? "page" : undefined}
+              className={`text-gray-700 transition-colors duration-300 hover:text-blue-600 py-2 ${isActive("/ambiental/nosotros") ? "!text-blue-700 underline underline-offset-8 decoration-2" : ""}`}
               onClick={() => setIsMenuOpen(false)}
             >
               Nosotros
             </Link>
             <Link
               href="/ambiental/blog"
-              className="text-gray-700 transition-colors duration-300 hover:text-blue-600 py-2"
+              aria-current={isActive("/ambiental/blog") ? "page" : undefined}
+              className={`text-gray-700 transition-colors duration-300 hover:text-blue-600 py-2 ${isActive("/ambiental/blog") ? "!text-blue-700 underline underline-offset-8 decoration-2" : ""}`}
               onClick={() => setIsMenuOpen(false)}
             >
               Blog
             </Link>
             <Link
               href="/ambiental/herramientas"
-              className="text-gray-700 transition-colors duration-300 hover:text-blue-600 py-2"
+              aria-current={isActive("/ambiental/herramientas") ? "page" : undefined}
+              className={`text-gray-700 transition-colors duration-300 hover:text-blue-600 py-2 ${isActive("/ambiental/herramientas") ? "!text-blue-700 underline underline-offset-8 decoration-2" : ""}`}
               onClick={() => setIsMenuOpen(false)}
             >
               Herramientas
             </Link>
             <Link
               href="/ambiental/autor"
-              className="text-gray-700 transition-colors duration-300 hover:text-blue-600 py-2"
+              aria-current={isActive("/ambiental/autor") ? "page" : undefined}
+              className={`text-gray-700 transition-colors duration-300 hover:text-blue-600 py-2 ${isActive("/ambiental/autor") ? "!text-blue-700 underline underline-offset-8 decoration-2" : ""}`}
               onClick={() => setIsMenuOpen(false)}
             >
               Autor

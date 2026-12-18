@@ -373,7 +373,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                             : "⚠️"}
                       </div>
                       <div>
-                        <h4
+                        <p
                           className={`font-semibold text-lg mb-1 ${
                             section.callout.type === "info"
                               ? "text-blue-300"
@@ -383,7 +383,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                           }`}
                         >
                           {section.callout.title}
-                        </h4>
+                        </p>
                         <div
                           className={
                             section.callout.type === "info"

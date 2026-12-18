@@ -208,7 +208,7 @@ export default function ModelosTendenciaPage() {
       </div>
 
       {/* Footer References */}
-      <footer className="border-t border-[rgba(0,239,255,0.1)] bg-[#10111A]/50 py-8">
+      <div className="border-t border-[rgba(0,239,255,0.1)] bg-[#10111A]/50 py-8">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -241,7 +241,7 @@ export default function ModelosTendenciaPage() {
             </a>
           </div>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }

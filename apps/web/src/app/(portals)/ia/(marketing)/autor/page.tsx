@@ -354,7 +354,7 @@ export default function IAAutorPage() {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
       />
 
-      <main className="body-font bg-[#000000] text-[#CCCCCC]">
+      <div className="body-font bg-[#000000] text-[#CCCCCC]">
         {/* Header con breadcrumb */}
         <header className="bg-[#000000]/80 backdrop-blur border-b border-[rgba(0,239,255,0.1)] sticky top-0 z-40">
           <div className="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
@@ -1007,7 +1007,7 @@ export default function IAAutorPage() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </>
   );
 }

@@ -231,7 +231,7 @@ export default async function NosotrosPage() {
       </section>
 
       {/* VALORES */}
-      <section className="bg-[#000000] py-20 sm:py-24">
+      <section id="valores" className="scroll-mt-20 bg-[#000000] py-20 sm:py-24">
         <div className="mx-auto max-w-screen-xl px-4 text-center sm:px-6 lg:px-8">
           <h2
             className="text-3xl font-bold sm:text-4xl"
@@ -344,7 +344,7 @@ export default async function NosotrosPage() {
       </section>
 
       {/* CTA FINAL */}
-      <section className="bg-gradient-to-tr from-[#00EFFF]/20 to-[#000000] py-20 sm:py-24">
+      <section id="cta-final" className="scroll-mt-20 bg-gradient-to-tr from-[#00EFFF]/20 to-[#000000] py-20 sm:py-24">
         <div className="mx-auto max-w-screen-xl px-4 text-center sm:px-6 lg:px-8">
           <h2
             className="mx-auto max-w-3xl text-3xl font-bold md:text-4xl"
