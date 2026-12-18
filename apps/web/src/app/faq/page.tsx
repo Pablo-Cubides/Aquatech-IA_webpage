@@ -106,12 +106,12 @@ export default function FAQPage() {
               key={index}
               className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow"
             >
-              <h3 className="text-lg font-semibold text-gray-900 mb-3 flex items-start gap-3">
+              <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-start gap-3">
                 <span className="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-bold">
                   {index + 1}
                 </span>
                 {faq.question}
-              </h3>
+              </h2>
               <p className="text-gray-600 leading-relaxed pl-11">
                 {faq.answer}
               </p>
