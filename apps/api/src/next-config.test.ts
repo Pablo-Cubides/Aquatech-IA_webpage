@@ -2,8 +2,14 @@
  * Cabeceras de seguridad y X-Powered-By de apps/api (A5, plan de cierre 2026).
  */
 import { describe, expect, it } from "vitest";
-// @ts-expect-error — el archivo de configuración es .mjs sin declaraciones de tipos.
-import nextConfig, { apiSecurityHeaders } from "../next.config.mjs";
+import rawConfig, { apiSecurityHeaders } from "../next.config.mjs";
+
+// El archivo de configuración es .mjs y TypeScript lo tipa como NextConfig (con todo opcional): se afirma lo que esta prueba usa.
+const nextConfig = rawConfig as unknown as {
+  poweredByHeader: boolean;
+  headers: () => Promise<Array<{ source: string; headers: Array<{ key: string; value: string }> }>>;
+  rewrites: () => Promise<unknown>;
+};
 
 describe("next.config de apps/api", () => {
   it("no anuncia X-Powered-By", () => {
