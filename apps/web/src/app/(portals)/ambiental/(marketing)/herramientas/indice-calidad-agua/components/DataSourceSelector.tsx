@@ -86,7 +86,7 @@ export default function DataSourceSelector({
                 Archivo CSV/Excel
               </h3>
               <p className="text-sm text-gray-600">
-                Cargue múltiples muestras desde un archivo
+                Cargue varias muestras desde un archivo .csv, .txt o .xlsx (hoja con fecha, ubicacion, parametro, valor y unidad; solo valores, sin macros ni fórmulas)
               </p>
             </button>
 

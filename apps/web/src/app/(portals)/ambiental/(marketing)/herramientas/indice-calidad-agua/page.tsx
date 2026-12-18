@@ -19,7 +19,9 @@ import {
   downloadCSV,
 } from "./utils/csv-utils";
 import { exportToPDF, printReport } from "./utils/pdf-export";
-import { formatCalendarDate } from "@/lib/dates/calendar-date";
+import { readWaterXlsx, XlsxImportError } from "./utils/xlsx-import";
+import { formatSampleDate } from "./utils/format-sample-date";
+import type { CSVRow } from "./utils/csv-utils";
 import IndexCard from "./components/IndexCard";
 
 // Gris neutro para un valor sin categoría (nunca el color de una categoría inventada).
@@ -47,16 +49,8 @@ export default function IndiceCalidadAguaPage() {
     setCurrentStep("input-data");
   };
 
-  // Manejador de archivo CSV con validación de plausibilidad
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    setCsvError(null);
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const text = e.target?.result as string;
-      const rows = parseCSV(text);
+  // Filas de un CSV/TXT o de un .xlsx → muestras, con validación de plausibilidad. Misma ruta para los tres formatos (RIG-013 T17).
+  const processRows = (rows: CSVRow[]) => {
       const { samples: waterSamples, issues: valueIssues } = csvToWaterSamplesDetailed(rows);
 
       // Valores ilegibles: error visible, nunca un 0 silencioso (DOM-001 B2)
@@ -122,7 +116,28 @@ export default function IndiceCalidadAguaPage() {
 
       setSamples(samplesWithIndices);
       setCurrentStep("view-results");
-    };
+  };
+
+  // Manejador de archivo: .csv/.txt se leen como texto; .xlsx como libro (solo valores, con límites; ver utils/xlsx-import.ts).
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setCsvError(null);
+    const reader = new FileReader();
+    if (/\.xlsx$/i.test(file.name)) {
+      reader.onload = async (e) => {
+        try {
+          processRows(await readWaterXlsx(e.target?.result as ArrayBuffer, file.name));
+        } catch (error) {
+          setCsvError(error instanceof XlsxImportError ? error.message : "No se pudo leer el libro de Excel.");
+        }
+      };
+      reader.onerror = () => setCsvError("No se pudo leer el archivo.");
+      reader.readAsArrayBuffer(file);
+      return;
+    }
+    reader.onload = (e) => processRows(parseCSV(e.target?.result as string));
     reader.readAsText(file);
   };
 
@@ -153,7 +168,7 @@ export default function IndiceCalidadAguaPage() {
           <div className="max-w-4xl mx-auto px-4">
             <div className="bg-white rounded-lg shadow-lg p-8">
               <h2 className="text-2xl font-bold text-gray-900 mb-6">
-                Cargar Archivo CSV
+                Cargar archivo CSV o Excel
               </h2>
 
               {csvError && (
@@ -168,11 +183,11 @@ export default function IndiceCalidadAguaPage() {
 
               <div className="mb-6">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Seleccione su archivo CSV
+                  Seleccione su archivo (.csv, .txt o .xlsx)
                 </label>
                 <input
                   type="file"
-                  accept=".csv,.txt"
+                  accept=".csv,.txt,.xlsx"
                   onChange={handleFileUpload}
                   className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100"
                 />
@@ -180,11 +195,15 @@ export default function IndiceCalidadAguaPage() {
 
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
                 <h3 className="font-semibold text-blue-900 mb-2">
-                  Formato esperado del CSV:
+                  Formato esperado (CSV, TXT o Excel .xlsx):
                 </h3>
                 <code className="text-sm text-blue-800 block mb-4">
                   fecha,ubicacion,parametro,valor,unidad
                 </code>
+                <p className="text-xs text-blue-800 mb-4">
+                  En Excel (.xlsx): una hoja llamada «Datos» (o la primera) con esos mismos encabezados en la fila 1. Se leen solo los
+                  valores; las macros y las fórmulas no se ejecutan. Máximo 5 MB y 5000 filas.
+                </p>
                 
                 <p className="text-sm text-blue-800 mb-3">
                   Descargue un ejemplo según el índice que desea calcular:
@@ -331,7 +350,7 @@ export default function IndiceCalidadAguaPage() {
               <div>
                 <span className="text-sm text-gray-500">Fecha:</span>
                 <p className="font-medium">
-                  {(currentSample.sampleDate ? formatCalendarDate(currentSample.sampleDate) || currentSample.sampleDate : currentSample.date?.toLocaleDateString()) ?? "N/A"}
+                  {formatSampleDate(currentSample)}
                 </p>
               </div>
               <div>

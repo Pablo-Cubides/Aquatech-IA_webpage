@@ -43,3 +43,6 @@ Card and PDF show the coverage line before the risk level; «Sin riesgo» is nev
 
 ### US-006 — Conesa documentation
 `guides-data.ts` and `tool-specs.ts` give the formula with AC once and the thresholds Irrelevante <25, Moderado 25–50, Severo 50–75, Crítico >75.
+
+### US-007 — Excel input (B7)
+The calculator accepts `.xlsx` as well as `.csv` and `.txt` (RIG-013 T17: the same data gives the same IRCA in the three). Only values are read: no formulas or macros run (`.xlsm` and `.xls` are refused, the VBA project is not read, a formula cell enters with its stored value or empty). The workbook is validated at the boundary with Zod (≤ 5 MB, ≤ 5000 rows, ≤ 30 columns, ≤ 20 sheets, sheet «Datos» or the first, required columns fecha / ubicacion / parametro / valor, cells ≤ 200 characters). Dates show as dd/mm/aaaa (es-CO). No new dependency: `xlsx` 0.20.3 was already in the project and `pnpm audit` is clean.
