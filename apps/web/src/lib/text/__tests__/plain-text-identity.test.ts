@@ -42,6 +42,8 @@
  * Recalculado el 2026-12-18 por cambio de CONTENIDO (RED-010 / SPEC-214 / RIG-014 y RIG-015: dos artículos que seguían solo en la
  * base de datos, el de cierre de año y el de residuos de fin de año, entran en el registro de código con sus correcciones),
  * sobre main 212164f; plain-text.ts sin cambios.
+ * Recalculado el 2026-12-18 por cambio de CONTENIDO (RED-011 / SPEC-216: el artículo de la calculadora del IRCA pasa a los seis
+ * básicos, «Sin IRCA ordinario» y la cobertura de WQI/DWQI, con los textos de RIG-013 §1.4), sobre main 02ea988; plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -49,7 +51,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "15b6f8367c593934275a962b6b09478db74dc0437bdbf1f12bc3a53f02c809dc";
+const EXPECTED_SHA256 = "4c76c5e7ae9b034716fa0f3b9e11bef593b37679113a29d2175a46d846d13297";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
