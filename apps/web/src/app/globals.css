@@ -113,6 +113,10 @@
     outline: 2px solid var(--ia-accent);
     outline-offset: 3px;
   }
+  /* Foco en superficies claras (Ambiental): el cian solo funciona sobre fondo oscuro (1,42:1 sobre blanco). */
+  .theme-ambiental :focus-visible {
+    outline-color: #005a8d; /* 7,38:1 sobre blanco */
+  }
 }
 
 /* ================================
@@ -154,13 +158,8 @@
     background: var(--amb-bg);
     color: var(--amb-text);
   }
-  .theme-ambiental a {
-    color: var(--amb-primary);
-    transition: color 0.3s ease;
-  }
-  .theme-ambiental a:hover {
-    color: #005a8d;
-  }
+  /* Sin regla global de color para enlaces: con la clase en el layout recolorearía enlaces sin clase de color
+     (títulos de tarjeta, pie). Cada enlace conserva su color; aquí solo se tematizan botones y foco. */
   .theme-ambiental .title-accent {
     color: var(--amb-primary);
   }
@@ -200,11 +199,11 @@
   }
 
   .theme-ambiental .btn-primary {
-    background: var(--amb-secondary);
+    background: #047857; /* letra blanca 5,48:1; el verde #10b981 daba 2,54:1 */
     color: #ffffff;
   }
   .theme-ambiental .btn-primary:hover {
-    background: #0d9488;
+    background: #065f46; /* 7,68:1 */
     box-shadow: var(--shadow-medium);
     transform: translateY(-2px);
   }
@@ -235,6 +234,17 @@
     color: #ffffff;
     box-shadow: var(--shadow-medium);
     transform: translateY(-2px);
+  }
+
+  /* Secundario (Ambiental): azul oscuro sobre blanco, 7,56:1 */
+  .theme-ambiental .btn-secondary {
+    border: 1px solid #075985;
+    background: #ffffff;
+    color: #075985;
+  }
+  .theme-ambiental .btn-secondary:hover {
+    background: #075985;
+    color: #ffffff;
   }
 
   /* Chips */

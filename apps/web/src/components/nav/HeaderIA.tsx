@@ -2,10 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { AuthButton } from "../auth/AuthModal";
 
 export default function HeaderIA() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pathname = usePathname() ?? "";
+  // Página actual: se marca con aria-current y con subrayado (no solo con color).
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header className="sticky top-0 z-50 flex items-center justify-between whitespace-nowrap border-b border-solid border-cyan-500/20 bg-black/80 px-6 md:px-10 py-3 backdrop-blur-md transition-all duration-300">
@@ -34,6 +38,7 @@ export default function HeaderIA() {
         <div className="hidden sm:flex h-9 items-center justify-center rounded-full bg-gray-900 p-1 text-sm border border-gray-700">
           <Link
             href="/ia"
+            aria-current="true"
             className="rounded-full bg-cyan-400 px-4 py-1 font-semibold text-black transition-all duration-300"
           >
             IA
@@ -53,25 +58,29 @@ export default function HeaderIA() {
         <nav aria-label="Navegación principal de IA" className="hidden md:flex items-center gap-6 text-sm font-medium">
           <Link
             href="/ia/nosotros"
-            className="text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400"
+            aria-current={isActive("/ia/nosotros") ? "page" : undefined}
+            className={`text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400 ${isActive("/ia/nosotros") ? "!text-cyan-400 underline underline-offset-8 decoration-2" : ""}`}
           >
             Nosotros
           </Link>
           <Link
             href="/ia/blog"
-            className="text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400"
+            aria-current={isActive("/ia/blog") ? "page" : undefined}
+            className={`text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400 ${isActive("/ia/blog") ? "!text-cyan-400 underline underline-offset-8 decoration-2" : ""}`}
           >
             Blog
           </Link>
           <Link
             href="/ia/herramientas"
-            className="text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400"
+            aria-current={isActive("/ia/herramientas") ? "page" : undefined}
+            className={`text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400 ${isActive("/ia/herramientas") ? "!text-cyan-400 underline underline-offset-8 decoration-2" : ""}`}
           >
             Herramientas
           </Link>
           <Link
             href="/ia/autor"
-            className="text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400"
+            aria-current={isActive("/ia/autor") ? "page" : undefined}
+            className={`text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400 ${isActive("/ia/autor") ? "!text-cyan-400 underline underline-offset-8 decoration-2" : ""}`}
           >
             Autor
           </Link>
@@ -137,28 +146,32 @@ export default function HeaderIA() {
             </div>
             <Link
               href="/ia/nosotros"
-              className="text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400 py-2"
+              aria-current={isActive("/ia/nosotros") ? "page" : undefined}
+              className={`text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400 py-2 ${isActive("/ia/nosotros") ? "!text-cyan-400 underline underline-offset-8 decoration-2" : ""}`}
               onClick={() => setIsMenuOpen(false)}
             >
               Nosotros
             </Link>
             <Link
               href="/ia/blog"
-              className="text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400 py-2"
+              aria-current={isActive("/ia/blog") ? "page" : undefined}
+              className={`text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400 py-2 ${isActive("/ia/blog") ? "!text-cyan-400 underline underline-offset-8 decoration-2" : ""}`}
               onClick={() => setIsMenuOpen(false)}
             >
               Blog
             </Link>
             <Link
               href="/ia/herramientas"
-              className="text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400 py-2"
+              aria-current={isActive("/ia/herramientas") ? "page" : undefined}
+              className={`text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400 py-2 ${isActive("/ia/herramientas") ? "!text-cyan-400 underline underline-offset-8 decoration-2" : ""}`}
               onClick={() => setIsMenuOpen(false)}
             >
               Herramientas
             </Link>
             <Link
               href="/ia/autor"
-              className="text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400 py-2"
+              aria-current={isActive("/ia/autor") ? "page" : undefined}
+              className={`text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400 py-2 ${isActive("/ia/autor") ? "!text-cyan-400 underline underline-offset-8 decoration-2" : ""}`}
               onClick={() => setIsMenuOpen(false)}
             >
               Autor
