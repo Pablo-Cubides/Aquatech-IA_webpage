@@ -4,6 +4,9 @@ import { describe, it, expect } from "vitest";
 import { calculateWQI } from "../calculate-wqi";
 import type { WaterSample } from "../../types";
 
+// La aritmética del método se prueba con pocos parámetros; el mínimo de cobertura se prueba aparte (RIG-013, R7).
+const MATH = { minimumParameters: 1 };
+
 describe("calculateWQI", () => {
   it("debe calcular WQI excelente (90-100) con parámetros óptimos", () => {
     const sample: WaterSample = {
@@ -25,7 +28,7 @@ describe("calculateWQI", () => {
       ],
     };
 
-    const result = calculateWQI(sample);
+    const result = calculateWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.value).toBeGreaterThanOrEqual(85);
@@ -49,7 +52,7 @@ describe("calculateWQI", () => {
       ],
     };
 
-    const result = calculateWQI(sample);
+    const result = calculateWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.value).toBeLessThan(50);
@@ -69,7 +72,7 @@ describe("calculateWQI", () => {
       ],
     };
 
-    const result = calculateWQI(sample);
+    const result = calculateWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     // Con solo 2 parámetros, el cálculo debe normalizar los pesos
@@ -91,7 +94,7 @@ describe("calculateWQI", () => {
         { name: "Turbiedad", value: 5, unit: "UNT" },
       ],
     };
-    const result = calculateWQI(sample);
+    const result = calculateWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.details).toHaveLength(3);
@@ -115,7 +118,7 @@ describe("calculateWQI", () => {
       ],
     };
 
-    const result = calculateWQI(sample);
+    const result = calculateWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.details[0].value).toContain("Qi:");
@@ -134,7 +137,7 @@ describe("calculateWQI", () => {
       ],
     };
 
-    const result = calculateWQI(sample);
+    const result = calculateWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.value).toBeLessThan(50);
@@ -151,7 +154,7 @@ describe("calculateWQI", () => {
       parameters: [{ name: "DBO5", value: 2, unit: "mg/L" }],
     };
 
-    const result = calculateWQI(sample);
+    const result = calculateWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.value).toBeGreaterThan(50);
@@ -170,7 +173,7 @@ describe("calculateWQI", () => {
       ],
     };
 
-    const result = calculateWQI(sample);
+    const result = calculateWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     // Si encuentra el parámetro, debe tener valor
@@ -198,7 +201,7 @@ describe("calculateWQI", () => {
       ],
     };
 
-    const excellentResult = calculateWQI(excellent);
+    const excellentResult = calculateWQI(excellent, MATH);
     expect(excellentResult).not.toBeNull();
     expect(excellentResult!.value).toBeGreaterThanOrEqual(70);
 
@@ -216,7 +219,7 @@ describe("calculateWQI", () => {
       ],
     };
 
-    const poorResult = calculateWQI(poor);
+    const poorResult = calculateWQI(poor, MATH);
     expect(poorResult).not.toBeNull();
     expect(poorResult!.value).toBeLessThan(60);
   });
@@ -236,7 +239,7 @@ describe("calculateWQI", () => {
       ],
     };
 
-    const result = calculateWQI(sample);
+    const result = calculateWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.value).toBeGreaterThanOrEqual(0);
@@ -258,7 +261,7 @@ describe("calculateWQI", () => {
       ],
     };
 
-    const result = calculateWQI(sample);
+    const result = calculateWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.details).toHaveLength(2); // Solo los 2 conocidos

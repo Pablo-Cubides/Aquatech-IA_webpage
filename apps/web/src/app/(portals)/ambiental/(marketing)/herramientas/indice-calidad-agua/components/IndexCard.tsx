@@ -1,11 +1,14 @@
-import type { IndexResult } from "../types";
+import type { IndexResult, IndexType } from "../types";
 import type { IndexScale } from "@/lib/scales/scale-direction";
 import { describeScale } from "@/lib/scales/scale-direction";
 import IRCAScopeNotice from "./IRCAScopeNotice";
+import { coverageHeadline, headlineValue, resultColor } from "../utils/index-presentation";
 
 // Tarjeta de un índice: valor, categoría y alcance. `scale` declara el sentido de lectura (WQI: más
 // alto es mejor; DWQI e IRCA: más bajo es mejor) y se muestra junto al número (ING-003).
 export interface IndexCardProps {
+  /** Qué índice es: decide cómo se declara la cobertura. */
+  type: IndexType;
   title: string;
   subtitle: string;
   result: IndexResult;
@@ -15,13 +18,17 @@ export interface IndexCardProps {
 }
 
 export default function IndexCard({
+  type,
   title,
   subtitle,
   result,
-  color,
+  color: categoryColor,
   scale,
   onExplain,
 }: IndexCardProps) {
+  // RIG-013: un resultado incompleto o parcial no usa el color de su categoría (nada de verde que sugiera «bien»).
+  const color = resultColor(type, result, categoryColor);
+  const hasValue = result.value !== null;
   return (
     <div className="bg-white rounded-lg shadow-lg p-6 border-t-4" style={{ borderTopColor: color }}>
       <div className="flex justify-between items-start mb-4">
@@ -38,22 +45,31 @@ export default function IndexCard({
         </button>
       </div>
 
+      {/* La cobertura va ANTES del nivel de riesgo (RIG-013 §1.4). */}
+      <p className="text-xs font-medium text-gray-800 bg-gray-50 border border-gray-200 rounded p-2 mb-3" data-testid="cobertura-indice">
+        {coverageHeadline(type, result)}
+      </p>
+
       <div className="mb-4">
-        <div className="text-4xl font-bold" style={{ color }}>
-          {result.value.toFixed(2)}
+        <div className={hasValue ? "text-4xl font-bold" : "text-2xl font-bold"} style={{ color }}>
+          {headlineValue(result)}
         </div>
-        <p className="text-xs text-gray-600 mt-1" data-testid="escala-indice">
-          {describeScale(scale)}
-        </p>
-        <div
-          className="inline-block px-3 py-1 rounded-full text-sm font-medium mt-2"
-          style={{ backgroundColor: `${color}20`, color }}
-        >
-          {result.category}
-        </div>
+        {hasValue && (
+          <p className="text-xs text-gray-600 mt-1" data-testid="escala-indice">
+            {describeScale(scale)}
+          </p>
+        )}
+        {hasValue && (
+          <div
+            className="inline-block px-3 py-1 rounded-full text-sm font-medium mt-2"
+            style={{ backgroundColor: `${color}20`, color }}
+          >
+            {result.category}
+          </div>
+        )}
       </div>
 
-      <p className="text-sm text-gray-600 mb-4">{result.riskLevel}</p>
+      {result.riskLevel && <p className="text-sm text-gray-600 mb-4">{result.riskLevel}</p>}
 
       {result.scope ? (
         <IRCAScopeNotice scope={result.scope} />

@@ -36,7 +36,7 @@ export const TOOL_SPECS: Record<string, ToolSpec> = {
   "generador-matrices": {
     does: "Guía la construcción de matrices de Evaluación de Impacto Ambiental (EIA) y calcula la valoración de cada impacto con las metodologías de Leopold, Conesa y Battelle-Columbus.",
     method:
-      "Matriz de Leopold (USGS, 1971): acciones del proyecto × factores ambientales, con magnitud e importancia de 1 a 10 y signo. Método de Conesa Fernández-Vítora: importancia del impacto I = ±(3·IN + 2·EX + PE + EF + MO + AC + PR + RV + SI + AC + MC), con valores entre 13 y 100 (Moderado < 25, Severo 25-50, Crítico > 50). Sistema Battelle-Columbus: parámetros ambientales con unidades de importancia y calidad ambiental, comparando escenarios con y sin proyecto.",
+      "Matriz de Leopold (USGS, 1971): acciones del proyecto × factores ambientales, con magnitud e importancia de 1 a 10 y signo. Método de Conesa Fernández-Vítora: importancia del impacto I = ±(3·IN + 2·EX + MO + PE + RV + SI + AC + EF + PR + MC), con valores entre 13 y 100 (Irrelevante < 25, Moderado 25-50, Severo 50-75, Crítico > 75; los bordes 25, 50 y 75 los asigna la herramienta a la categoría superior). Sistema Battelle-Columbus: parámetros ambientales con unidades de importancia y calidad ambiental, comparando escenarios con y sin proyecto.",
     inputs: "Tipo de proyecto, acciones impactantes, factores ambientales afectados y la valoración de cada interacción (magnitud, importancia o los atributos de Conesa).",
     outputs: "Matriz valorada con resultados automáticos por impacto y exportación en PDF.",
   },

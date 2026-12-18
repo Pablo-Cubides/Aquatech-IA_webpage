@@ -156,19 +156,26 @@ export interface DWQICategory {
   color: string;
 }
 
+/**
+ * Mínimo de parámetros del método para emitir una categoría del DWQI. CRITERIO DE LA HERRAMIENTA, no de la fuente: Tyagi et al. (2013)
+ * no fija un mínimo (RIGOR-003). Igual que el WQI, se toma el piso documentado más bajo (CCME 2001: cuatro). Por debajo no se muestra
+ * valor ni categoría (RIG-013, R7). Rigor debe confirmarlo.
+ */
+export const DWQI_MIN_PARAMETROS = 4;
+
 export const DWQI_CATEGORIES: DWQICategory[] = [
   {
     min: 0,
     max: 25,
     category: "Excelente",
-    description: "Agua excelente, apta para consumo sin restricciones",
+    description: "Categoría «Excelente» del método DWQI: baja desviación respecto a los valores de referencia de los parámetros ingresados (convención del índice, no una conclusión sobre la salud)",
     color: "#22c55e", // green-500
   },
   {
     min: 26,
     max: 50,
     category: "Buena",
-    description: "Agua buena, apta para consumo",
+    description: "Categoría «Buena» del método DWQI: desviación reducida respecto a los valores de referencia de los parámetros ingresados (convención del índice, no una conclusión sobre la salud)",
     color: "#84cc16", // lime-500
   },
   {

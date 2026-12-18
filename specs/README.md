@@ -48,6 +48,7 @@
 | [SPEC-213](213-admin-article-editing/spec.md) | Admin editing and editorial review for database articles | implementing | 2026-12-06 |
 | [SPEC-214](214-articulos-en-repositorio/spec.md) | Published articles live in the repository (code wins over the database) | implementing | 2026-12-06 |
 | [SPEC-215](215-endurecimiento-aplicacion/spec.md) | Application hardening of the closing plan (A5) | implementing | 2026-12-18 |
+| [SPEC-216](216-irca-analisis-basico/spec.md) | IRCA only with the complete basic analysis (A3) | implementing | 2026-12-18 |
 
 <!-- NEW SPECS ABOVE THIS LINE -->
 

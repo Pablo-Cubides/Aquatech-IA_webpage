@@ -5,6 +5,7 @@ import { logger } from "@/lib/logger";
 import type { WaterSample, IndexResult, IndexDetail } from "../types";
 import {
   DWQI_PARAMETERS,
+  DWQI_MIN_PARAMETROS,
   getDWQICategory,
 } from "../data/dwqi-parameters";
 
@@ -44,7 +45,12 @@ function calculateQi(
 /**
  * Calcula el índice DWQI para una muestra de agua
  */
-export function calculateDWQI(sample: WaterSample): IndexResult | null {
+/**
+ * `options.minimumParameters` existe solo para probar la aritmética del método con pocos parámetros; la interfaz nunca lo pasa:
+ * el mínimo de cobertura (DWQI_MIN_PARAMETROS) es una regla de la herramienta (RIG-013, R7).
+ */
+export function calculateDWQI(sample: WaterSample, options: { minimumParameters?: number } = {}): IndexResult | null {
+  const minimum = options.minimumParameters ?? DWQI_MIN_PARAMETROS;
   const details: IndexDetail[] = [];
   const missingParameters: string[] = [];
   
@@ -109,6 +115,25 @@ export function calculateDWQI(sample: WaterSample): IndexResult | null {
     return null;
   }
 
+  // Cobertura: «calculado sobre N de M parámetros del método». Por debajo del mínimo no se emite valor ni categoría.
+  const coverage = { used: measuredParams.length, total: DWQI_PARAMETERS.length, minimum };
+  if (measuredParams.length < minimum) {
+    return {
+      value: null,
+      category: "Cobertura insuficiente",
+      details: measuredParams.map((p) => ({
+        parameter: p.name,
+        measuredValue: p.value,
+        unit: p.unit,
+        standard: p.standard,
+        complies: p.value <= p.standard,
+      })),
+      missingParameters: missingParameters.length > 0 ? missingParameters : undefined,
+      calculationDate: new Date(),
+      coverage,
+    };
+  }
+
   // Paso 2: Calcular constante K
   // K = 1 / Σ(1/Si)
   const sumInverseStandards = measuredParams.reduce(
@@ -170,6 +195,7 @@ export function calculateDWQI(sample: WaterSample): IndexResult | null {
     missingParameters:
       missingParameters.length > 0 ? missingParameters : undefined,
     calculationDate: new Date(),
+    coverage,
   };
 }
 
@@ -255,8 +281,17 @@ export function explainDWQICalculation(
   lines.push(
     `\nDWQI = ${weightedSum.toFixed(2)} / ${totalWeight.toFixed(6)} = ${result.value}`
   );
-  lines.push(`\nCategoría: ${result.category}`);
-  lines.push(`Descripción: ${result.riskLevel}`);
+  if (result.coverage) {
+    const { used, total, minimum } = result.coverage;
+    lines.push(`\nCobertura: calculado sobre ${used} de ${total} parámetros del método (mínimo de la herramienta: ${minimum}).`);
+    lines.push("Sin los parámetros críticos no se puede decir que el agua sea apta, ni segura, ni de buena calidad. La categoría es una convención del método, no una conclusión sobre la salud.");
+  }
+  if (result.value === null) {
+    lines.push(`\nResultado: ${result.category}. No se emite valor ni categoría.`);
+  } else {
+    lines.push(`\nCategoría: ${result.category}`);
+    lines.push(`Descripción: ${result.riskLevel}`);
+  }
 
   if (result.missingParameters && result.missingParameters.length > 0) {
     lines.push(

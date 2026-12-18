@@ -376,21 +376,34 @@ export default function IndiceCalidadAguaPage() {
             </div>
           )}
 
-          {/* IRCA mensual (Res. 2115, art. 14): promedio de los IRCA por muestra del mes */}
+          {/* IRCA mensual (Res. 2115, art. 14): promedio de los IRCA por muestra del mes. Un mes parcial no se clasifica. */}
           {calculateMonthlyIRCA(samples).length > 0 && (
             <div className="bg-white rounded-lg shadow p-4 mb-6 text-sm text-gray-700" data-testid="irca-mensual">
               <h3 className="font-semibold text-gray-900 mb-2">IRCA mensual (art. 14)</h3>
               <ul className="space-y-1">
                 {calculateMonthlyIRCA(samples).map((m) => (
                   <li key={m.month}>
-                    <strong>{m.month}:</strong> {m.value.toFixed(2)}% — {m.category} ({m.sampleCount} muestra
-                    {m.sampleCount === 1 ? "" : "s"}
-                    {m.excludedSamples > 0 ? `; ${m.excludedSamples} sin IRCA calculable, excluida(s)` : ""})
+                    <strong>{m.month}:</strong>{" "}
+                    {m.value === null
+                      ? `sin IRCA mensual: ninguna de las ${m.totalSamples} muestra${m.totalSamples === 1 ? "" : "s"} tiene el análisis básico completo`
+                      : m.partial
+                        ? `IRCA mensual parcial: ${m.value.toFixed(2)} % sobre ${m.sampleCount} de ${m.totalSamples} muestras con análisis básico completo; sin clasificación del Cuadro 7`
+                        : `${m.value.toFixed(2)}% — ${m.category} (${m.sampleCount} muestra${m.sampleCount === 1 ? "" : "s"})`}
+                    {m.excluded.length > 0 && (
+                      <ul className="ml-4 list-disc text-xs text-amber-800">
+                        {m.excluded.map((e) => (
+                          <li key={e.id}>
+                            {e.location} ({e.id}): excluida, {e.motivo}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
                 ))}
               </ul>
               <p className="text-xs text-gray-500 mt-2">
-                Promedio simple de los IRCA por muestra de todas las muestras cargadas del mes. Cargue solo muestras de un
+                Promedio simple de los IRCA por muestra de las muestras cargadas del mes con análisis básico completo; las demás no se cuentan como 0 ni se
+                omiten: se listan arriba. No verifica la frecuencia ni el número mínimo de muestras que exige la norma. Cargue solo muestras de un
                 mismo sistema de suministro.
               </p>
             </div>
@@ -401,12 +414,15 @@ export default function IndiceCalidadAguaPage() {
             {/* IRCA */}
             {currentSample.indices?.IRCA && (
               <IndexCard
+                type="IRCA"
                 title="IRCA"
                 scale={IRCA_SCALE}
                 subtitle="Índice de Riesgo - Colombia"
                 result={currentSample.indices.IRCA}
                 color={
-                  getIRCARiskCategory(currentSample.indices.IRCA.value)?.color ?? NO_CATEGORY_COLOR
+                  (currentSample.indices.IRCA.value !== null
+                    ? getIRCARiskCategory(currentSample.indices.IRCA.value)?.color
+                    : undefined) ?? NO_CATEGORY_COLOR
                 }
                 onExplain={() => {
                   if (currentSample.indices?.IRCA) {
@@ -423,11 +439,12 @@ export default function IndiceCalidadAguaPage() {
             {/* WQI */}
             {currentSample.indices?.WQI && (
               <IndexCard
+                type="WQI"
                 title="WQI"
                 scale={WQI_SCALE}
                 subtitle="NSF Water Quality Index"
                 result={currentSample.indices.WQI}
-                color={getWQICategory(currentSample.indices.WQI.value)?.color ?? NO_CATEGORY_COLOR}
+                color={(currentSample.indices.WQI.value !== null ? getWQICategory(currentSample.indices.WQI.value)?.color : undefined) ?? NO_CATEGORY_COLOR}
                 onExplain={() => {
                   if (currentSample.indices?.WQI) {
                     const explanation = explainWQICalculation(
@@ -443,11 +460,12 @@ export default function IndiceCalidadAguaPage() {
             {/* DWQI */}
             {currentSample.indices?.DWQI && (
               <IndexCard
+                type="DWQI"
                 title="DWQI"
                 scale={DWQI_SCALE}
                 subtitle="Drinking Water Quality Index"
                 result={currentSample.indices.DWQI}
-                color={getDWQICategory(currentSample.indices.DWQI.value)?.color ?? NO_CATEGORY_COLOR}
+                color={(currentSample.indices.DWQI.value !== null ? getDWQICategory(currentSample.indices.DWQI.value)?.color : undefined) ?? NO_CATEGORY_COLOR}
                 onExplain={() => {
                   if (currentSample.indices?.DWQI) {
                     const explanation = explainDWQICalculation(

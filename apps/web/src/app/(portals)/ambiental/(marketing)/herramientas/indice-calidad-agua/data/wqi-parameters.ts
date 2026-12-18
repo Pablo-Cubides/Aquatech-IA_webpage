@@ -127,40 +127,47 @@ export interface WQICategory {
   color: string;
 }
 
+/**
+ * Mínimo de parámetros del método para emitir una categoría del WQI. CRITERIO DE LA HERRAMIENTA, no de la fuente: el WQI de la NSF no
+ * fija un mínimo y no está regulado en Colombia. Se toma el piso más bajo documentado en los índices de este tipo (el manual
+ * original del CCME WQI, 2001: «mínimo cuatro parámetros»). Por debajo no se muestra valor ni categoría (RIG-013, R7). Rigor debe confirmarlo.
+ */
+export const WQI_MIN_PARAMETROS = 4;
+
 export const WQI_CATEGORIES: WQICategory[] = [
   {
     min: 0,
     max: 24,
     category: "Muy mala",
-    description: "Calidad de agua muy mala",
+    description: "Categoría «Muy mala» del método NSF-WQI (convención del índice, no una conclusión sobre la salud)",
     color: "#7f1d1d", // red-900
   },
   {
     min: 25,
     max: 49,
     category: "Mala",
-    description: "Calidad de agua mala",
+    description: "Categoría «Mala» del método NSF-WQI (convención del índice, no una conclusión sobre la salud)",
     color: "#ef4444", // red-500
   },
   {
     min: 50,
     max: 69,
     category: "Media",
-    description: "Calidad de agua media",
+    description: "Categoría «Media» del método NSF-WQI (convención del índice, no una conclusión sobre la salud)",
     color: "#eab308", // yellow-500
   },
   {
     min: 70,
     max: 89,
     category: "Buena",
-    description: "Calidad de agua buena",
+    description: "Categoría «Buena» del método NSF-WQI (convención del índice, no una conclusión sobre la salud)",
     color: "#84cc16", // lime-500
   },
   {
     min: 90,
     max: 100,
     category: "Excelente",
-    description: "Calidad de agua excelente",
+    description: "Categoría «Excelente» del método NSF-WQI (convención del índice, no una conclusión sobre la salud)",
     color: "#22c55e", // green-500
   },
 ];

@@ -4,6 +4,9 @@ import { describe, it, expect } from "vitest";
 import { calculateDWQI } from "../calculate-dwqi";
 import type { WaterSample } from "../../types";
 
+// La aritmética del método se prueba con pocos parámetros; el mínimo de cobertura se prueba aparte (RIG-013, R7).
+const MATH = { minimumParameters: 1 };
+
 describe("calculateDWQI", () => {
   it("debe calcular DWQI excelente (<50) con agua de alta calidad", () => {
     const sample: WaterSample = {
@@ -22,7 +25,7 @@ describe("calculateDWQI", () => {
       ],
     };
 
-    const result = calculateDWQI(sample);
+    const result = calculateDWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.value).toBeLessThan(50);
@@ -45,7 +48,7 @@ describe("calculateDWQI", () => {
       ],
     };
 
-    const result = calculateDWQI(sample);
+    const result = calculateDWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.value).toBeGreaterThan(200);
@@ -66,7 +69,7 @@ describe("calculateDWQI", () => {
       ],
     };
 
-    const result = calculateDWQI(sample);
+    const result = calculateDWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.details[0].value).toContain("Qi:");
@@ -87,7 +90,7 @@ describe("calculateDWQI", () => {
       ],
     };
 
-    const result = calculateDWQI(sample);
+    const result = calculateDWQI(sample, MATH);
 
     // K = 1 / (1/8.5 + 1/5 + 1/1000)
     // K ≈ 1 / (0.1176 + 0.2 + 0.001) = 1 / 0.3186 ≈ 3.14
@@ -113,7 +116,7 @@ describe("calculateDWQI", () => {
       ],
     };
 
-    const result = calculateDWQI(sample);
+    const result = calculateDWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.details).toHaveLength(3);
@@ -142,7 +145,7 @@ describe("calculateDWQI", () => {
         dataSource: "manual",
         parameters: [{ name: "pH", value: ph, unit: "Unidades de pH" }],
       };
-      const result = calculateDWQI(sample);
+      const result = calculateDWQI(sample, MATH);
       expect(result).not.toBeNull();
       const qiMatch = result!.details[0]?.value?.match(/Qi: ([\d.]+)/);
       if (qiMatch) {
@@ -164,7 +167,7 @@ describe("calculateDWQI", () => {
       ],
     };
 
-    const result = calculateDWQI(sample);
+    const result = calculateDWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     // Si=5, Vi=0.2, Ci=0.3
@@ -202,7 +205,7 @@ describe("calculateDWQI", () => {
       ],
     };
 
-    const result = calculateDWQI(sample);
+    const result = calculateDWQI(sample, MATH);
 
     // Es aceptable que no encuentre todos los metales pesados por nombre
     // debido a la normalización
@@ -230,7 +233,7 @@ describe("calculateDWQI", () => {
       ],
     };
 
-    const result = calculateDWQI(sample);
+    const result = calculateDWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.details).toHaveLength(4);
@@ -251,7 +254,7 @@ describe("calculateDWQI", () => {
       ],
     };
 
-    const result = calculateDWQI(sample);
+    const result = calculateDWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     // Cuando Ci > Si, Qi > 100
@@ -273,7 +276,7 @@ describe("calculateDWQI", () => {
       ],
     };
 
-    const result = calculateDWQI(sample);
+    const result = calculateDWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.details).toHaveLength(2); // Solo pH y TDS
@@ -289,7 +292,7 @@ describe("calculateDWQI", () => {
       parameters: [{ name: "pH", value: 7.5, unit: "Unidades de pH" }],
     };
 
-    const result = calculateDWQI(sample);
+    const result = calculateDWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.details).toHaveLength(1);
@@ -311,7 +314,7 @@ describe("calculateDWQI", () => {
       ],
     };
 
-    const result = calculateDWQI(sample);
+    const result = calculateDWQI(sample, MATH);
 
     expect(result).not.toBeNull();
     expect(result!.details).toHaveLength(3);

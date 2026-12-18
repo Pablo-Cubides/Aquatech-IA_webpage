@@ -3,7 +3,8 @@
 import { useId, useState, useMemo } from "react";
 import type { WaterSample, Country } from "../types";
 import { IRCA_PARAMETERS } from "../data/irca-parameters";
-import { IRCA_OPTIONAL_INPUT_LABEL } from "../data/irca-scope";
+import { IRCA_OPTIONAL_INPUT_LABEL, IRCA_NOTA_BASICOS, IRCA_NOTA_VIGENCIA } from "../data/irca-scope";
+import type { Disinfectant } from "../types";
 import { SUSTANCIAS_ART5 } from "@/lib/normativa";
 
 interface ManualDataEntryProps {
@@ -45,6 +46,8 @@ export default function ManualDataEntry({
   );
 
   const [formSubmitted, setFormSubmitted] = useState(false);
+  // Desinfectante usado (RIG-013, R2): solo el cloro residual libre tiene valor aceptable y puntaje en el Cuadro 6.
+  const [disinfectant, setDisinfectant] = useState<Disinfectant>("cloro-libre");
 
   // Resultados OPCIONALES de los arts. 5 y 8 y de Giardia/Cryptosporidium (Res. 2115, art. 13 parágrafo).
   // No cuentan como parámetros pendientes ni se exigen: solo se usan si el usuario los tiene.
@@ -204,6 +207,7 @@ export default function ManualDataEntry({
       location: location || "Sin ubicación",
       country: selectedCountry,
       sampleDate: sampleDate,
+      disinfectant,
       parameters: filledParameters,
     };
 
@@ -307,6 +311,31 @@ export default function ManualDataEntry({
                 />
               </div>
             </div>
+
+            {selectedCountry === "Colombia" && (
+              <div className="mb-4">
+                <label htmlFor={`${baseId}-desinfectante`} className="block text-sm font-medium text-gray-700 mb-2">
+                  Desinfectante usado
+                </label>
+                <select
+                  id={`${baseId}-desinfectante`}
+                  value={disinfectant}
+                  onChange={(e) => setDisinfectant(e.target.value as Disinfectant)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                >
+                  <option value="cloro-libre">Cloro (residual libre)</option>
+                  <option value="cloro-total">Cloro total o combinado (no se acepta como cloro libre)</option>
+                  <option value="cloraminas">Cloraminas (caso no cubierto)</option>
+                  <option value="dioxido-de-cloro">Dióxido de cloro (caso no cubierto)</option>
+                  <option value="ozono">Ozono (caso no cubierto)</option>
+                  <option value="uv-sin-residual">UV o sin residual (caso no cubierto)</option>
+                  <option value="otro">Otro (caso no cubierto)</option>
+                </select>
+                <p className="text-xs text-gray-500 mt-1">
+                  El Cuadro 6 solo asigna puntaje al cloro residual libre; con otro desinfectante la calculadora no emite IRCA ordinario.
+                </p>
+              </div>
+            )}
 
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
               <p className="text-sm text-blue-800">
@@ -566,6 +595,8 @@ export default function ManualDataEntry({
                 El IRCA se calcula solo con las características del Cuadro 6 que usted ingrese; el
                 resultado indica sobre cuántas de las 22 se calculó.
               </p>
+              <p>{IRCA_NOTA_BASICOS}</p>
+              <p className="text-xs">{IRCA_NOTA_VIGENCIA}</p>
               <p className="mt-2">
                 <strong>Categorías:</strong>
               </p>

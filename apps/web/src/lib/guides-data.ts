@@ -173,9 +173,9 @@ export const guidesData: Record<string, GuideContent> = {
         icon: "🧮",
         content: `El método de Conesa Fernandez-Vitora calcula la importancia del impacto (I) a partir de 11 criterios como la intensidad (IN), extensión (EX), persistencia (PE), reversibilidad (RV), recuperabilidad (MC), entre otros:
         <div class="bg-gray-50 p-4 rounded-lg my-3 font-mono text-sm border">
-          I = ±(3*IN + 2*EX + PE + EF + MO + AC + PR + RV + SI + AC + MC)
+          I = ±(3*IN + 2*EX + MO + PE + RV + SI + AC + EF + PR + MC)
         </div>
-        Genera valores entre 13 y 100, clasificando el impacto como Moderado (<25), Severo (25-50) o Crítico (>50).`
+        Genera valores entre 13 y 100, clasificando el impacto como Irrelevante (menor de 25), Moderado (de 25 a 50), Severo (de 50 a 75) o Crítico (mayor de 75), según Conesa Fernández-Vítora (2010). Con valores enteros, la herramienta asigna 25, 50 y 75 a la categoría superior.`
       }
     ]
   },
