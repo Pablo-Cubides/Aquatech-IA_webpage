@@ -19,7 +19,6 @@ import {
   downloadCSV,
 } from "./utils/csv-utils";
 import { exportToPDF, printReport } from "./utils/pdf-export";
-import { readWaterXlsx, XlsxImportError } from "./utils/xlsx-import";
 import { formatSampleDate } from "./utils/format-sample-date";
 import type { CSVRow } from "./utils/csv-utils";
 import IndexCard from "./components/IndexCard";
@@ -128,9 +127,11 @@ export default function IndiceCalidadAguaPage() {
     if (/\.xlsx$/i.test(file.name)) {
       reader.onload = async (e) => {
         try {
+          // OPS-003: el lector de Excel (y zod) se descargan solo al elegir un .xlsx; CSV y TXT nunca los cargan.
+          const { readWaterXlsx } = await import("./utils/xlsx-import");
           processRows(await readWaterXlsx(e.target?.result as ArrayBuffer, file.name));
         } catch (error) {
-          setCsvError(error instanceof XlsxImportError ? error.message : "No se pudo leer el libro de Excel.");
+          setCsvError(error instanceof Error && error.name === "XlsxImportError" ? error.message : "No se pudo leer el libro de Excel.");
         }
       };
       reader.onerror = () => setCsvError("No se pudo leer el archivo.");
