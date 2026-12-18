@@ -35,6 +35,7 @@ import iaQueEsUnModeloDeLenguaje from "./ia/que-es-un-modelo-de-lenguaje";
 import iaIntroduccionALosAgentesAutonomosEnIngenieria from "./ia/introduccion-a-los-agentes-autonomos-en-ingenieria";
 import iaDifusionStableDiffusion from "./ia/difusion-stable-diffusion";
 import iaTokensEnEspanol from "./ia/tokens-en-espanol-medicion-reproducible";
+import iaIaParaCierreDeAnoEmpresa from "./ia/ia-para-cierre-de-ano-empresa";
 
 // Migrados desde PostgreSQL (SPEC-214), de la fecha más reciente a la más antigua.
 import ambientalComoLeerInformeLaboratorioAguaParametros from "./ambiental/como-leer-informe-laboratorio-agua-parametros";
@@ -53,6 +54,7 @@ import ambientalDesafioAguaAmericaLatinaRuralEstadisticas from "./ambiental/desa
 import ambientalDesafiosMecanismosTratamientoAguasRiego from "./ambiental/desafios-mecanismos-tratamiento-aguas-riego";
 import ambientalSuperpoderBorraCafeLimpiarAgua from "./ambiental/superpoder-borra-cafe-limpiar-agua";
 import ambientalParadojaAguaValleMedioMagdalenaProyectoMegia from "./ambiental/paradoja-agua-valle-medio-magdalena-proyecto-megia";
+import ambientalResiduosFiestasFinDeAnoAgua from "./ambiental/residuos-fiestas-fin-de-ano-agua";
 
 // ─── Portal IA ───────────────────────────────────────────────────────────────
 
@@ -66,6 +68,7 @@ export const NEW_IA_ARTICLES_V2: BlogArticle[] = [
   iaIntroduccionALosAgentesAutonomosEnIngenieria,
   iaDifusionStableDiffusion,
   iaTokensEnEspanol,
+  iaIaParaCierreDeAnoEmpresa,
   // Añade aquí los nuevos artículos IA generados con: pnpm content:new ia <slug>
 ];
 
@@ -88,5 +91,6 @@ export const NEW_AMBIENTAL_ARTICLES_V2: BlogArticle[] = [
   ambientalDesafiosMecanismosTratamientoAguasRiego,
   ambientalSuperpoderBorraCafeLimpiarAgua,
   ambientalParadojaAguaValleMedioMagdalenaProyectoMegia,
+  ambientalResiduosFiestasFinDeAnoAgua,
   // Añade aquí los nuevos artículos Ambiental generados con: pnpm content:new ambiental <slug>
 ];

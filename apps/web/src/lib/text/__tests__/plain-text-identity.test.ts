@@ -37,6 +37,9 @@
  * la inteligencia artificial necesita agua?» pasa a «¿Por qué la IA usa agua?»); plain-text.ts sin cambios.
  * Recalculado el 2026-12-16 por cambio de CONTENIDO (RED-008 ronda 2 / RIG-012: sin «muy sesgada» atribuida a OpenAI, frase
  * de agua indirecta en «¿Por qué la IA usa agua?»); plain-text.ts sin cambios.
+ * Recalculado el 2026-12-18 por cambio de CONTENIDO (RED-010 / SPEC-214 / RIG-014 y RIG-015: dos artículos que seguían solo en la
+ * base de datos, el de cierre de año y el de residuos de fin de año, entran en el registro de código con sus correcciones),
+ * sobre main 212164f; plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -44,7 +47,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "effeb29e3fb6d717d8c7d037430b66b3a0f3b847d3ceb4b5aaceb2fcd37c7a3f";
+const EXPECTED_SHA256 = "14948defa5825ceb67a56bb86bbde3193c86befe57f5ed2ea571c5cbe7d8ef33";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
