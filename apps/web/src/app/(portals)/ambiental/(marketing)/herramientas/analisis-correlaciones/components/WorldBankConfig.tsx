@@ -339,7 +339,7 @@ export default function WorldBankConfig({
                       <p className="text-xs text-gray-600 mt-1 line-clamp-2">
                         {indicator.sourceNote}
                       </p>
-                      <p className="text-xs text-gray-400 mt-1">
+                      <p className="text-xs text-gray-600 mt-1">
                         Fuente: {indicator.sourceOrganization}
                       </p>
                     </div>

@@ -811,7 +811,7 @@ export default function AmbientalAutorPage() {
             >
               ¿Colaboramos?
             </h2>
-            <p className="max-w-2xl mx-auto mb-8 text-blue-100">
+            <p className="max-w-2xl mx-auto mb-8 text-white">
               Abierto a proyectos, investigación aplicada y formación. Si tienes
               una idea, conversemos.
             </p>

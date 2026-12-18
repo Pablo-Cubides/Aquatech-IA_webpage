@@ -102,13 +102,13 @@ export default function AmbientalHerramientasPage() {
               <div className="grid lg:grid-cols-2 lg:gap-8 items-center">
                 <div className="p-8 md:p-12 lg:p-16 flex flex-col order-2 lg:order-1">
                   <div className="flex flex-wrap gap-2 mb-6">
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       Mapas
                     </span>
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       Visualización
                     </span>
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       SIG
                     </span>
                   </div>
@@ -150,7 +150,7 @@ export default function AmbientalHerramientasPage() {
                     className="w-full h-full object-cover tool-image"
                     src="/images/portal-ambiental/herramientas/visor-mapas-ambientales-v2.webp"
                   />
-                  <div className="absolute top-4 right-4 bg-green-500/90 text-white px-3 py-1 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20">
+                  <div className="absolute top-4 right-4 bg-[#047857] text-white px-3 py-1 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20">
                     ✓ Disponible
                   </div>
                 </div>
@@ -166,19 +166,19 @@ export default function AmbientalHerramientasPage() {
                     className="w-full h-full object-cover tool-image"
                     src="/images/portal-ambiental/herramientas/generador-matrices-eia-v2.webp"
                   />
-                  <div className="absolute top-4 left-4 bg-green-500/90 text-white px-3 py-1 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20">
+                  <div className="absolute top-4 left-4 bg-[#047857] text-white px-3 py-1 rounded-full text-xs font-medium backdrop-blur-sm border border-white/20">
                     ✓ Disponible
                   </div>
                 </div>
                 <div className="p-8 md:p-12 lg:p-16 flex flex-col">
                   <div className="flex flex-wrap gap-2 mb-6">
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       EIA
                     </span>
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       Matrices
                     </span>
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       Impacto
                     </span>
                   </div>
@@ -212,13 +212,13 @@ export default function AmbientalHerramientasPage() {
               <div className="grid lg:grid-cols-2 lg:gap-8 items-center">
                 <div className="p-8 md:p-12 lg:p-16 flex flex-col order-2 lg:order-1">
                   <div className="flex flex-wrap gap-2 mb-6">
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       Regulaciones
                     </span>
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       Normas
                     </span>
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       Cumplimiento
                     </span>
                   </div>
@@ -276,13 +276,13 @@ export default function AmbientalHerramientasPage() {
                 </div>
                 <div className="p-8 md:p-12 lg:p-16 flex flex-col">
                   <div className="flex flex-wrap gap-2 mb-6">
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       Análisis
                     </span>
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       Correlación
                     </span>
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       Datos
                     </span>
                   </div>
@@ -319,13 +319,13 @@ export default function AmbientalHerramientasPage() {
               <div className="grid lg:grid-cols-2 lg:gap-8 items-center">
                 <div className="p-8 md:p-12 lg:p-16 flex flex-col order-2 lg:order-1">
                   <div className="flex flex-wrap gap-2 mb-6">
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       Agua Potable
                     </span>
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       Calidad
                     </span>
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       Índices
                     </span>
                   </div>
@@ -386,13 +386,13 @@ export default function AmbientalHerramientasPage() {
                 </div>
                 <div className="p-8 md:p-12 lg:p-16 flex flex-col">
                   <div className="flex flex-wrap gap-2 mb-6">
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       Aire
                     </span>
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       AQI
                     </span>
-                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#0077B6] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
+                    <span className="bg-gradient-to-br from-[rgba(0,119,182,0.15)] to-[rgba(16,185,129,0.15)] border border-[#0077B6]/20 text-[#005a8d] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
                       Índices
                     </span>
                   </div>
