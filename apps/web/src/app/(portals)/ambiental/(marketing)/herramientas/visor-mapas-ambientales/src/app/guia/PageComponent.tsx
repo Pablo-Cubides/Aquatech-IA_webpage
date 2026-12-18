@@ -115,7 +115,7 @@ export default function GuiaUsoPage() {
       </header>
 
       {/* Content */}
-      <main className="max-w-4xl px-4 py-8 mx-auto sm:px-6 lg:px-8">
+      <div className="max-w-4xl px-4 py-8 mx-auto sm:px-6 lg:px-8">
         {/* Introduction */}
         <div className="mb-12">
           <h1 className="mb-4 text-3xl font-bold text-gray-900">
@@ -535,7 +535,7 @@ export default function GuiaUsoPage() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
 
       {/* Fixed warning banner */}
       <div className="fixed bottom-0 left-0 right-0 z-50 p-2 text-sm text-center border-t bg-warning-100 border-warning-300 text-warning-800">

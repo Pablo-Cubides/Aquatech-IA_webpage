@@ -98,7 +98,7 @@ export default async function CategoryPage({
         }}
       />
 
-      <main className="min-h-screen bg-gradient-to-b from-emerald-50 to-white">
+      <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-white">
         {/* Breadcrumbs */}
         <nav
           aria-label="Breadcrumb"
@@ -265,7 +265,7 @@ export default async function CategoryPage({
             </div>
           </section>
         )}
-      </main>
+      </div>
     </>
   );
 }

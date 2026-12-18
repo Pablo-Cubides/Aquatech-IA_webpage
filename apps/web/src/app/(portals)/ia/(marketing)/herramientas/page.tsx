@@ -564,7 +564,7 @@ export default function IAHerramientasPage() {
       </div>
 
       {/* Footer */}
-      <footer className="bg-[#10111A] border-t border-[rgba(0,239,255,0.1)] mt-20">
+      <div className="bg-[#10111A] border-t border-[rgba(0,239,255,0.1)] mt-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid md:grid-cols-3 gap-8 text-center md:text-left">
             <div>
@@ -658,7 +658,7 @@ export default function IAHerramientasPage() {
             </p>
           </div>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }

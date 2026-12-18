@@ -235,7 +235,7 @@ export default function AmbientalAutorPage() {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
       />
 
-      <main className="min-h-screen bg-[#F5F9F8] text-gray-600">
+      <div className="min-h-screen bg-[#F5F9F8] text-gray-600">
         {/* Header con breadcrumb */}
         <header className="bg-white/80 backdrop-blur border-b border-gray-200 sticky top-0 z-40">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -835,7 +835,7 @@ export default function AmbientalAutorPage() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </>
   );
 }

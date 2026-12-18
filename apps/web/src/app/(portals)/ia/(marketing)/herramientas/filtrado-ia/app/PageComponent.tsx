@@ -14,7 +14,7 @@ export default function Home() {
         url="https://aquatechia.com/ia/herramientas/filtrado-ia"
       />
       <CasosProvider>
-        <main className="min-h-screen bg-slate-950 text-slate-100 py-8 px-4 sm:px-6 lg:px-8">
+        <div className="min-h-screen bg-slate-950 text-slate-100 py-8 px-4 sm:px-6 lg:px-8">
           {/* Logo */}
           <div className="flex justify-center my-6">
             <img
@@ -73,7 +73,7 @@ export default function Home() {
             </div>
 
           </section>
-        </main>
+        </div>
       </CasosProvider>
     </>
   );
