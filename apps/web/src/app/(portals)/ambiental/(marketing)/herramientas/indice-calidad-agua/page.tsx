@@ -21,6 +21,7 @@ import {
 import { exportToPDF, printReport } from "./utils/pdf-export";
 import { formatSampleDate } from "./utils/format-sample-date";
 import type { CSVRow } from "./utils/csv-utils";
+import { buildSamplesFromRows } from "./utils/file-import";
 import IndexCard from "./components/IndexCard";
 
 // Gris neutro para un valor sin categoría (nunca el color de una categoría inventada).
@@ -48,73 +49,16 @@ export default function IndiceCalidadAguaPage() {
     setCurrentStep("input-data");
   };
 
-  // Filas de un CSV/TXT o de un .xlsx → muestras, con validación de plausibilidad. Misma ruta para los tres formatos (RIG-013 T17).
+  // Filas de un CSV/TXT o de un .xlsx → muestras con sus índices. Misma ruta para los tres formatos (RIG-013 T17);
+  // la lógica vive en utils/file-import.ts para poder probarla sin la pantalla.
   const processRows = (rows: CSVRow[]) => {
-      const { samples: waterSamples, issues: valueIssues } = csvToWaterSamplesDetailed(rows);
-
-      // Valores ilegibles: error visible, nunca un 0 silencioso (DOM-001 B2)
-      if (valueIssues.length > 0) {
-        const lines = valueIssues
-          .slice(0, 3)
-          .map((i) => `línea ${i.line}, "${i.parameter}" (${i.location}): "${i.raw}" — ${i.reason}`);
-        setCsvError(
-          `No se pudieron leer ${valueIssues.length} valor(es) del archivo; corríjalos y vuelva a cargarlo. Se aceptan decimales con coma o punto y valores censurados como "<0,1" (los campos con coma van entre comillas):\n• ${lines.join("\n• ")}${valueIssues.length > 3 ? `\n...y ${valueIssues.length - 3} más.` : ""}`
-        );
-        return;
-      }
-
-      if (waterSamples.length === 0) {
-        setCsvError("El archivo CSV no contiene registros válidos o las columnas requeridas (fecha, ubicacion, parametro, valor, unidad).");
-        return;
-      }
-
-      // Validar cada muestra
-      const validationErrors: string[] = [];
-      waterSamples.forEach((sample, sampleIdx) => {
-        let coliformes: number | null = null;
-        let ecoli: number | null = null;
-
-        sample.parameters.forEach((param) => {
-          const lowerName = param.name.toLowerCase();
-          // Negativos
-          if (param.value < 0) {
-            validationErrors.push(`Muestra "${sample.location}": ${param.name} tiene un valor negativo (${param.value} ${param.unit}).`);
-          }
-          // pH
-          if (lowerName === "ph" && (param.value < 0 || param.value > 14)) {
-            validationErrors.push(`Muestra "${sample.location}": pH fuera de rango físico (${param.value}). Debe estar entre 0 y 14.`);
-          }
-          if (lowerName.includes("coliformes totales")) {
-            coliformes = param.value;
-          }
-          if (lowerName.includes("escherichia coli") || lowerName.includes("e. coli")) {
-            ecoli = param.value;
-          }
-        });
-
-        if (coliformes !== null && ecoli !== null && ecoli > coliformes) {
-          validationErrors.push(`Muestra "${sample.location}": Inconsistencia microbiológica. E. coli (${ecoli}) no puede ser mayor que Coliformes totales (${coliformes}).`);
-        }
-      });
-
-      if (validationErrors.length > 0) {
-        setCsvError(`Se encontraron errores en los datos del archivo CSV:\n• ${validationErrors.slice(0, 3).join("\n• ")}${validationErrors.length > 3 ? `\n...y ${validationErrors.length - 3} errores más.` : ""}`);
-        return;
-      }
-
-      // Calcular índices para cada muestra
-      const samplesWithIndices = waterSamples.map((sample) => ({
-        ...sample,
-        country: selectedCountry,
-        indices: {
-          IRCA: calculateIRCA(sample) || undefined,
-          WQI: calculateWQI(sample) || undefined,
-          DWQI: calculateDWQI(sample) || undefined,
-        },
-      }));
-
-      setSamples(samplesWithIndices);
-      setCurrentStep("view-results");
+    const result = buildSamplesFromRows(rows, selectedCountry);
+    if ("error" in result) {
+      setCsvError(result.error);
+      return;
+    }
+    setSamples(result.samples);
+    setCurrentStep("view-results");
   };
 
   // Manejador de archivo: .csv/.txt se leen como texto; .xlsx como libro (solo valores, con límites; ver utils/xlsx-import.ts).
