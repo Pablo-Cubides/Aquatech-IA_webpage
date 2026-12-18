@@ -242,6 +242,11 @@ export async function rateLimitByUser(
   return rateLimit(`user:${userId}`, config);
 }
 
+/** Verdadero cuando el código corre en la infraestructura de Vercel, que fija las cabeceras de IP del cliente. */
+function isVercelRuntime(): boolean {
+  return process.env.VERCEL === "1" || Boolean(process.env.VERCEL_ENV);
+}
+
 /**
  * Get client IP from request headers
  */
@@ -276,16 +281,16 @@ export function getClientIP(headers: Headers): string {
     return null;
   };
 
-  const trustedProxyHeaders = [
-    headers.get("cf-connecting-ip"),
-    headers.get("x-vercel-forwarded-for"),
-    headers.get("true-client-ip"),
-  ];
-
-  for (const headerValue of trustedProxyHeaders) {
-    const ip = pickIp(headerValue);
-    if (ip) {
-      return ip;
+  // Solo se confía en una cabecera de IP que fija la infraestructura (A5, plan de cierre 2026). `cf-connecting-ip` y
+  // `true-client-ip` ya no se leen: en Vercel las puede escribir el propio cliente y esquivarían el límite de uso.
+  // En Vercel la plataforma sobrescribe `x-vercel-forwarded-for` (y también `x-real-ip` y `x-forwarded-for`).
+  // Fuera de Vercel solo se leen las cabeceras reenviadas si se declara el proxy con TRUST_PROXY_HEADERS=true.
+  if (isVercelRuntime()) {
+    for (const name of ["x-vercel-forwarded-for", "x-real-ip", "x-forwarded-for"]) {
+      const ip = pickIp(headers.get(name));
+      if (ip) {
+        return ip;
+      }
     }
   }
 
