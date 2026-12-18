@@ -2,6 +2,7 @@
 // Usando html2canvas y jspdf
 
 import type { AQIResult } from "../types";
+import { escapeHtml, safeCssColor } from "@/lib/escape-html";
 
 /**
  * Genera y descarga un PDF con el reporte de calidad del aire
@@ -19,6 +20,11 @@ export async function exportAirQualityPDF(results: AQIResult[]): Promise<void> {
   container.style.left = "-9999px";
   container.style.top = "0";
   container.style.width = "210mm"; // A4 width
+  container.querySelectorAll("img").forEach((img) => {
+    img.addEventListener("error", () => {
+      img.style.display = "none";
+    });
+  });
   document.body.appendChild(container);
 
   try {
@@ -65,7 +71,7 @@ export async function exportAirQualityPDF(results: AQIResult[]): Promise<void> {
 /**
  * Genera el HTML del reporte para convertir a PDF
  */
-function generateReportHTML(results: AQIResult[]): string {
+export function generateReportHTML(results: AQIResult[]): string {
   // Tomamos el primer resultado como principal si hay varios, o listamos todos
   // Para simplificar el reporte, mostramos los resultados secuencialmente
   
@@ -79,7 +85,6 @@ function generateReportHTML(results: AQIResult[]): string {
           src="/images/portal-ambiental/logo-ia-sin-fondo.png" 
           alt="AquatechIA" 
           style="height: 80px; margin-bottom: 15px;"
-          onerror="this.style.display='none'"
         />
         <h1 style="margin: 10px 0 5px 0; color: #1f2937; font-size: 24px;">
           Reporte de Calidad del Aire
@@ -97,7 +102,7 @@ function generateReportHTML(results: AQIResult[]): string {
           Reporte generado automáticamente por AquatechIA | aquatechia.com
         </p>
         <p style="margin: 5px 0 0 0;">
-          Los índices calculados son referenciales basados en metodologías estándar (${results.map(r => r.profileName).join(', ')}).
+          Los índices calculados son referenciales basados en metodologías estándar (${escapeHtml(results.map(r => r.profileName).join(', '))}).
         </p>
       </div>
     </div>
@@ -105,34 +110,35 @@ function generateReportHTML(results: AQIResult[]): string {
 }
 
 function generateResultSection(result: AQIResult, index: number): string {
+  const color = safeCssColor(result.category.color);
   return `
     <div style="margin-bottom: 20px;">
       <!-- Resumen del Índice -->
       <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
         <div>
           <h2 style="margin: 0 0 5px 0; color: #1f2937; font-size: 18px;">
-            ${result.profileName}
+            ${escapeHtml(result.profileName)}
           </h2>
           <p style="margin: 0; color: #6b7280; font-size: 12px;">
             Medición #${index + 1}
           </p>
         </div>
         <div style="text-align: right;">
-          <div style="font-size: 36px; font-weight: bold; color: ${result.category.color};">
-            ${result.index}
+          <div style="font-size: 36px; font-weight: bold; color: ${color};">
+            ${escapeHtml(result.index)}
           </div>
-          <div style="display: inline-block; background: ${result.category.color}20; color: ${result.category.color}; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">
-            ${result.category.name}
+          <div style="display: inline-block; background: ${color}20; color: ${color}; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">
+            ${escapeHtml(result.category.name)}
           </div>
         </div>
       </div>
 
       <!-- Mensajes de Salud -->
-      <div style="background: #f3f4f6; border-left: 4px solid ${result.category.color}; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
+      <div style="background: #f3f4f6; border-left: 4px solid ${color}; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
         <p style="margin: 0 0 8px 0; font-weight: bold; color: #374151; font-size: 14px;">Impacto en Salud:</p>
-        <p style="margin: 0 0 10px 0; color: #4b5563; font-size: 13px;">${result.category.healthMessage}</p>
+        <p style="margin: 0 0 10px 0; color: #4b5563; font-size: 13px;">${escapeHtml(result.category.healthMessage)}</p>
         <p style="margin: 0 0 5px 0; font-weight: bold; color: #374151; font-size: 14px;">Recomendaciones:</p>
-        <p style="margin: 0; color: #4b5563; font-size: 13px;">${result.category.actions}</p>
+        <p style="margin: 0; color: #4b5563; font-size: 13px;">${escapeHtml(result.category.actions)}</p>
       </div>
 
       <!-- Tabla de Detalles -->
@@ -152,18 +158,18 @@ function generateResultSection(result: AQIResult, index: number): string {
           ${result.subIndices.map(sub => `
             <tr>
               <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; font-weight: 500;">
-                ${sub.pollutantName}
+                ${escapeHtml(sub.pollutantName)}
                 ${sub.pollutantId === result.criticalPollutant ? '<span style="color: #ef4444; font-size: 10px; margin-left: 5px;">(Crítico)</span>' : ''}
               </td>
               <td style="padding: 10px; text-align: center; border-bottom: 1px solid #e5e7eb;">
-                ${sub.concentration} ${sub.unit}
+                ${escapeHtml(sub.concentration)} ${escapeHtml(sub.unit)}
               </td>
               <td style="padding: 10px; text-align: center; border-bottom: 1px solid #e5e7eb; font-weight: bold;">
-                ${sub.subIndex}
+                ${escapeHtml(sub.subIndex)}
               </td>
               <td style="padding: 10px; text-align: center; border-bottom: 1px solid #e5e7eb;">
-                <span style="color: ${sub.category.color}; font-weight: 500;">
-                  ${sub.category.name}
+                <span style="color: ${safeCssColor(sub.category.color)}; font-weight: 500;">
+                  ${escapeHtml(sub.category.name)}
                 </span>
               </td>
             </tr>
@@ -173,7 +179,7 @@ function generateResultSection(result: AQIResult, index: number): string {
 
       ${result.missingPollutants.length > 0 ? `
         <div style="margin-top: 15px; font-size: 11px; color: #b45309; background: #fffbeb; padding: 10px; border-radius: 4px;">
-          <strong>Nota:</strong> No se incluyeron datos para: ${result.missingPollutants.join(', ')}.
+          <strong>Nota:</strong> No se incluyeron datos para: ${escapeHtml(result.missingPollutants.join(', '))}.
         </div>
       ` : ''}
     </div>
