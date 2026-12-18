@@ -34,12 +34,22 @@ export async function generateMetadata({
     };
   }
 
+  const ogImage = "https://aquatechia.com/images/og-image-ambiental.jpg";
   return {
     title: info.title,
     description: info.description,
     openGraph: {
+      url: `https://aquatechia.com/ambiental/herramientas/generador-matrices/matrices/${type}`,
+      type: "website",
       title: `${info.title} - Generador de Matrices EIA`,
       description: info.description,
+      images: [{ url: ogImage, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${info.title} - Generador de Matrices EIA`,
+      description: info.description,
+      images: [ogImage],
     },
   };
 }

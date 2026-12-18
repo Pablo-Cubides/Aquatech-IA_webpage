@@ -13,6 +13,8 @@ export const metadata: Metadata = {
     "evaluación ambiental",
   ],
   openGraph: {
+    url: "https://aquatechia.com/ambiental/herramientas/generador-matrices/matrices",
+    type: "website",
     images: [{ url: "https://aquatechia.com/images/og-image-ambiental.jpg", width: 1200, height: 630 }],
     title: "Matrices de EIA - Leopold, Conesa y Battelle",
     description:
