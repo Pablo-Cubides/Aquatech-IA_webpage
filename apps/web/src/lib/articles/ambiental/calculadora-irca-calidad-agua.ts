@@ -18,17 +18,17 @@ const article: BlogArticle = blogArticleSchema.parse({
     bio: "Científico ambiental, Ingeniero Químico y M.Sc. en Ingeniería Ambiental. Docente e investigador especializado en gestión integral del recurso hídrico.",
   },
   content: {
-    introduction: "¿Alguna vez te has preguntado qué tan segura es el agua que bebes? Los índices de calidad del agua son herramientas científicas que transforman datos complejos de laboratorio en un solo número que cualquiera puede entender. En Colombia, el IRCA (Índice de Riesgo de Calidad del Agua) es la herramienta oficial para evaluar el agua potable, pero también existen otros índices internacionales como el WQI y el DWQI. En este artículo, te mostraremos cómo funcionan estos índices, cómo calcularlos paso a paso y cómo usar nuestra herramienta gratuita para hacerlo automáticamente.",
+    introduction: "¿Alguna vez te has preguntado qué riesgo tiene el agua que bebes? Los índices de calidad del agua son herramientas científicas que transforman datos complejos de laboratorio en un solo número que cualquiera puede entender. En Colombia, el IRCA (Índice de Riesgo de la Calidad del Agua para Consumo Humano) es la herramienta oficial para evaluar el agua de consumo, pero también existen otros índices internacionales como el WQI y el DWQI. En este artículo, te mostraremos cómo funcionan estos índices, cómo calcularlos paso a paso y cómo usar nuestra herramienta gratuita para hacerlo automáticamente.",
     sections: [
       {
         id: "que-es-irca",
         title: "¿Qué es el IRCA y por qué es importante?",
-        content: "El Índice de Riesgo de Calidad del Agua Potable (IRCA) es un indicador establecido por la Resolución 2115 de 2007 del Ministerio de la Protección Social de Colombia. Este índice asigna un puntaje de riesgo a 22 características fisicoquímicas y microbiológicas (Cuadro 6) para estimar el nivel de riesgo del agua que consumes. Se calcula sumando los puntajes de las características que no cumplen la norma, dividiéndolos entre los puntajes de todas las características que se analizaron y multiplicando por 100. El resultado es un porcentaje de 0% a 100%: entre más bajo, menor es el riesgo. Un IRCA de 0% se clasifica como «sin riesgo» según el Cuadro 7, para las características analizadas, mientras que 80% o más se clasifica como inviable sanitariamente.\n\nOjo: el IRCA por muestra solo se calcula con el análisis básico completo (art. 1 de la Resolución 2115): turbiedad, color aparente, pH, cloro residual libre, coliformes totales y E. coli, de la misma muestra (mismo punto de muestreo y misma fecha). Si falta alguno, no hay IRCA ordinario: la calculadora lo dice y lista lo que falta. Exigir los seis es una regla de nuestra herramienta, apoyada en el art. 1, el parágrafo del art. 14 y los Cuadros 11 y 12; la fórmula del art. 14 se calcula sobre las características analizadas.",
+        content: "El Índice de Riesgo de la Calidad del Agua para Consumo Humano (IRCA) es un indicador establecido por la Resolución 2115 de 2007 del Ministerio de la Protección Social de Colombia. Este índice asigna un puntaje de riesgo a 22 características fisicoquímicas y microbiológicas (Cuadro 6) para estimar el nivel de riesgo del agua que consumes. Se calcula sumando los puntajes de las características que no cumplen la norma, dividiéndolos entre los puntajes de todas las características que se analizaron y multiplicando por 100. El resultado es un porcentaje de 0% a 100%: entre más bajo, menor es el riesgo. Un IRCA de 0% se clasifica como «sin riesgo» según el Cuadro 7, para las características analizadas, mientras que 80% o más se clasifica como inviable sanitariamente.\n\nOjo: el IRCA por muestra solo se calcula con el análisis básico completo (art. 1 de la Resolución 2115): turbiedad, color aparente, pH, cloro residual libre, coliformes totales y E. coli, de la misma muestra (mismo punto de muestreo y misma fecha). Si falta alguno, no hay IRCA ordinario: la calculadora lo dice y lista lo que falta. Exigir los seis es una regla de nuestra herramienta, apoyada en el art. 1, el parágrafo del art. 14 y los Cuadros 11 y 12; la fórmula del art. 14 se calcula sobre las características analizadas.",
         image: "/images/portal-ambiental/blog/irca-laboratorio-monitoreo.jpg",
         callout: {
           type: "info",
           title: "Niveles de riesgo del IRCA (Cuadro 7, art. 15)",
-          content: "• 0% - 5%: Sin riesgo (el Cuadro 7 lo describe como «agua apta para consumo humano» en su columna de acciones mensuales; solo vale con el análisis básico completo)\n• 5.1% - 14%: Riesgo bajo (requiere seguimiento)\n• 14.1% - 35%: Riesgo medio (tomar acciones correctivas)\n• 35.1% - 80%: Riesgo alto (agua no apta)\n• >80%: Inviable sanitariamente (prohibido consumo)",
+          content: "• 0% - 5%: Sin riesgo (para el IRCA mensual, el Cuadro 7 añade «agua apta para consumo humano»; vale para las características analizadas, con el análisis básico completo, y no es un dictamen sobre el agua)\n• 5.1% - 14%: Riesgo bajo\n• 14.1% - 35%: Riesgo medio\n• 35.1% - 80%: Riesgo alto\n• >80%: Inviable sanitariamente\n\nPara el IRCA mensual, el Cuadro 7 describe como «agua no apta para consumo humano» todos los niveles por encima de 5 %.",
         },
         subsections: [
           {
@@ -98,11 +98,11 @@ const article: BlogArticle = blogArticleSchema.parse({
       {
         id: "interpretacion-resultados",
         title: "Cómo interpretar los resultados y tomar acción",
-        content: "Una vez obtengas el índice, es importante saber qué hacer con esa información. Aquí te explicamos las acciones recomendadas según el resultado.\n\nEstas acciones aplican a un IRCA calculado con el análisis básico completo. Si la calculadora responde «Sin IRCA ordinario» o «IRCA mensual parcial», no hay un nivel de riesgo que interpretar: primero hay que completar el análisis. Un resultado «sin riesgo» describe solo las características ingresadas; no es un dictamen sobre la calidad del agua ni sustituye la vigilancia de tu autoridad sanitaria.",
+        content: "Una vez obtengas el índice, es importante saber qué hacer con esa información. Aquí te explicamos las acciones recomendadas según el resultado. Son recomendaciones nuestras, no exigencias de la Resolución 2115: el Cuadro 7 solo dice a quién se notifica según el nivel.\n\nEstas acciones aplican a un IRCA calculado con el análisis básico completo. Si la calculadora responde «Sin IRCA ordinario» o «IRCA mensual parcial», no hay un nivel de riesgo que interpretar: primero hay que completar el análisis. Un resultado «sin riesgo» describe solo las características ingresadas; no es un dictamen sobre la calidad del agua ni sustituye la vigilancia de tu autoridad sanitaria.",
         callout: {
           type: "warning",
-          title: "¿Agua no apta? Actúa inmediatamente",
-          content: "Con un IRCA superior a 5% el agua deja de clasificarse como apta para consumo humano según la Resolución 2115, y con más de 35% (riesgo alto) o un DWQI mayor a 100 la situación es grave. Reporta a las autoridades sanitarias, busca fuentes alternativas y NO consumas el agua sin tratamiento.",
+          title: "¿IRCA alto? Actúa de inmediato",
+          content: "Con un IRCA mensual superior a 5% el Cuadro 7 de la Resolución 2115 deja de describir el agua como apta para consumo humano, y con más de 35% (riesgo alto) o un DWQI mayor a 100 la situación es grave. Reporta a las autoridades sanitarias, busca fuentes alternativas y no consumas el agua sin tratamiento (este último es un consejo nuestro, no una cita de la norma).",
         },
         subsections: [
           {
@@ -113,7 +113,7 @@ const article: BlogArticle = blogArticleSchema.parse({
           {
             id: "acciones-irca-medio",
             title: "IRCA 14%-35% (Riesgo Medio)",
-            content: "**Acciones correctivas inmediatas:**\n• Identificar parámetros críticos que no cumplen\n• Ajustar dosificación de cloro/coagulantes\n• Revisar integridad de la red de distribución\n• Implementar plan de contingencia\n• Monitoreo mensual obligatorio\n• Reportar a autoridad sanitaria en 30 días",
+            content: "**Acciones correctivas inmediatas:**\n• Identificar parámetros críticos que no cumplen\n• Ajustar dosificación de cloro/coagulantes\n• Revisar integridad de la red de distribución\n• Implementar plan de contingencia\n• Monitoreo mensual\n• Reportar a la autoridad sanitaria",
           },
           {
             id: "acciones-irca-alto",
@@ -130,7 +130,7 @@ const article: BlogArticle = blogArticleSchema.parse({
           {
             id: "resolucion-2115",
             title: "Resolución 2115 de 2007",
-            content: "Esta norma define:\n• Características físicas, químicas y microbiológicas del agua potable\n• Valores máximos permisibles para 22 parámetros\n• Metodología de cálculo del IRCA\n• Frecuencias de muestreo según población atendida\n• Obligaciones de prestadores de servicio y autoridades\n\n**Frecuencia de control según población:**\n• <2,500 hab: 1 muestra/mes\n• 2,500-12,500: 5 muestras/mes\n• 12,500-60,000: 10 muestras/mes\n• >60,000: Según fórmula específica\n\nNorma consultada el 18-dic-2026: la Resolución 2115 de 2007 está vigente; el Ministerio de Salud tramita un decreto, todavía en proyecto, que prevé actualizar el IRCA.",
+            content: "Esta norma define:\n• Características físicas, químicas y microbiológicas del agua para consumo humano\n• Valores máximos permisibles para 22 parámetros\n• Metodología de cálculo del IRCA\n• Frecuencias de muestreo según población atendida\n• Obligaciones de prestadores de servicio y autoridades\n\nLas frecuencias y el número mínimo de muestras dependen de la población atendida (Cuadros 11 y 12 de la Resolución 2115).\n\nNorma consultada el 18-dic-2026 en el Gestor Normativo de la CRA: no encontramos normas posteriores que la modifiquen (no se revisaron las notas de vigencia de Juriscol). Según la prensa especializada, el Ministerio de Salud tramita un proyecto de decreto que prevé actualizar la metodología del IRCA; no está expedido.",
           },
           {
             id: "vigilancia-sanitaria",
@@ -147,12 +147,12 @@ const article: BlogArticle = blogArticleSchema.parse({
           {
             id: "faq-1",
             title: "¿Qué es el IRCA y quién lo definió?",
-            content: "El Índice de Riesgo de Calidad del Agua Potable (IRCA) es el indicador oficial de Colombia para evaluar el agua de consumo. Lo establece la Resolución 2115 de 2007 y asigna puntaje a 22 características fisicoquímicas y microbiológicas, cuyos puntajes suman 100. Las características microbiológicas pesan 40 puntos: E. coli 25 y coliformes totales 15.",
+            content: "El Índice de Riesgo de la Calidad del Agua para Consumo Humano (IRCA) es el indicador oficial de Colombia para evaluar el agua de consumo. Lo establece la Resolución 2115 de 2007 y asigna puntaje a 22 características fisicoquímicas y microbiológicas, cuyos puntajes suman 100. Las características microbiológicas pesan 40 puntos: E. coli 25 y coliformes totales 15.",
           },
           {
             id: "faq-2",
             title: "¿Qué significan los rangos de riesgo del IRCA?",
-            content: "Según el artículo, un IRCA de 5 % a 14 % es riesgo bajo (monitoreo preventivo y revisión del tratamiento), de 14 % a 35 % es riesgo medio (acciones correctivas inmediatas y monitoreo mensual) y de 35 % a 80 % es riesgo alto (prohibir el consumo directo, notificar a la población y habilitar suministro alternativo).",
+            content: "Según nuestras recomendaciones en este artículo (no son exigencias de la Resolución 2115), un IRCA de 5 % a 14 % es riesgo bajo (monitoreo preventivo y revisión del tratamiento), de 14 % a 35 % es riesgo medio (acciones correctivas inmediatas y monitoreo mensual) y de 35 % a 80 % es riesgo alto (prohibir el consumo directo, notificar a la población y habilitar suministro alternativo).",
           },
           {
             id: "faq-3",
