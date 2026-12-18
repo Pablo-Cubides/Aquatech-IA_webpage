@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Modelos de IA en Tendencia | AquatechIA",
     description:
-      "Los modelos de IA en tendencia en Hugging Face, con likes, descargas y puntaje de tendencia. Popularidad no es calidad.",
+      "Los modelos de IA en tendencia en Hugging Face, con likes y descargas, y el puntaje de tendencia en la vista semanal. Popularidad no es calidad.",
     type: "website",
     locale: "es_ES",
     url: canonicalUrl,
@@ -68,7 +68,7 @@ export default function ModelosTendenciaLayout({
     <>
       <ToolStructuredData
         name="Modelos de IA en Tendencia"
-        description="Modelos de IA en tendencia en Hugging Face esta semana o este mes: likes, descargas y categoría, con filtros. Datos con hasta una hora de retraso."
+        description="Modelos de IA en tendencia en Hugging Face esta semana o este mes: likes, descargas y categoría, con filtros. Datos que se actualizan cada hora aproximadamente (a veces con más retraso)."
         url={canonicalUrl}
         keywords={[
           "Hugging Face",

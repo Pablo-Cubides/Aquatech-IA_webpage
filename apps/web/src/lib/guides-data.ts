@@ -352,7 +352,7 @@ export const guidesData: Record<string, GuideContent> = {
         content: `<ul class="list-disc pl-5 mt-2 space-y-1">
           <li><strong>Likes:</strong> total acumulado de «me gusta» del modelo en el Hub.</li>
           <li><strong>Descargas:</strong> solicitudes a los archivos de referencia del modelo durante los últimos 30 días, según el Hub; no equivalen a personas ni a usos.</li>
-          <li><strong>Puntaje de tendencia:</strong> un valor que calcula Hugging Face; no publica cómo. Se muestra cuando es mayor que cero.</li>
+          <li><strong>Puntaje de tendencia:</strong> un valor que calcula Hugging Face; no publica cómo. Solo aparece en la vista semanal: la mensual no lo incluye.</li>
           <li><strong>Categoría:</strong> la etiqueta de tarea del modelo (por ejemplo, generación de texto o texto a imagen). Algunos modelos no tienen etiqueta.</li>
           <li><strong>Antigüedad:</strong> hace cuánto se creó el modelo.</li>
         </ul>`
@@ -360,12 +360,12 @@ export const guidesData: Record<string, GuideContent> = {
       {
         title: "Filtros y tamaño de la lista",
         icon: "🎛️",
-        content: `Se puede elegir el periodo (semana o mes) y una categoría: todas, generación de texto, texto a imagen, texto a voz, imagen y texto a texto, reconocimiento de voz, traducción o completar máscara. La herramienta muestra 20 modelos por consulta. Al filtrar por categoría solo aparecen los modelos que tienen esa etiqueta de tarea.`
+        content: `Se puede elegir el periodo (semana o mes) y una categoría: todas, generación de texto, texto a imagen, texto a voz, imagen a texto (imagen y texto a texto), reconocimiento de voz, traducción o Fill Mask (completar palabras ocultas). La herramienta muestra 20 modelos por consulta. Al filtrar por categoría solo aparecen los modelos que tienen esa etiqueta de tarea.`
       },
       {
         title: "Cada cuánto se actualiza",
         icon: "⏱️",
-        content: `Los resultados se guardan en caché durante una hora, así que la lista puede tener hasta una hora de retraso respecto del Hub; cuando se muestra un resultado guardado, la herramienta lo indica. No son datos en tiempo real. Si el Hub no responde, la herramienta muestra un error en lugar de datos de respaldo.`
+        content: `Los resultados se guardan en caché durante una hora; según cómo se sirvan, la lista puede tener algo más de una hora de retraso respecto del Hub. A veces la herramienta muestra la etiqueta «Datos en caché»; su ausencia no garantiza que los datos sean de este instante. No son datos en tiempo real. Si el Hub no responde, la herramienta muestra un error en lugar de datos de respaldo.`
       },
       {
         title: "Qué no dice esta lista",

@@ -400,7 +400,7 @@ export default function IAHerramientasPage() {
               <div className="grid lg:grid-cols-2 lg:gap-8 items-center">
                 <div className="aspect-video relative overflow-hidden bg-gradient-to-br from-[var(--accent-secondary)] to-[var(--accent-primary)]">
                   <img
-                    alt="Lista de modelos de IA populares del Hugging Face Hub"
+                    alt="Lista de modelos de IA en tendencia del Hugging Face Hub"
                     className="w-full h-full object-cover tool-image"
                     src="/images/portal-ia/herramientas/ai-trending-models-tool-v2.webp"
                   />
@@ -436,7 +436,7 @@ export default function IAHerramientasPage() {
                       Filtro por categoría: texto, imagen, voz, traducción y más
                     </ListItem>
                     <ListItem>
-                      Likes, descargas y puntaje de tendencia de cada modelo
+                      Likes y descargas de cada modelo, y puntaje de tendencia en la vista semanal
                     </ListItem>
                   </ul>
                   <div className="flex flex-col sm:flex-row gap-4">

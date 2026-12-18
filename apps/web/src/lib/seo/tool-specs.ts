@@ -84,7 +84,7 @@ export const TOOL_SPECS: Record<string, ToolSpec> = {
     outputs: "Secuencia de imágenes con el ruido restante en cada paso, panel explicativo y GIF descargable.",
   },
   "modelos-tendencia": {
-    does: "Lista los modelos del Hugging Face Hub que Hugging Face destaca como en tendencia esta semana o este mes, con filtro por categoría, y muestra likes totales, descargas de los últimos 30 días y puntaje de tendencia.",
+    does: "Lista los modelos del Hugging Face Hub que Hugging Face destaca como en tendencia esta semana o este mes, con filtro por categoría, y muestra likes totales y descargas de los últimos 30 días, y el puntaje de tendencia en la vista semanal.",
     method: "No calcula: consulta la API del Hugging Face Hub y guarda el resultado en caché durante una hora. Ordena según el criterio de tendencia de Hugging Face (en la vista semanal, el mismo de su puntaje de tendencia).",
     inputs: "Periodo y categoría (opcionales).",
     outputs: "Tarjetas de modelos con estadísticas y enlace al modelo en Hugging Face.",
