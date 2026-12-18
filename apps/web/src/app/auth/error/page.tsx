@@ -2,6 +2,7 @@
 
 import { useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { authErrorRedirect } from "@/lib/safe-return-path";
 
 function AuthErrorContent() {
   const searchParams = useSearchParams();
@@ -10,19 +11,17 @@ function AuthErrorContent() {
   const callbackUrl = searchParams.get("callbackUrl") || "/";
 
   useEffect(() => {
-    // Get return URL from params or localStorage
-    let returnUrl = callbackUrl;
-    if ((returnUrl === "/" || !returnUrl) && typeof window !== "undefined") {
-      returnUrl = localStorage.getItem("auth_return_url") || "/";
-    }
+    // Solo se vuelve a una ruta interna: ni callbackUrl ni lo guardado en el navegador se usan sin comprobar (A5).
+    const redirectUrl = authErrorRedirect({
+      callbackUrl,
+      storedUrl: localStorage.getItem("auth_return_url"),
+      error,
+      origin: window.location.origin,
+    });
 
-    // Redirect back to the callback URL with error parameter
-    const separator = returnUrl.includes("?") ? "&" : "?";
-    const redirectUrl = `${returnUrl}${separator}auth_error=${encodeURIComponent(error || "unknown")}`;
-    
     // Clear storage
     localStorage.removeItem("auth_return_url");
-    
+
     // Small delay to ensure the redirect happens
     setTimeout(() => {
       router.replace(redirectUrl);

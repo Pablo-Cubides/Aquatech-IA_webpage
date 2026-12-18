@@ -1,14 +1,7 @@
-import path from "path";
 import fs from "fs";
+import { VALID_DOMAINS, isValidDomain, resolveCountryFile } from "@/lib/norms-data";
 
 export const runtime = "nodejs";
-
-const VALID_DOMAINS = [
-  "agua",
-  "calidad-aire",
-  "residuos-solidos",
-  "vertimientos",
-];
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -22,7 +15,7 @@ export async function GET(request: Request) {
     );
   }
 
-  if (!VALID_DOMAINS.includes(dominio)) {
+  if (!isValidDomain(dominio)) {
     return Response.json(
       { error: `Dominio inválido. Opciones: ${VALID_DOMAINS.join(", ")}` },
       { status: 400 },
@@ -30,22 +23,12 @@ export async function GET(request: Request) {
   }
 
   try {
-    // Normalize country filename to lower-case slug
-    const countrySlug = String(pais).toLowerCase();
-    const countryFile = path.join(
-      process.cwd(),
-      "data",
-      "json",
-      dominio,
-      `${countrySlug}.json`,
-    );
-
-    if (!fs.existsSync(countryFile)) {
-      return Response.json(
-        { error: `País no encontrado: ${pais}` },
-        { status: 404 },
-      );
+    // A5: el país se valida como slug y debe ser uno de los archivos de la carpeta del dominio.
+    const country = resolveCountryFile(dominio, pais);
+    if (!country.ok) {
+      return Response.json({ error: country.error }, { status: country.status });
     }
+    const countryFile = country.file;
 
     const content = fs.readFileSync(countryFile, "utf-8");
     const data = JSON.parse(content);

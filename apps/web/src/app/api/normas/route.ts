@@ -1,14 +1,15 @@
-import path from "path";
 import fs from "fs";
+import {
+  BoundedTtlCache,
+  VALID_DOMAINS,
+  isValidDomain,
+  resolveCountryFile,
+} from "@/lib/norms-data";
 
 export const runtime = "nodejs";
 
-const VALID_DOMAINS = [
-  "agua",
-  "calidad-aire",
-  "residuos-solidos",
-  "vertimientos",
-];
+// A5: sector llega del visitante; solo letras, dígitos, guion y guion bajo, y con tope de longitud.
+const SECTOR_PATTERN = /^[A-Za-z0-9_-]{1,80}$/;
 
 // Type definitions for norms data
 interface NormParameter {
@@ -43,25 +44,11 @@ interface NormRecord {
   _sectorName: string;
 }
 
-// Cache con TTL simple
-const cache = new Map<string, { data: unknown; expiry: number }>();
+// Caché acotada (A5): 100 entradas como máximo, 15 minutos. Solo se guardan respuestas de país y sector que existen.
+const cache = new BoundedTtlCache<Record<string, unknown>>(100, 15 * 60 * 1000);
 
 function getCacheKey(dominio: string, pais: string, sector: string): string {
-  return `${dominio}:${pais}:${sector}`;
-}
-
-function getFromCache(key: string): unknown | null {
-  const entry = cache.get(key);
-  if (!entry) return null;
-  if (Date.now() > entry.expiry) {
-    cache.delete(key);
-    return null;
-  }
-  return entry.data;
-}
-
-function setInCache(key: string, data: unknown, ttlMs = 15 * 60 * 1000): void {
-  cache.set(key, { data, expiry: Date.now() + ttlMs });
+  return `${dominio}:${pais}:${sector.toLowerCase()}`;
 }
 
 export async function GET(request: Request) {
@@ -77,17 +64,26 @@ export async function GET(request: Request) {
     );
   }
 
-  if (!VALID_DOMAINS.includes(dominio)) {
+  if (!isValidDomain(dominio)) {
     return Response.json(
       { error: `Dominio inválido. Opciones: ${VALID_DOMAINS.join(", ")}` },
       { status: 400 },
     );
   }
 
+  const country = resolveCountryFile(dominio, pais);
+  if (!country.ok) {
+    return Response.json({ error: country.error }, { status: country.status });
+  }
+
+  if (sector !== null && !SECTOR_PATTERN.test(sector)) {
+    return Response.json({ error: "Sector inválido" }, { status: 400 });
+  }
+
   try {
     // Enable cache for better performance
-    const cacheKey = getCacheKey(dominio, pais, sector || "all");
-    const cached = getFromCache(cacheKey);
+    const cacheKey = getCacheKey(dominio, country.slug, sector || "all");
+    const cached = cache.get(cacheKey);
     if (cached) {
       return Response.json({
         success: true,
@@ -96,26 +92,8 @@ export async function GET(request: Request) {
       });
     }
 
-    // Use apps/web/data/json as the source of truth
-    const jsonDir = path.join(process.cwd(), "data", "json");
-
-    if (!fs.existsSync(jsonDir)) {
-      return Response.json(
-        { error: "Data directory not found" },
-        { status: 500 },
-      );
-    }
-
-    // Normalize country filename to lower-case slug
-    const countrySlug = String(pais).toLowerCase();
-    const countryFile = path.join(jsonDir, dominio, `${countrySlug}.json`);
-
-    if (!fs.existsSync(countryFile)) {
-      return Response.json(
-        { error: `País no encontrado: ${pais}` },
-        { status: 404 },
-      );
-    }
+    // `country.file` ya está verificado: slug válido, dentro de data/json/<dominio> y existente.
+    const countryFile = country.file;
 
     const content = fs.readFileSync(countryFile, "utf-8");
     const data = JSON.parse(content);
@@ -258,7 +236,7 @@ export async function GET(request: Request) {
     };
 
     // Re-enable cache now that data source is correct
-    setInCache(cacheKey, fullResponse);
+    cache.set(cacheKey, fullResponse);
 
     return Response.json({
       success: true,

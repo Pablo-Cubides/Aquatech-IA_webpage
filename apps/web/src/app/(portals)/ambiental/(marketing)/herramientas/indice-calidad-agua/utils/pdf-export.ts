@@ -3,6 +3,7 @@
 
 import type { jsPDF } from "jspdf";
 import type { WaterSample, IndexResult } from "../types";
+import { escapeHtml, safeFileNamePart } from "@/lib/escape-html";
 
 /**
  * Pega una imagen de la página completa repartiéndola en tantas hojas A4 como hagan falta.
@@ -50,6 +51,7 @@ export async function exportToPDF(
   container.style.left = "-9999px";
   container.style.top = "0";
   container.style.width = "210mm"; // A4 width
+  hideBrokenImages(container);
   document.body.appendChild(container);
 
   try {
@@ -75,7 +77,7 @@ export async function exportToPDF(
     addPaginatedImage(pdf, canvas.toDataURL("image/png"), canvas.width, canvas.height);
 
     // Descargar
-    const fileName = `Reporte-Calidad-Agua-${sample.location.replace(/\s+/g, "-")}-${new Date().toISOString().split("T")[0]}.pdf`;
+    const fileName = `Reporte-Calidad-Agua-${safeFileNamePart(sample.location)}-${new Date().toISOString().split("T")[0]}.pdf`;
     pdf.save(fileName);
   } finally {
     // Limpiar el contenedor temporal
@@ -86,7 +88,7 @@ export async function exportToPDF(
 /**
  * Genera el HTML del reporte para convertir a PDF
  */
-function generateReportHTML(
+export function generateReportHTML(
   sample: WaterSample,
   indices: {
     IRCA?: IndexResult;
@@ -94,8 +96,9 @@ function generateReportHTML(
     DWQI?: IndexResult;
   }
 ): string {
-  const dateStr = sample.sampleDate || 
-    (sample.date ? sample.date.toLocaleDateString() : new Date().toLocaleDateString());
+  const dateStr = escapeHtml(
+    sample.sampleDate || (sample.date ? sample.date.toLocaleDateString() : new Date().toLocaleDateString()),
+  );
 
   return `
     <div style="font-family: Arial, sans-serif; padding: 40px; background: white; color: #333;">
@@ -105,7 +108,6 @@ function generateReportHTML(
           src="/images/portal-ambiental/logo-ia-sin-fondo.png" 
           alt="AquatechIA" 
           style="height: 80px; margin-bottom: 15px;"
-          onerror="this.style.display='none'"
         />
         <h1 style="margin: 10px 0 5px 0; color: #1f2937; font-size: 24px;">
           Reporte de Calidad de Agua
@@ -123,7 +125,7 @@ function generateReportHTML(
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
           <div>
             <strong style="color: #6b7280; font-size: 11px;">Ubicación:</strong>
-            <p style="margin: 2px 0 0 0; font-size: 14px;">${sample.location}</p>
+            <p style="margin: 2px 0 0 0; font-size: 14px;">${escapeHtml(sample.location)}</p>
           </div>
           <div>
             <strong style="color: #6b7280; font-size: 11px;">Fecha de Muestreo:</strong>
@@ -131,7 +133,7 @@ function generateReportHTML(
           </div>
           <div>
             <strong style="color: #6b7280; font-size: 11px;">País:</strong>
-            <p style="margin: 2px 0 0 0; font-size: 14px;">${sample.country}</p>
+            <p style="margin: 2px 0 0 0; font-size: 14px;">${escapeHtml(sample.country)}</p>
           </div>
           <div>
             <strong style="color: #6b7280; font-size: 11px;">Parámetros Analizados:</strong>
@@ -158,9 +160,9 @@ function generateReportHTML(
               .map(
                 (param, index) => `
               <tr style="background: ${index % 2 === 0 ? "#f9fafb" : "white"};">
-                <td style="padding: 6px 8px; border: 1px solid #d1d5db;">${param.name}</td>
-                <td style="padding: 6px 8px; text-align: center; border: 1px solid #d1d5db;">${param.value}</td>
-                <td style="padding: 6px 8px; text-align: center; border: 1px solid #d1d5db;">${param.unit}</td>
+                <td style="padding: 6px 8px; border: 1px solid #d1d5db;">${escapeHtml(param.name)}</td>
+                <td style="padding: 6px 8px; text-align: center; border: 1px solid #d1d5db;">${escapeHtml(param.value)}</td>
+                <td style="padding: 6px 8px; text-align: center; border: 1px solid #d1d5db;">${escapeHtml(param.unit)}</td>
               </tr>
             `
               )
@@ -220,10 +222,10 @@ function generateIndexCard(name: string, subtitle: string, result: IndexResult):
         ${result.value.toFixed(2)}
       </div>
       <div style="display: inline-block; background: ${color}20; color: ${color}; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;">
-        ${result.category}
+        ${escapeHtml(result.category)}
       </div>
       <p style="margin: 10px 0 0 0; font-size: 11px; color: #6b7280;">
-        ${result.riskLevel}
+        ${escapeHtml(result.riskLevel)}
       </p>
     </div>
   `;
@@ -248,7 +250,7 @@ function generateIndexDetails(indices: {
             ⚠️ Parámetros IRCA que NO cumplen (${nonCompliant.length}):
           </h4>
           <ul style="margin: 0; padding-left: 20px; font-size: 12px; color: #7f1d1d;">
-            ${nonCompliant.map(d => `<li>${d.parameter}: ${d.measuredValue} ${d.unit} (Límite: ${d.standardDisplay || d.standard})</li>`).join("")}
+            ${nonCompliant.map(d => `<li>${escapeHtml(d.parameter)}: ${escapeHtml(d.measuredValue)} ${escapeHtml(d.unit)} (Límite: ${escapeHtml(d.standardDisplay || d.standard)})</li>`).join("")}
           </ul>
         </div>
       `);
@@ -280,33 +282,28 @@ export function printReport(
   }
 ): void {
   const reportHTML = generateReportHTML(sample, indices);
-  
+
   const printWindow = window.open("", "_blank");
   if (printWindow) {
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>Reporte de Calidad de Agua - ${sample.location}</title>
-          <style>
-            @media print {
-              body { margin: 0; padding: 20px; }
-            }
-          </style>
-        </head>
-        <body>
-          ${reportHTML}
-        </body>
-      </html>
-    `);
-    printWindow.document.close();
+    // Sin document.write: el documento se arma con el DOM. El título es texto plano y el cuerpo ya viene escapado (A5).
+    const doc = printWindow.document;
+    doc.title = `Reporte de Calidad de Agua - ${sample.location}`;
+    const style = doc.createElement("style");
+    style.textContent = "@media print { body { margin: 0; padding: 20px; } }";
+    doc.head.appendChild(style);
+    doc.body.innerHTML = reportHTML;
+    hideBrokenImages(doc.body);
     printWindow.print();
   }
 }
 
-
-function escapeHtml(t: string): string {
-  return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/** Oculta una imagen que no carga (el logo) sin un manejador `onerror` en el marcado. */
+function hideBrokenImages(root: ParentNode): void {
+  root.querySelectorAll("img").forEach((img) => {
+    img.addEventListener("error", () => {
+      img.style.display = "none";
+    });
+  });
 }
 
 /** Alcance del IRCA en el reporte: sobre qué se calculó y qué no cubre (DOM-001 B1). */
@@ -314,7 +311,7 @@ function generateIRCAScopeBlock(scope: NonNullable<IndexResult["scope"]>): strin
   const overrides = scope.overrides.length
     ? `<p style="margin:0 0 6px 0;color:#991b1b;"><strong>IRCA = 100 por el parágrafo del art. 13 (Res. 2115/2007):</strong> ${scope.overrides
         .map((o) => escapeHtml(`${o.motivo} (${o.cita})`))
-        .join("; ")}. Valor por fórmula del art. 14: ${scope.formulaValue}%.</p>`
+        .join("; ")}. Valor por fórmula del art. 14: ${escapeHtml(scope.formulaValue)}%.</p>`
     : "";
   const unrecognized = scope.unrecognized.length
     ? `<p style="margin:0 0 6px 0;color:#92400e;">No reconocidos (no entraron al cálculo): ${escapeHtml(scope.unrecognized.join(", "))}.</p>`
@@ -322,7 +319,7 @@ function generateIRCAScopeBlock(scope: NonNullable<IndexResult["scope"]>): strin
   return `
     <div style="margin:12px 0;padding:10px;border:1px solid #e5e7eb;background:#f9fafb;border-radius:6px;font-size:11px;color:#374151;">
       ${overrides}
-      <p style="margin:0 0 6px 0;"><strong>Calculado sobre ${scope.calculatedOn} de las ${scope.totalCharacteristics} características del Cuadro 6</strong> (suma de puntajes analizados: ${scope.analyzedScore} de 100).</p>
+      <p style="margin:0 0 6px 0;"><strong>Calculado sobre ${escapeHtml(scope.calculatedOn)} de las ${escapeHtml(scope.totalCharacteristics)} características del Cuadro 6</strong> (suma de puntajes analizados: ${escapeHtml(scope.analyzedScore)} de 100).</p>
       ${unrecognized}
       <p style="margin:0;">${escapeHtml(scope.reminder)}</p>
     </div>`;

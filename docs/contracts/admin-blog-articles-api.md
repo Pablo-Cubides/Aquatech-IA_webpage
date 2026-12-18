@@ -33,3 +33,7 @@ La consulta es **estricta**: un parámetro que no esté en la tabla, o un valor 
 
 - El esquema estricto llegó en `78dfa6f` y rechazó `limit` y `status` en minúsculas, que los clientes externos (Socio, el análisis SEO semanal) ya usaban. Esta tolerancia los restituye sin abrir la consulta a parámetros desconocidos.
 - `includeCode=false` se leía como `true` (la cadena `"false"` no está vacía). Ahora significa lo que dice.
+
+## `DELETE /api/admin/blog/articles/[id]` (SPEC-215, A5)
+
+Responde `409 {"code": "repository_managed"}` para un id `code_…` (la versión de código que lista `includeCode=true`) y para una fila de la base de datos cuyo slug vive en el repositorio; un borrador que solo existe en la base de datos se sigue borrando. Consecuencia: una fila de la base de datos que un artículo del repositorio tapa (SPEC-214) tampoco se puede borrar por esta vía.

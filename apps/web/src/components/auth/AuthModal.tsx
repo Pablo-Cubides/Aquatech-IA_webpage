@@ -215,7 +215,7 @@ function AuthModalContent({
     try {
       // Store return URL for error handling
       if (typeof window !== "undefined") {
-        localStorage.setItem("auth_return_url", window.location.href);
+        localStorage.setItem("auth_return_url", `${window.location.pathname}${window.location.search}${window.location.hash}`);
       }
       await signIn("google", { callbackUrl: window.location.href });
     } catch (error) {

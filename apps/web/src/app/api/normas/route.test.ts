@@ -124,3 +124,56 @@ describe("las dos copias de los datos normativos no pueden diverger", () => {
     expect(distintos, `copias que difieren: ${distintos.join(", ")}`).toEqual([]);
   });
 });
+
+// A5 (plan de cierre 2026): `pais` y `sector` vienen del visitante. Entradas de ataque FICTICIAS: ninguna debe leer fuera de
+// data/json ni llenar la caché; los países y sectores reales siguen funcionando.
+describe("/api/normas y /api/sectores: validación de pais y sector (A5)", () => {
+  const ataques = [
+    "../../package",
+    "..%2f..%2fpackage",
+    "..\\..\\package",
+    "colombia/../peru",
+    "colombia.json",
+    "colombia%00",
+    "/etc/passwd",
+    "C:\\Windows\\win",
+    "co lombia",
+    "a".repeat(200),
+  ];
+
+  it.each(ataques)("normas: pais=%j se rechaza con 400 sin leer archivos", async (pais) => {
+    const res = await GET(new Request(`http://localhost/api/normas?dominio=agua&pais=${encodeURIComponent(pais)}`));
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(await res.json())).not.toMatch(/root:|parameters|sectors/);
+  });
+
+  it.each(ataques)("sectores: pais=%j se rechaza con 400", async (pais) => {
+    const { GET: getSectores } = await import("../sectores/route");
+    const res = await getSectores(new Request(`http://localhost/api/sectores?dominio=agua&pais=${encodeURIComponent(pais)}`));
+    expect(res.status).toBe(400);
+  });
+
+  it("un país con forma válida pero que no existe da 404, y uno real da 200 (mayúsculas incluidas)", async () => {
+    const { GET: getSectores } = await import("../sectores/route");
+    expect((await GET(new Request("http://localhost/api/normas?dominio=agua&pais=narnia"))).status).toBe(404);
+    expect((await getSectores(new Request("http://localhost/api/sectores?dominio=agua&pais=narnia"))).status).toBe(404);
+    expect((await GET(new Request("http://localhost/api/normas?dominio=agua&pais=Colombia"))).status).toBe(200);
+    const sectores = await getSectores(new Request("http://localhost/api/sectores?dominio=agua&pais=colombia"));
+    expect(sectores.status).toBe(200);
+    expect((await sectores.json()).total).toBeGreaterThan(0);
+    expect((await GET(new Request("http://localhost/api/normas?dominio=agua&pais=estados-unidos"))).status).toBe(200);
+  });
+
+  it("un sector con caracteres raros o demasiado largo da 400; uno inexistente de forma válida da 404", async () => {
+    for (const sector of ["../x", "a b", "<script>", "x".repeat(200), "%00"]) {
+      const res = await GET(new Request(`http://localhost/api/normas?dominio=agua&pais=colombia&sector=${encodeURIComponent(sector)}`));
+      expect(res.status, sector).toBe(400);
+    }
+    const res = await GET(new Request("http://localhost/api/normas?dominio=agua&pais=colombia&sector=no-existe-este-sector"));
+    expect(res.status).toBe(404);
+  });
+
+  it("un dominio inválido sigue dando 400", async () => {
+    expect((await GET(new Request("http://localhost/api/normas?dominio=../data&pais=colombia"))).status).toBe(400);
+  });
+});
