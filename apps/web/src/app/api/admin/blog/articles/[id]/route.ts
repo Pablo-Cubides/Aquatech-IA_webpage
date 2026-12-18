@@ -113,8 +113,17 @@ export async function DELETE(
   const { id } = await params;
 
   try {
+    // SPEC-214 / A5: un artículo del repositorio no se borra desde la API ni el panel: ni su versión de código (id `code_…`,
+    // que el listado muestra como solo lectura) ni una fila de la base de datos con el mismo slug (quedaría tapada, no borrada).
+    if (id.startsWith("code_")) {
+      return NextResponse.json({ error: REPOSITORY_MANAGED_MESSAGE, code: "repository_managed" }, { status: 409 });
+    }
+
     const articles = await getStoredArticles();
     const target = articles.find((a) => a.id === id);
+    if (target && isManagedInRepository(target.portal, target.slug)) {
+      return NextResponse.json({ error: REPOSITORY_MANAGED_MESSAGE, code: "repository_managed" }, { status: 409 });
+    }
 
     const deleted = await deleteStoredArticle(id);
 

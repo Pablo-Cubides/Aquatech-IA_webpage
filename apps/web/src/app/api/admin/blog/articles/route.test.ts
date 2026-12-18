@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-const { authorizeMock, createMock, updateMock, getStoredStrictMock, getStaticArticlesMock, managedSlugs } = vi.hoisted(() => ({
+const { authorizeMock, createMock, updateMock, deleteMock, getStoredMock, getStoredStrictMock, getStaticArticlesMock, managedSlugs } = vi.hoisted(() => ({
   managedSlugs: new Set<string>(),
+  deleteMock: vi.fn(),
+  getStoredMock: vi.fn(),
   authorizeMock: vi.fn(),
   createMock: vi.fn(),
   updateMock: vi.fn(),
@@ -24,13 +26,14 @@ vi.mock("@ia-next/database", () => ({ prisma: {} }));
 vi.mock("@/lib/services/blog-store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/services/blog-store")>()),
   createStoredArticle: createMock,
+  getStoredArticles: getStoredMock,
   getStoredArticlesStrict: getStoredStrictMock,
   updateStoredArticle: updateMock,
-  deleteStoredArticle: vi.fn(),
+  deleteStoredArticle: deleteMock,
 }));
 
 import { updateArticleSchema } from "@/lib/schemas/blog-article.zod";
-import { PATCH } from "./[id]/route";
+import { DELETE, PATCH } from "./[id]/route";
 import { GET, POST } from "./route";
 
 const req = (method: string, body: unknown, raw = false) =>
@@ -461,5 +464,51 @@ describe("artículos que se gestionan en el repositorio (SPEC-214)", () => {
     const withSlug = articles.filter((article: { slug: string }) => article.slug === "articulo-prueba");
     expect(withSlug).toHaveLength(1);
     expect(withSlug[0]).toMatchObject({ source: "CODE", id: "code_ia_articulo-prueba", title: "Versión del repositorio" });
+  });
+});
+
+// A5 (plan de cierre 2026): un artículo del repositorio no se borra desde la API, igual que no se edita.
+describe("DELETE /api/admin/blog/articles/[id]: artículos del repositorio (SPEC-214, A5)", () => {
+  const del = (id: string) => DELETE(new NextRequest("http://localhost/api/admin/blog/articles/" + id, { method: "DELETE" }), ctx(id));
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    managedSlugs.clear();
+    authorizeMock.mockResolvedValue({ ok: true, via: "session" });
+    getStoredMock.mockResolvedValue([existingArticle]);
+    deleteMock.mockResolvedValue(true);
+  });
+
+  it("la versión de código (id code_…) responde 409 y no toca la base de datos", async () => {
+    const response = await del("code_ia_articulo-prueba");
+    expect(response.status).toBe(409);
+    expect((await response.json()).code).toBe("repository_managed");
+    expect(deleteMock).not.toHaveBeenCalled();
+    expect(getStoredMock).not.toHaveBeenCalled();
+  });
+
+  it("una fila de la base de datos cuyo slug vive en el repositorio responde 409 y no se borra", async () => {
+    managedSlugs.add("ia/articulo-prueba");
+    const response = await del("abc123");
+    expect(response.status).toBe(409);
+    expect((await response.json()).error).toBe("Este artículo se gestiona en el repositorio");
+    expect(deleteMock).not.toHaveBeenCalled();
+  });
+
+  it("un borrador que solo vive en la base de datos se sigue pudiendo borrar", async () => {
+    const response = await del("abc123");
+    expect(response.status).toBe(200);
+    expect(deleteMock).toHaveBeenCalledWith("abc123");
+  });
+
+  it("un id inexistente sigue dando 404", async () => {
+    deleteMock.mockResolvedValue(false);
+    expect((await del("no-existe")).status).toBe(404);
+  });
+
+  it("sin credenciales no llega a mirar nada", async () => {
+    authorizeMock.mockResolvedValue({ ok: false, response: new Response(null, { status: 401 }) });
+    expect((await del("code_ia_x")).status).toBe(401);
+    expect(deleteMock).not.toHaveBeenCalled();
   });
 });
