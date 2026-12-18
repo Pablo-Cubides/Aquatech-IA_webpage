@@ -20,6 +20,9 @@ import type { WaterSample } from "../../types";
 import { getDWQICategory, DWQI_CATEGORIES } from "../../data/dwqi-parameters";
 import { getIRCARiskCategory } from "../../data/irca-parameters";
 
+// La aritmética del método se prueba con pocos parámetros; el mínimo de cobertura se prueba aparte (RIG-013, R7).
+const MATH = { minimumParameters: 1 };
+
 /** Valores de 0 a `hasta` en pasos de 0.01 (sin acumular error de coma flotante). */
 function barrido(hasta: number): number[] {
   const out: number[] = [];
@@ -180,8 +183,8 @@ describe("WQI de extremo a extremo: la etiqueta que ve el usuario corresponde a 
     const sana = muestra([95, 1, 7, 1, 0.5, 0.01, 0, 1, 50]);
     const conNaN = muestra([95, 1, 7, 1, 0.5, 0.01, 0, 1, 50]);
     conNaN.parameters[0].value = NaN;
-    const a = calculateWQI(sana)!;
-    const b = calculateWQI(conNaN)!;
+    const a = calculateWQI(sana, MATH)!;
+    const b = calculateWQI(conNaN, MATH)!;
     expect(b.missingParameters).toContain("Oxígeno disuelto");
     expect(b.details.map((d) => d.parameter)).not.toContain("Oxígeno disuelto");
     expect(Number.isFinite(b.value)).toBe(true);
@@ -208,10 +211,10 @@ describe("DWQI de extremo a extremo", () => {
     });
     let visto = 0;
     for (let a = 0; a <= 0.05; a += 0.0005) {
-      const r = calculateDWQI(muestra(a));
+      const r = calculateDWQI(muestra(a), MATH);
       if (!r) continue;
       visto++;
-      const v = r.value;
+      const v = r.value as number;
       const esperada = v <= 25 ? "Excelente" : v <= 50 ? "Buena" : v <= 75 ? "Pobre" : v <= 100 ? "Muy pobre" : "No apta";
       expect(r.category, `DWQI ${v}`).toBe(esperada);
     }

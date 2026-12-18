@@ -4,6 +4,7 @@ import { logger } from "@/lib/logger";
 import type { WaterSample, IndexResult, IndexDetail } from "../types";
 import {
   WQI_PARAMETERS,
+  WQI_MIN_PARAMETROS,
   interpolateQi,
   getWQICategory,
 } from "../data/wqi-parameters";
@@ -22,7 +23,12 @@ function normalizeParameterName(name: string): string {
 /**
  * Calcula el índice WQI (NSF) para una muestra de agua
  */
-export function calculateWQI(sample: WaterSample): IndexResult | null {
+/**
+ * `options.minimumParameters` existe solo para probar la aritmética del método con pocos parámetros; la interfaz nunca lo pasa:
+ * el mínimo de cobertura (WQI_MIN_PARAMETROS) es una regla de la herramienta (RIG-013, R7).
+ */
+export function calculateWQI(sample: WaterSample, options: { minimumParameters?: number } = {}): IndexResult | null {
+  const minimum = options.minimumParameters ?? WQI_MIN_PARAMETROS;
   const details: IndexDetail[] = [];
   let totalWeight = 0;
   let weightedSum = 0;
@@ -93,6 +99,19 @@ export function calculateWQI(sample: WaterSample): IndexResult | null {
     return null;
   }
 
+  // Cobertura: «calculado sobre N de M parámetros del método». Por debajo del mínimo no se emite valor ni categoría.
+  const coverage = { used: details.length, total: WQI_PARAMETERS.length, minimum };
+  if (details.length < minimum) {
+    return {
+      value: null,
+      category: "Cobertura insuficiente",
+      details: details.sort((a, b) => (b.weight || 0) - (a.weight || 0)),
+      missingParameters: missingParameters.length > 0 ? missingParameters : undefined,
+      calculationDate: new Date(),
+      coverage,
+    };
+  }
+
   // Calcular WQI normalizado
   const wqiValue = Math.round((weightedSum / totalWeight) * 100) / 100;
 
@@ -112,6 +131,7 @@ export function calculateWQI(sample: WaterSample): IndexResult | null {
     missingParameters:
       missingParameters.length > 0 ? missingParameters : undefined,
     calculationDate: new Date(),
+    coverage,
   };
 }
 
@@ -177,8 +197,17 @@ export function explainWQICalculation(
   lines.push(
     `\nWQI = ${weightedSum.toFixed(2)} / ${totalWeight.toFixed(3)} = ${result.value}`
   );
-  lines.push(`\nCategoría: ${result.category}`);
-  lines.push(`Descripción: ${result.riskLevel}`);
+  if (result.coverage) {
+    const { used, total, minimum } = result.coverage;
+    lines.push(`\nCobertura: calculado sobre ${used} de ${total} parámetros del método (mínimo de la herramienta: ${minimum}).`);
+    lines.push("Sin los parámetros críticos no se puede decir que el agua sea apta, ni segura, ni de buena calidad. La categoría es una convención del método, no una conclusión sobre la salud.");
+  }
+  if (result.value === null) {
+    lines.push(`\nResultado: ${result.category}. No se emite valor ni categoría.`);
+  } else {
+    lines.push(`\nCategoría: ${result.category}`);
+    lines.push(`Descripción: ${result.riskLevel}`);
+  }
 
   if (result.missingParameters && result.missingParameters.length > 0) {
     lines.push(

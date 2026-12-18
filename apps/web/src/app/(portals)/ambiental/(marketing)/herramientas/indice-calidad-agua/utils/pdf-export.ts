@@ -2,8 +2,10 @@
 // Usando html2canvas y jspdf para generar el PDF
 
 import type { jsPDF } from "jspdf";
-import type { WaterSample, IndexResult } from "../types";
+import type { WaterSample, IndexResult, IndexType } from "../types";
 import { escapeHtml, safeFileNamePart } from "@/lib/escape-html";
+import { IRCA_FRASE_BASE, IRCA_NOTA_VIGENCIA } from "../data/irca-scope";
+import { coverageHeadline, coverageShort, headlineValue, resultColor } from "./index-presentation";
 
 /**
  * Pega una imagen de la página completa repartiéndola en tantas hojas A4 como hagan falta.
@@ -17,15 +19,29 @@ export function addPaginatedImage(
   imgData: string,
   canvasWidth: number,
   canvasHeight: number,
+  headerLines: string[] = [],
 ): number {
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
   const imgHeight = (canvasHeight * pageWidth) / canvasWidth;
-  const pages = Math.max(1, Math.ceil(imgHeight / pageHeight - 1e-3));
+
+  // Encabezado de cobertura en CADA hoja con resultado (RIG-013 §1.4): reserva una franja arriba y reparte el contenido en el resto.
+  const lines = headerLines.filter(Boolean);
+  const headerHeight = lines.length > 0 ? 4 + lines.length * 3.5 : 0;
+  const usable = pageHeight - headerHeight;
+  const pages = Math.max(1, Math.ceil(imgHeight / usable - 1e-3));
 
   for (let page = 0; page < pages; page++) {
     if (page > 0) pdf.addPage();
-    pdf.addImage(imgData, "PNG", 0, -page * pageHeight, pageWidth, imgHeight);
+    pdf.addImage(imgData, "PNG", 0, headerHeight - page * usable, pageWidth, imgHeight);
+    if (headerHeight > 0) {
+      // La franja tapa lo que asoma de la hoja anterior y lleva la cobertura.
+      pdf.setFillColor(255, 255, 255);
+      pdf.rect(0, 0, pageWidth, headerHeight, "F");
+      pdf.setFontSize(7);
+      pdf.setTextColor(55, 65, 81);
+      lines.forEach((line, i) => pdf.text(line, 8, 5 + i * 3.5, { maxWidth: pageWidth - 16 }));
+    }
   }
   return pages;
 }
@@ -74,7 +90,12 @@ export async function exportToPDF(
       compress: true,
     });
 
-    addPaginatedImage(pdf, canvas.toDataURL("image/png"), canvas.width, canvas.height);
+    const headerLines = [
+      coverageShort("IRCA", indices.IRCA ?? ({} as IndexResult)),
+      coverageShort("WQI", indices.WQI ?? ({} as IndexResult)),
+      coverageShort("DWQI", indices.DWQI ?? ({} as IndexResult)),
+    ].filter((_, i) => [indices.IRCA, indices.WQI, indices.DWQI][i]);
+    addPaginatedImage(pdf, canvas.toDataURL("image/png"), canvas.width, canvas.height, headerLines);
 
     // Descargar
     const fileName = `Reporte-Calidad-Agua-${safeFileNamePart(sample.location)}-${new Date().toISOString().split("T")[0]}.pdf`;
@@ -177,10 +198,10 @@ export function generateReportHTML(
           📈 Índices de Calidad Calculados
         </h2>
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
-          ${indices.IRCA ? generateIndexCard("IRCA", "Resolución 2115 Colombia", indices.IRCA) : ""}
+          ${indices.IRCA ? generateIndexCard("IRCA", "IRCA", "Resolución 2115 Colombia", indices.IRCA) : ""}
           ${indices.IRCA?.scope ? generateIRCAScopeBlock(indices.IRCA.scope) : ""}
-          ${indices.WQI ? generateIndexCard("WQI", "NSF Water Quality Index", indices.WQI) : ""}
-          ${indices.DWQI ? generateIndexCard("DWQI", "Drinking Water Quality Index", indices.DWQI) : ""}
+          ${indices.WQI ? generateIndexCard("WQI", "WQI", "NSF Water Quality Index", indices.WQI) : ""}
+          ${indices.DWQI ? generateIndexCard("DWQI", "DWQI", "Drinking Water Quality Index", indices.DWQI) : ""}
         </div>
       </div>
 
@@ -202,7 +223,7 @@ export function generateReportHTML(
 /**
  * Genera una tarjeta de índice para el PDF
  */
-function generateIndexCard(name: string, subtitle: string, result: IndexResult): string {
+function generateIndexCard(type: IndexType, name: string, subtitle: string, result: IndexResult): string {
   const getColor = (category: string): string => {
     const lowerCategory = category.toLowerCase();
     if (lowerCategory.includes("sin riesgo") || lowerCategory.includes("excelente")) return "#22c55e";
@@ -212,21 +233,26 @@ function generateIndexCard(name: string, subtitle: string, result: IndexResult):
     return "#ef4444";
   };
 
-  const color = getColor(result.category);
+  // Un resultado incompleto o parcial no usa el color de su categoría (RIG-013 §1.4).
+  const color = resultColor(type, result, getColor(result.category));
+  const hasValue = result.value !== null;
 
   return `
     <div style="background: white; border: 2px solid ${color}; border-radius: 8px; padding: 15px; text-align: center;">
       <h3 style="margin: 0 0 3px 0; font-size: 18px; color: #1f2937;">${name}</h3>
       <p style="margin: 0 0 10px 0; font-size: 10px; color: #6b7280;">${subtitle}</p>
-      <div style="font-size: 32px; font-weight: bold; color: ${color}; margin: 10px 0;">
-        ${result.value.toFixed(2)}
+      <p style="margin: 0 0 8px 0; font-size: 10px; font-weight: 600; color: #1f2937; text-align: left;">${escapeHtml(coverageHeadline(type, result))}</p>
+      <div style="font-size: ${hasValue ? 32 : 20}px; font-weight: bold; color: ${color}; margin: 10px 0;">
+        ${escapeHtml(headlineValue(result))}
       </div>
-      <div style="display: inline-block; background: ${color}20; color: ${color}; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;">
+      ${
+        hasValue
+          ? `<div style="display: inline-block; background: ${color}20; color: ${color}; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;">
         ${escapeHtml(result.category)}
-      </div>
-      <p style="margin: 10px 0 0 0; font-size: 11px; color: #6b7280;">
-        ${escapeHtml(result.riskLevel)}
-      </p>
+      </div>`
+          : ""
+      }
+      ${result.riskLevel ? `<p style="margin: 10px 0 0 0; font-size: 11px; color: #6b7280;">${escapeHtml(result.riskLevel)}</p>` : ""}
     </div>
   `;
 }
@@ -259,9 +285,9 @@ function generateIndexDetails(indices: {
 
   if (details.length === 0) {
     details.push(`
-      <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px; text-align: center;">
-        <p style="margin: 0; color: #166534; font-size: 13px;">
-          ✅ Todos los parámetros analizados cumplen con las normas aplicables
+      <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; text-align: center;">
+        <p style="margin: 0; color: #374151; font-size: 13px;">
+          Ninguno de los parámetros ingresados que entra al IRCA superó su valor límite. Esto no dice nada sobre las características que no se ingresaron.
         </p>
       </div>
     `);
@@ -306,21 +332,36 @@ function hideBrokenImages(root: ParentNode): void {
   });
 }
 
-/** Alcance del IRCA en el reporte: sobre qué se calculó y qué no cubre (DOM-001 B1). */
+/** Alcance del IRCA en el reporte: sobre qué se calculó, qué falta y qué no cubre (DOM-001 B1, RIG-013 §1.4). */
 function generateIRCAScopeBlock(scope: NonNullable<IndexResult["scope"]>): string {
   const overrides = scope.overrides.length
     ? `<p style="margin:0 0 6px 0;color:#991b1b;"><strong>IRCA = 100 por el parágrafo del art. 13 (Res. 2115/2007):</strong> ${scope.overrides
         .map((o) => escapeHtml(`${o.motivo} (${o.cita})`))
         .join("; ")}. Valor por fórmula del art. 14: ${escapeHtml(scope.formulaValue)}%.</p>`
     : "";
+  const observed =
+    scope.observed.length && scope.status !== "ordinario"
+      ? `<p style="margin:0 0 6px 0;color:#991b1b;"><strong>Valor observado fuera del límite:</strong> ${scope.observed
+          .map((o) => escapeHtml(`${o.parameter} ${o.measured} ${o.unit} (límite ${o.limit}; ${o.citation})`))
+          .join("; ")}.${scope.status === "sin-irca" ? " No se calcula IRCA con la información disponible; esto no indica que el resto del agua cumpla." : ""}</p>`
+      : "";
+  const notices = scope.notices.map((n) => `<p style="margin:0 0 6px 0;color:#991b1b;font-weight:600;">${escapeHtml(n)}</p>`).join("");
+  const rejected = scope.rejected
+    .map((r) => `<p style="margin:0 0 6px 0;color:#92400e;"><strong>${escapeHtml(r.parameter)}:</strong> ${escapeHtml(r.motivo)}</p>`)
+    .join("");
   const unrecognized = scope.unrecognized.length
     ? `<p style="margin:0 0 6px 0;color:#92400e;">No reconocidos (no entraron al cálculo): ${escapeHtml(scope.unrecognized.join(", "))}.</p>`
     : "";
   return `
     <div style="margin:12px 0;padding:10px;border:1px solid #e5e7eb;background:#f9fafb;border-radius:6px;font-size:11px;color:#374151;">
+      <p style="margin:0 0 6px 0;"><strong>${escapeHtml(coverageHeadline("IRCA", { value: 0, category: "", details: [], calculationDate: new Date(), scope }))}</strong></p>
       ${overrides}
-      <p style="margin:0 0 6px 0;"><strong>Calculado sobre ${escapeHtml(scope.calculatedOn)} de las ${escapeHtml(scope.totalCharacteristics)} características del Cuadro 6</strong> (suma de puntajes analizados: ${escapeHtml(scope.analyzedScore)} de 100).</p>
+      ${observed}
+      ${notices}
+      ${rejected}
       ${unrecognized}
-      <p style="margin:0;">${escapeHtml(scope.reminder)}</p>
+      <p style="margin:0 0 6px 0;">${escapeHtml(IRCA_FRASE_BASE)}</p>
+      <p style="margin:0 0 6px 0;">${escapeHtml(scope.reminder)}</p>
+      <p style="margin:0;color:#6b7280;">${escapeHtml(IRCA_NOTA_VIGENCIA)}</p>
     </div>`;
 }
