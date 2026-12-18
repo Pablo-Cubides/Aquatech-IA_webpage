@@ -4,6 +4,7 @@
 import type { jsPDF } from "jspdf";
 import type { WaterSample, IndexResult, IndexType } from "../types";
 import { escapeHtml, safeFileNamePart } from "@/lib/escape-html";
+import { formatSampleDate } from "./format-sample-date";
 import { IRCA_FRASE_BASE, IRCA_NOTA_VIGENCIA } from "../data/irca-scope";
 import { coverageHeadline, coverageShort, headlineValue, resultColor } from "./index-presentation";
 
@@ -117,9 +118,7 @@ export function generateReportHTML(
     DWQI?: IndexResult;
   }
 ): string {
-  const dateStr = escapeHtml(
-    sample.sampleDate || (sample.date ? sample.date.toLocaleDateString() : new Date().toLocaleDateString()),
-  );
+  const dateStr = escapeHtml(sample.sampleDate || sample.date ? formatSampleDate(sample) : new Date().toLocaleDateString("es-CO"));
 
   return `
     <div style="font-family: Arial, sans-serif; padding: 40px; background: white; color: #333;">
