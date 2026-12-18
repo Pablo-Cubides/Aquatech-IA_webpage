@@ -753,7 +753,7 @@ export default function HomePage() {
                     fontWeight: "600",
                     color: "white",
                     background:
-                      "linear-gradient(135deg, #06b6d4 0%, #0284c7 100%)",
+                      "linear-gradient(135deg, #0e7490 0%, #0369a1 100%)",
                     borderRadius: "9999px",
                   }}
                 >
