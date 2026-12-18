@@ -509,11 +509,11 @@ export function BlogContent({
 
             {/* Newsletter */}
             <div
-              className={`bg-gradient-to-br ${isAmbiental ? "from-green-600 to-blue-600" : "from-violet-600 to-purple-600"} p-8 rounded-xl text-white`}
+              className={`bg-gradient-to-br ${isAmbiental ? "from-green-700 to-blue-700" : "from-violet-600 to-purple-600"} p-8 rounded-xl text-white`}
             >
               <h3 className="text-2xl font-bold mb-3">Mantente Informado</h3>
               <p
-                className={`mb-6 ${isAmbiental ? "text-green-100" : "text-violet-100"}`}
+                className={`mb-6 ${isAmbiental ? "text-white" : "text-violet-100"}`}
               >
                 {isAmbiental
                   ? "Recibe los últimos artículos y análisis ambientales directamente en tu email."
@@ -544,7 +544,7 @@ export function BlogContent({
                 </button>
               </form>
               <p
-                className={`mt-4 text-xs ${isAmbiental ? "text-green-100" : "text-violet-100"}`}
+                className={`mt-4 text-xs ${isAmbiental ? "text-white" : "text-violet-100"}`}
               >
                 Respetamos tu privacidad. Sin spam, solo contenido valioso.
               </p>

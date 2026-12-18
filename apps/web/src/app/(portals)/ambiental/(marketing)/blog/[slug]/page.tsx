@@ -309,7 +309,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
               {/* Introducción con optimización GEO */}
               {/* <div>, no <p>: el renderizador puede emitir <h3>, <ul>, <table> y <pre>, que un <p> cerraría solo. */}
               <div
-                className="text-xl leading-relaxed text-gray-800 mb-8 font-medium"
+                className="text-xl leading-relaxed text-gray-800 mb-8 font-medium [&_a]:text-[#005a8d] [&_a:hover]:text-[#003f63]"
                 data-geo-summary="true"
                 dangerouslySetInnerHTML={{ __html: renderSafeRichText(article.content.introduction, "text-[#0D161C]") }}
               />
@@ -325,7 +325,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                   </h2>
 
                   <div
-                    className="text-gray-600 leading-7 mb-6 [overflow-wrap:anywhere]"
+                    className="text-gray-600 leading-7 mb-6 [overflow-wrap:anywhere] [&_a]:text-[#005a8d] [&_a:hover]:text-[#003f63]"
                     dangerouslySetInnerHTML={{
                       __html: renderSafeRichText(
                         section.content,
@@ -389,10 +389,10 @@ export default async function BlogArticlePage({ params }: PageProps) {
                         <div
                           className={
                             section.callout.type === "info"
-                              ? "text-blue-700"
+                              ? "text-blue-700 [&_a]:text-[#005a8d] [&_a:hover]:text-[#003f63]"
                               : section.callout.type === "success"
-                                ? "text-green-700"
-                                : "text-red-700"
+                                ? "text-green-700 [&_a]:text-[#005a8d] [&_a:hover]:text-[#003f63]"
+                                : "text-red-700 [&_a]:text-[#005a8d] [&_a:hover]:text-[#003f63]"
                           }
                           dangerouslySetInnerHTML={{ __html: renderSafeRichText(section.callout.content, "font-bold") }}
                         />
@@ -411,7 +411,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                         {subsection.title}
                       </h3>
                       <div
-                        className="text-gray-600 leading-7"
+                        className="text-gray-600 leading-7 [&_a]:text-[#005a8d] [&_a:hover]:text-[#003f63]"
                         dangerouslySetInnerHTML={{
                           __html: renderSafeRichText(
                             subsection.content,
@@ -434,7 +434,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                     Conclusión
                   </h2>
                   <div 
-                    className="text-gray-600 leading-7 text-lg"
+                    className="text-gray-600 leading-7 text-lg [&_a]:text-[#005a8d] [&_a:hover]:text-[#003f63]"
                     dangerouslySetInnerHTML={{ __html: renderSafeRichText(article.content.conclusion, "text-[#0D161C]") }}
                   />
                 </section>
@@ -545,7 +545,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
                       className="flex justify-between items-center text-gray-600 hover:text-[#047857] transition-colors py-1"
                     >
                       <span>{category.name}</span>
-                      <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                      <span className="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded-full">
                         {category.count}
                       </span>
                     </Link>
@@ -555,16 +555,16 @@ export default async function BlogArticlePage({ params }: PageProps) {
             </div>
 
             {/* Newsletter */}
-            <div className="bg-gradient-to-br from-[#10B981] to-[#059669] p-6 rounded-xl shadow-lg text-[#10111A]">
+            <div className="bg-gradient-to-br from-[#047857] to-[#065f46] p-6 rounded-xl shadow-lg text-white">
               <h3 className="text-xl font-bold mb-2">Mantente informado</h3>
-              <p className="text-sm text-green-100 mb-4">
+              <p className="text-sm text-white mb-4">
                 Suscríbete y recibe lo último en sostenibilidad ambiental.
               </p>
               <form className="space-y-3">
                 <input
                   type="email"
                   aria-label="Tu correo electrónico para suscribirte al boletín de sostenibilidad"
-                  className="w-full px-4 py-3 rounded-lg bg-white/90 border border-white/30 focus:ring-2 focus:ring-white text-[#10111A] placeholder-green-100 transition-colors"
+                  className="w-full px-4 py-3 rounded-lg bg-white/90 border border-white/30 focus:ring-2 focus:ring-white text-[#10111A] placeholder-gray-500 transition-colors"
                   placeholder="tu.email@ejemplo.com"
                 />
                 <button
