@@ -56,7 +56,7 @@ interface FaqProps {
 // Component definitions
 const ExpertiseCard: React.FC<ExpertiseCardProps> = ({ icon, title, desc }) => (
   <div className="bg-white border border-gray-200 p-6 rounded-xl hover:border-[#0077B6] transition-colors">
-    <div className="text-[#10B981] mb-4">{icon}</div>
+    <div className="text-[#047857] mb-4">{icon}</div>
     <h3 className="text-xl font-semibold text-[#0D161C] mb-3">{title}</h3>
     <p className="text-gray-600">{desc}</p>
   </div>
@@ -91,7 +91,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
 
 const StackCard: React.FC<StackCardProps> = ({ icon, title, desc }) => (
   <div className="bg-white border border-gray-200 p-6 rounded-xl hover:border-[#0077B6] transition-colors">
-    <div className="text-[#10B981] mb-4">{icon}</div>
+    <div className="text-[#047857] mb-4">{icon}</div>
     <h3 className="text-lg font-semibold text-[#0D161C] mb-2">{title}</h3>
     <p className="text-gray-600 text-sm">{desc}</p>
   </div>
@@ -109,7 +109,7 @@ const ArticleCard: React.FC<ArticleCardProps> = ({
     className="group bg-white border border-gray-200 rounded-xl p-6 hover:border-[#0077B6] transition-colors"
   >
     <div className="flex items-center gap-2 mb-3">
-      <span className="bg-[#E8F5E8] text-[#10B981] text-xs px-2 py-1 rounded">
+      <span className="bg-[#E8F5E8] text-[#047857] text-xs px-2 py-1 rounded">
         {category}
       </span>
       <span className="text-gray-500 text-sm">{readTime}</span>
@@ -293,7 +293,7 @@ export default function AmbientalAutorPage() {
               </div>
 
               <div className="mb-4">
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gradient-to-r from-[#0077B6] to-[#10B981] text-white">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gradient-to-r from-[#0077B6] to-[#047857] text-white">
                   <Droplets className="w-4 h-4 mr-1" />
                   Especialista Ambiental
                 </span>
@@ -318,7 +318,7 @@ export default function AmbientalAutorPage() {
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
                 <a
                   href="mailto:pacubidesg@gmail.com"
-                  className="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-[#0077B6] to-[#10B981] px-6 py-3 font-semibold text-white hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-[#0077B6] to-[#047857] px-6 py-3 font-semibold text-white hover:opacity-90 transition-opacity"
                 >
                   <Mail className="w-5 h-5 mr-2" />
                   Contactar
@@ -535,7 +535,7 @@ export default function AmbientalAutorPage() {
               {/* Consulta tu Nota */}
               <article className="bg-white rounded-2xl p-6 border border-gray-200 hover:border-[#0077B6] transition-all duration-300 hover:shadow-lg group">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-lg bg-gradient-to-r from-[#0077B6] to-[#10B981] flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-lg bg-gradient-to-r from-[#0077B6] to-[#047857] flex items-center justify-center">
                     <FileText className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="text-xl font-bold group-hover:text-[#0077B6] transition-colors text-[#0D161C]">
@@ -552,7 +552,7 @@ export default function AmbientalAutorPage() {
                     <span className="text-gray-700">Historial completo</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
-                    <div className="w-2 h-2 rounded-full bg-[#10B981]"></div>
+                    <div className="w-2 h-2 rounded-full bg-[#047857]"></div>
                     <span className="text-gray-700">
                       Estadísticas detalladas
                     </span>
@@ -564,7 +564,7 @@ export default function AmbientalAutorPage() {
                 </div>
                 <Link
                   href="/ambiental/autor/herramientas/consulta-nota"
-                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#0077B6] to-[#10B981] text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#0077B6] to-[#047857] text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity"
                 >
                   <FileText className="w-4 h-4" />
                   Consultar Notas
@@ -574,7 +574,7 @@ export default function AmbientalAutorPage() {
               {/* Ruleta Académica */}
               <article className="bg-white rounded-2xl p-6 border border-gray-200 hover:border-[#0077B6] transition-all duration-300 hover:shadow-lg group">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-lg bg-gradient-to-r from-[#10B981] to-[#0077B6] flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-lg bg-gradient-to-r from-[#047857] to-[#0077B6] flex items-center justify-center">
                     <RotateCcw className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="text-xl font-bold group-hover:text-[#0077B6] transition-colors text-[#0D161C]">
@@ -587,7 +587,7 @@ export default function AmbientalAutorPage() {
                 </p>
                 <div className="space-y-3 mb-6">
                   <div className="flex items-center gap-2 text-sm">
-                    <div className="w-2 h-2 rounded-full bg-[#10B981]"></div>
+                    <div className="w-2 h-2 rounded-full bg-[#047857]"></div>
                     <span className="text-gray-700">Carga CSV/XLSX</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
@@ -595,13 +595,13 @@ export default function AmbientalAutorPage() {
                     <span className="text-gray-700">Ruleta animada</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
-                    <div className="w-2 h-2 rounded-full bg-[#10B981]"></div>
+                    <div className="w-2 h-2 rounded-full bg-[#047857]"></div>
                     <span className="text-gray-700">Guarda conjuntos</span>
                   </div>
                 </div>
                 <Link
                   href="/ambiental/autor/herramientas/ruleta-academica"
-                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#10B981] to-[#0077B6] text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#047857] to-[#0077B6] text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity"
                 >
                   <RotateCcw className="w-4 h-4" />
                   Abrir Ruleta
@@ -611,7 +611,7 @@ export default function AmbientalAutorPage() {
               {/* Aula Score */}
               <article className="bg-white rounded-2xl p-6 border border-gray-200 hover:border-[#0077B6] transition-all duration-300 hover:shadow-lg group">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-lg bg-gradient-to-r from-[#0077B6] to-[#10B981] flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-lg bg-gradient-to-r from-[#0077B6] to-[#047857] flex items-center justify-center">
                     <TrendingUp className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="text-xl font-bold group-hover:text-[#0077B6] transition-colors text-[#0D161C]">
@@ -628,7 +628,7 @@ export default function AmbientalAutorPage() {
                     <span className="text-gray-700">Hasta 30 grupos</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
-                    <div className="w-2 h-2 rounded-full bg-[#10B981]"></div>
+                    <div className="w-2 h-2 rounded-full bg-[#047857]"></div>
                     <span className="text-gray-700">Temporizador</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
@@ -638,7 +638,7 @@ export default function AmbientalAutorPage() {
                 </div>
                 <Link
                   href="/ambiental/autor/herramientas/aula-score"
-                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#0077B6] to-[#10B981] text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#0077B6] to-[#047857] text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity"
                 >
                   <TrendingUp className="w-4 h-4" />
                   Abrir Aula Score
@@ -654,7 +654,7 @@ export default function AmbientalAutorPage() {
               {/* Proyectos de Investigación */}
               <article className="bg-white rounded-2xl p-6 border border-gray-200 hover:border-[#0077B6] transition-all duration-300 hover:shadow-lg group">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-lg bg-gradient-to-r from-[#10B981] to-[#0077B6] flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-lg bg-gradient-to-r from-[#047857] to-[#0077B6] flex items-center justify-center">
                     <BookOpen className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="text-xl font-bold group-hover:text-[#0077B6] transition-colors text-[#0D161C]">
@@ -666,7 +666,7 @@ export default function AmbientalAutorPage() {
                 </p>
                 <div className="space-y-3 mb-6">
                   <div className="flex items-center gap-2 text-sm">
-                    <div className="w-2 h-2 rounded-full bg-[#10B981]"></div>
+                    <div className="w-2 h-2 rounded-full bg-[#047857]"></div>
                     <span className="text-gray-700">Cupos actualizados</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
@@ -674,13 +674,13 @@ export default function AmbientalAutorPage() {
                     <span className="text-gray-700">Borrador Outlook automático</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
-                    <div className="w-2 h-2 rounded-full bg-[#10B981]"></div>
+                    <div className="w-2 h-2 rounded-full bg-[#047857]"></div>
                     <span className="text-gray-700">Líneas de agua & IA</span>
                   </div>
                 </div>
                 <Link
                   href="/ambiental/autor/herramientas/proyectos-investigacion"
-                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#10B981] to-[#0077B6] text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#047857] to-[#0077B6] text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity"
                 >
                   <BookOpen className="w-4 h-4" />
                   Ver Proyectos Abiertos
@@ -740,7 +740,7 @@ export default function AmbientalAutorPage() {
               </div>
               <Link
                 href="/ambiental/blog"
-                className="text-[#0077B6] hover:text-[#10B981] font-semibold flex items-center gap-2"
+                className="text-[#0077B6] hover:text-[#047857] font-semibold flex items-center gap-2"
               >
                 Ver todos
                 <ArrowRight className="w-4 h-4" />
@@ -799,7 +799,7 @@ export default function AmbientalAutorPage() {
         </section>
 
         {/* CTA Colaboración */}
-        <section className="py-16 md:py-24 bg-gradient-to-r from-[#0077B6] to-[#10B981] text-white relative overflow-hidden">
+        <section className="py-16 md:py-24 bg-gradient-to-r from-[#0077B6] to-[#047857] text-white relative overflow-hidden">
           <div className="absolute inset-0 pointer-events-none opacity-10">
             <div className="absolute top-0 left-0 w-64 h-64 bg-white rounded-full blur-3xl"></div>
             <div className="absolute bottom-0 right-0 w-64 h-64 bg-white rounded-full blur-3xl"></div>

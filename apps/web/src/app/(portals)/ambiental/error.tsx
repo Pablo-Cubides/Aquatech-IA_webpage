@@ -44,7 +44,7 @@ export default function AmbientalError({ error, reset }: Props) {
         <div className="flex flex-col sm:flex-row justify-center gap-4">
           <button
             onClick={reset}
-            className="bg-[#10B981] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#0077B6] transition-colors"
+            className="bg-[#047857] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#0077B6] transition-colors"
           >
             Intentar de nuevo
           </button>

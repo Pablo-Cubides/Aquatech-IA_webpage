@@ -47,7 +47,7 @@
     --amb-text-secondary: #4b5563;
     --amb-muted: #4b5563;
     --amb-primary: #0077b6; /* azul marino */
-    --amb-secondary: #10b981; /* verde bosque */
+    --amb-secondary: #047857; /* verde bosque (5,48:1 sobre blanco; el #10b981 daba 2,54:1) */
     --amb-border: #eeeeee;
     --amb-error: #ff3333;
 

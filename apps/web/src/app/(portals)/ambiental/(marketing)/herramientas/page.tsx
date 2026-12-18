@@ -79,7 +79,7 @@ export default function AmbientalHerramientasPage() {
                 <div className="text-gray-600">Herramientas Disponibles</div>
               </div>
               <div className="bg-white/50 backdrop-blur-sm rounded-xl p-6 border border-blue-200">
-                <div className="text-3xl font-bold text-[#10B981] mb-2">
+                <div className="text-3xl font-bold text-[#047857] mb-2">
                   100%
                 </div>
                 <div className="text-gray-600">Interactivas</div>
