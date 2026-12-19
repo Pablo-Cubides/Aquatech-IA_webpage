@@ -27,7 +27,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Trabajo YA REALIZADO. Histórico; no reabrir. Completar la fecha real si se quiere."
+    "notas_admin": null
   },
   {
     "id": "coag-moringa",
@@ -57,7 +57,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Trabajo YA REALIZADO. Histórico; no reabrir."
+    "notas_admin": null
   },
   {
     "id": "coag-nopal",
@@ -87,7 +87,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Coagulante NUEVO para la línea. Confirmar que no se haya evaluado antes; se puede cambiar por otro no probado (quitosano, tamarindo, etc.)."
+    "notas_admin": null
   },
   {
     "id": "coag-validacion-matriz-real",
@@ -117,7 +117,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": ["coag-fecula-maiz", "coag-moringa"],
-    "notas_admin": "Gap-filler: fortalece los coagulantes ya realizados. Definir con Pablo cuáles validar y qué matriz."
+    "notas_admin": null
   },
   {
     "id": "biochar-borra-cafe",
@@ -147,7 +147,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Trabajo YA REALIZADO. Histórico; no reabrir."
+    "notas_admin": null
   },
   {
     "id": "biochar-cafe-nuevo-contaminante",
@@ -177,7 +177,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": ["biochar-borra-cafe"],
-    "notas_admin": "Gap-filler: nuevo contaminante sobre un adsorbente ya estudiado. Definir con Pablo el contaminante faltante."
+    "notas_admin": null
   },
   {
     "id": "biochar-cafe-efecto-filtrado",
@@ -207,7 +207,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": ["biochar-borra-cafe"],
-    "notas_admin": "Gap-filler metodológico señalado por Pablo (filtrar vs. no filtrar)."
+    "notas_admin": null
   },
   {
     "id": "biochar-cascara-cacao",
@@ -237,7 +237,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Material NUEVO (no repite el café). Definir con Pablo el contaminante objetivo para que aporte un dato faltante."
+    "notas_admin": null
   },
   {
     "id": "bio-secundario-redes-neuronales",
@@ -267,7 +267,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Alimenta el predictor integrado. Crece por zonas y condiciones."
+    "notas_admin": null
   },
   {
     "id": "predictor-trenes-tratamiento",
@@ -297,7 +297,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Abrir cuando haya suficientes datasets de coagulantes, bio-sorción y procesos biológicos."
+    "notas_admin": null
   },
   {
     "id": "humedal-caracterizacion",
@@ -327,7 +327,7 @@
     "estudiante": null,
     "desbloquea": ["humedal-optimizacion-sustrato"],
     "complementa": [],
-    "notas_admin": "Línea de aguas grises (patente). Al completar, se abre la optimización del sustrato."
+    "notas_admin": null
   },
   {
     "id": "humedal-optimizacion-sustrato",
@@ -357,7 +357,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Fase 2 de aguas grises. Se abre automáticamente al completar la caracterización."
+    "notas_admin": null
   },
   {
     "id": "filtro-ascendente-bajantes",
@@ -387,7 +387,7 @@
     "estudiante": null,
     "desbloquea": ["filtro-ascendente-medios"],
     "complementa": [],
-    "notas_admin": "Línea de diseño de sistemas nuevos. Al completar, se abre la comparación de medios filtrantes."
+    "notas_admin": null
   },
   {
     "id": "filtro-ascendente-medios",
@@ -417,7 +417,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Fase 2 del filtro ascendente. Se abre automáticamente al completar el prototipo."
+    "notas_admin": null
   },
   {
     "id": "smi-viabilidad",
@@ -447,7 +447,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Fase 1 de medición inteligente. Fase siguiente: dashboard de consumo y detección de fugas."
+    "notas_admin": null
   },
   {
     "id": "alertas-calidad-agua-datos",
@@ -477,7 +477,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Fase 1 de la línea doctoral de alertas tempranas. Fase siguiente: modelo predictivo y dashboard."
+    "notas_admin": null
   },
   {
     "id": "qual2k-sintetico",
@@ -507,7 +507,7 @@
     "estudiante": null,
     "desbloquea": ["qual2k-microcuenca-real"],
     "complementa": [],
-    "notas_admin": "Fase 1 de modelación de cuencas. Al completar, se abre la microcuenca real."
+    "notas_admin": null
   },
   {
     "id": "qual2k-microcuenca-real",
@@ -537,7 +537,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Fase 2 de modelación de cuencas. Se abre automáticamente al completar el caso sintético. Crece hacia macrocuencas."
+    "notas_admin": null
   },
   {
     "id": "ras-rural-zona-1",
@@ -567,7 +567,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Fase 1 (lote paralelo por zonas, cada zona con características distintas). La integración hacia una guía rural la hace Pablo."
+    "notas_admin": null
   },
   {
     "id": "ras-rural-zona-2",
@@ -597,7 +597,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Fase 1 (lote paralelo por zonas). La zona debe ser distinta a la zona 1 para no duplicar."
+    "notas_admin": null
   },
   {
     "id": "planes-gestion-metro-aire",
@@ -627,7 +627,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Fase 1 (lote paralelo por sistema de transporte). Cada cupo = un sistema distinto para no duplicar."
+    "notas_admin": null
   },
   {
     "id": "planes-gestion-transmilenio",
@@ -657,7 +657,7 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Fase 1 (lote paralelo por sistema de transporte)."
+    "notas_admin": null
   },
   {
     "id": "humedales-bogota-kennedy",
@@ -687,6 +687,6 @@
     "estudiante": null,
     "desbloquea": [],
     "complementa": [],
-    "notas_admin": "Fase 1 (lote paralelo por zonas, cada zona distinta). La unión por ciudad la hace Pablo; luego otras ciudades/países."
+    "notas_admin": null
   }
 ]
