@@ -1,4 +1,6 @@
 import { safeJsonLd } from "@/lib/security/safe-json-ld";
+import { AutorPerfilProfesional } from "@/components/autor/AutorPerfilProfesional";
+import { CONTACTO_MAILTO, LINKEDIN_AUTOR } from "@/lib/site-config";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -294,7 +296,7 @@ export default function IAAutorPage() {
     name: "Pablo Cubides",
     jobTitle:
       "Desarrollador en IA, redes neuronales y optimización · Docente universitario",
-    email: "mailto:pacubidesg@gmail.com",
+    email: CONTACTO_MAILTO,
     sameAs: ["https://www.linkedin.com/in/pacubidesg/"],
     worksFor: {
       "@type": "Organization",
@@ -411,7 +413,7 @@ export default function IAAutorPage() {
         </header>
 
         {/* HERO Section */}
-        <section className="gradient-bg py-16 md:py-24 border-b border-[rgba(0,239,255,0.1)] relative overflow-hidden">
+        <section className="gradient-bg py-8 md:py-12 border-b border-[rgba(0,239,255,0.1)] relative overflow-hidden">
           <div className="absolute inset-0 pointer-events-none opacity-20">
             <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-[#00efff] rounded-full blur-3xl opacity-20"></div>
             <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-[#0095FF] rounded-full blur-3xl opacity-20"></div>
@@ -420,11 +422,11 @@ export default function IAAutorPage() {
           <div className="relative grid items-center grid-cols-1 gap-10 px-4 mx-auto max-w-7xl sm:px-6 lg:px-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
               {/* Logo Aquatech */}
-              <div className="mb-8">
+              <div className="mb-4">
                 <img
                   src="/images/logo-aquatech.png"
                   alt="Aquatech IA"
-                  className="object-contain w-auto h-40"
+                  className="object-contain w-auto h-16"
                 />
               </div>
 
@@ -454,14 +456,14 @@ export default function IAAutorPage() {
 
               <div className="flex flex-col gap-3 mt-6 sm:flex-row">
                 <a
-                  href="mailto:pacubidesg@gmail.com"
-                  className="inline-flex items-center justify-center px-6 py-3 font-semibold text-white transition-opacity rounded-lg tech-gradient hover:opacity-90 glow-effect"
+                  href={CONTACTO_MAILTO}
+                  className="inline-flex items-center justify-center px-6 py-3 font-semibold text-[#000000] transition-colors rounded-lg bg-[#00efff] hover:bg-[#66f5ff]"
                 >
                   <Mail className="w-5 h-5 mr-2" />
                   Contactar
                 </a>
                 <a
-                  href="https://www.linkedin.com/in/pacubidesg"
+                  href={LINKEDIN_AUTOR}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center rounded-lg border border-[#00efff] text-[#00efff] px-6 py-3 font-semibold hover:bg-white/5 transition-colors"
@@ -485,33 +487,12 @@ export default function IAAutorPage() {
                   Ver Artículos IA
                 </Link>
               </div>
-
-              {/* Tech Stack Tags */}
-              <div className="flex flex-wrap gap-2 mt-8">
-                {[
-                  "Python 3.13.3",
-                  "FastAPI",
-                  "Next.js 15",
-                  "Tailwind v4",
-                  "Prisma + PostgreSQL",
-                  "Vercel",
-                  "Sentry + OTel",
-                  "WebSockets",
-                ].map((tag) => (
-                  <span
-                    key={tag}
-                    className="inline-flex items-center rounded-full bg-white/5 border border-[rgba(0,239,255,0.1)] px-4 py-2 text-sm font-medium text-[#CCCCCC] hover:border-[#00efff] transition-colors"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
             </div>
 
             <div className="flex justify-center lg:col-span-5 lg:justify-end">
               <div className="relative">
                 <div className="absolute -inset-4 bg-gradient-to-tr from-[#00efff] to-[#0095FF] rounded-2xl blur-2xl opacity-20"></div>
-                <div className="relative aspect-[3/4] w-80 overflow-hidden rounded-2xl border border-gray-800 shadow-2xl">
+                <div className="relative aspect-[3/4] w-52 sm:w-64 lg:w-80 overflow-hidden rounded-2xl border border-gray-800 shadow-2xl">
                   <Image
                     src="/images/portal-ia/autor/pablo-cubides.png"
                     alt="Retrato de Pablo Andrés Cubides Guerrero - IA Specialist"
@@ -524,6 +505,59 @@ export default function IAAutorPage() {
             </div>
           </div>
         </section>
+
+        {/* PERFIL PROFESIONAL: qué resuelve, muestras de trabajo ya publicadas en esta página y contacto.
+            TEXTO PROVISIONAL: reutiliza frases que esta página ya publica; Redacción lo reemplaza y Rigor revisa cada afirmación. */}
+        <AutorPerfilProfesional
+          portal="ia"
+          titulo="Cómo puedo ayudar a tu equipo"
+          tituloProblemas="Problemas que resuelvo"
+          problemas={[
+            {
+              titulo: "Del caso de uso al prototipo con IA",
+              detalle: "APIs en FastAPI, interfaces en Next.js y despliegue en Vercel.",
+            },
+            {
+              titulo: "Procesos más eficientes con datos",
+              detalle: "Estadística y aprendizaje automático para mejorar procesos y automatizar flujos.",
+            },
+            {
+              titulo: "Productos de IA bien arquitecturados",
+              detalle: "Pipelines con RAG, agentes y modelos generativos, con observabilidad y buenas prácticas.",
+            },
+            {
+              titulo: "Trabajo técnico coordinado",
+              detalle: "Coordinación de equipos, alcance, planificación y comunicación.",
+            },
+          ]}
+          tituloMuestras="Trabajo que puedes ver"
+          muestras={[
+            {
+              titulo: "Cubides_bots: sistema multi-agente local",
+              detalle:
+                "Tres agentes (docencia, desarrollo personal y negocio), cada uno con su memoria y sus secretos, en contenedores Docker.",
+              href: "#proyectos",
+            },
+            {
+              titulo: "Aquatech-IA: Portal Ambiental",
+              detalle:
+                "Ecosistema monorepo (Turborepo) con ingesta de macrodatos OpenAQ/GBIF y soporte para Model Context Protocol.",
+              href: "/ambiental",
+            },
+            {
+              titulo: "Seguridad en IA: Protegiendo el Diálogo",
+              detalle:
+                "Cómo los modelos modernos detectan y filtran contenido: RLHF, Red Teaming y escudos de moderación activa.",
+              href: "/ia/herramientas/filtrado-ia",
+            },
+          ]}
+          contacto={{ etiqueta: "Contactar", href: CONTACTO_MAILTO }}
+          enlaces={[
+            { etiqueta: "LinkedIn", href: LINKEDIN_AUTOR, externo: true },
+            { etiqueta: "Descargar CV", href: "/cv/pablo-cubides-ia.pdf", descarga: true },
+          ]}
+          nota="Consultoría técnica en IA, desde la exploración y el diseño hasta la implementación y la capacitación de equipos."
+        />
 
         {/* SOBRE EL AUTOR */}
         <section className="py-16 md:py-24 bg-[#000000]">
@@ -758,7 +792,7 @@ export default function IAAutorPage() {
             <div className="text-center">
               <Link
                 href="/ia/blog?autor=pablo-cubides"
-                className="inline-flex items-center gap-2 px-6 py-3 font-semibold text-white transition-opacity rounded-lg tech-gradient hover:opacity-90 glow-effect"
+                className="inline-flex items-center gap-2 px-6 py-3 font-semibold text-[#000000] transition-colors rounded-lg bg-[#00efff] hover:bg-[#66f5ff]"
               >
                 Ver todos los artículos de IA
                 <ArrowRight className="w-4 h-4" />
@@ -871,7 +905,7 @@ export default function IAAutorPage() {
                 </div>
                 <Link
                   href="/ia/autor/herramientas/consulta-nota"
-                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#00efff] to-[#0095FF] text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#00efff] to-[#0095FF] text-[#07111B] font-bold py-3 px-4 rounded-lg hover:brightness-110 transition"
                 >
                   <FileText className="w-4 h-4" />
                   Consultar Notas
@@ -908,7 +942,7 @@ export default function IAAutorPage() {
                 </div>
                 <Link
                   href="/ia/autor/herramientas/ruleta-academica"
-                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#0095FF] to-[#00efff] text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#0095FF] to-[#00efff] text-[#07111B] font-bold py-3 px-4 rounded-lg hover:brightness-110 transition"
                 >
                   <RotateCcw className="w-4 h-4" />
                   Abrir Ruleta
@@ -945,7 +979,7 @@ export default function IAAutorPage() {
                 </div>
                 <Link
                   href="/ia/autor/herramientas/aula-score"
-                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#00efff] to-[#0095FF] text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#00efff] to-[#0095FF] text-[#07111B] font-bold py-3 px-4 rounded-lg hover:brightness-110 transition"
                 >
                   <TrendingUp className="w-4 h-4" />
                   Abrir Aula Score
@@ -982,7 +1016,7 @@ export default function IAAutorPage() {
                 </div>
                 <Link
                   href="/ia/autor/herramientas/proyectos-investigacion"
-                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#0095FF] to-[#00efff] text-white font-semibold py-3 px-4 rounded-lg hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-2 w-full justify-center bg-gradient-to-r from-[#0095FF] to-[#00efff] text-[#07111B] font-bold py-3 px-4 rounded-lg hover:brightness-110 transition"
                 >
                   <Brain className="w-4 h-4" />
                   Ver Proyectos Abiertos
@@ -1009,14 +1043,14 @@ export default function IAAutorPage() {
             </p>
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
               <a
-                href="mailto:pacubidesg@gmail.com"
-                className="inline-flex items-center justify-center rounded-lg bg-white px-8 py-3 font-bold text-[var(--accent-purple)] hover:bg-gray-100 transition-colors"
+                href={CONTACTO_MAILTO}
+                className="inline-flex items-center justify-center rounded-lg bg-white px-8 py-3 font-bold text-[#07111B] hover:bg-gray-100 transition-colors"
               >
                 <Mail className="w-5 h-5 mr-2" />
                 Escribir sobre IA
               </a>
               <a
-                href="https://www.linkedin.com/in/pacubidesg"
+                href={LINKEDIN_AUTOR}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center px-8 py-3 font-bold text-white transition-colors border border-white rounded-lg hover:bg-white/10"

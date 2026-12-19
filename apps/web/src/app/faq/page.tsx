@@ -1,3 +1,4 @@
+import SkipLink from "@/components/nav/SkipLink";
 import { safeJsonLd } from "@/lib/security/safe-json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -84,8 +85,9 @@ export default function FAQPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(faqSchema) }}
       />
+      <SkipLink />
       <HeaderAmbiental />
-      <main className="min-h-screen bg-gradient-to-b from-gray-50 to-white flex-grow">
+      <main id="contenido-principal" tabIndex={-1} className="min-h-screen bg-gradient-to-b from-gray-50 to-white flex-grow focus:outline-none">
       {/* Header */}
       <div className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white py-16">
         <div className="max-w-4xl mx-auto px-6 text-center">

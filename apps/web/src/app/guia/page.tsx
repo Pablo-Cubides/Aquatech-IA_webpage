@@ -1,3 +1,4 @@
+import SkipLink from "@/components/nav/SkipLink";
 import type { Metadata } from "next";
 import Link from "next/link";
 import HeaderAmbiental from "@/components/nav/HeaderAmbiental";
@@ -41,8 +42,9 @@ const IntegrationCard = ({ title, description, badge, color }: { title: string; 
 export default function GuiaGeoVisorPage() {
   return (
     <>
+      <SkipLink />
       <HeaderAmbiental />
-      <main className="min-h-screen bg-slate-50 flex-grow">
+      <main id="contenido-principal" tabIndex={-1} className="min-h-screen bg-slate-50 flex-grow focus:outline-none">
       {/* Hero Header - Reduced height */}
       <div className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white py-12 px-6 relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
