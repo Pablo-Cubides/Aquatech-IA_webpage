@@ -393,7 +393,7 @@ export default function AmbientalAutorPage() {
           problemas={[
             {
               titulo: "Evaluar el impacto ambiental de un proyecto",
-              detalle: "Las matrices de Leopold y Conesa, explicadas paso a paso, con un generador de matrices en el portal.",
+              detalle: "Las matrices de Leopold y Conesa, explicadas, con un generador de matrices en el portal.",
             },
             {
               titulo: "Calcular el IRCA y otros índices de calidad del agua",
@@ -412,7 +412,7 @@ export default function AmbientalAutorPage() {
           muestras={[
             {
               titulo: "Calculadora de índices de calidad del agua",
-              detalle: "IRCA, WQI y DWQI desde un archivo CSV, TXT o Excel, con la fórmula y la norma de cada cálculo.",
+              detalle: "IRCA, WQI y DWQI desde un archivo CSV, TXT o Excel, con la fórmula de cada índice y, para el IRCA, la norma que lo establece.",
               href: "/ambiental/herramientas/indice-calidad-agua",
             },
             {
@@ -421,8 +421,8 @@ export default function AmbientalAutorPage() {
               href: "/ambiental/herramientas/generador-matrices",
             },
             {
-              titulo: "Proyecto MEGIA: gestión integral del agua",
-              detalle: "Lo que ya se puede contar de un proyecto sobre reúso de agua en el sector agrícola.",
+              titulo: "Proyecto MEGIA: la paradoja del agua en el Valle Medio del Magdalena",
+              detalle: "Análisis crítico de las barreras normativas para reusar las aguas de producción de hidrocarburos, en el marco del proyecto.",
               href: "/ambiental/blog/paradoja-agua-valle-medio-magdalena-proyecto-megia",
             },
           ]}

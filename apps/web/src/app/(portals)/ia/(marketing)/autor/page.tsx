@@ -523,7 +523,7 @@ export default function IAAutorPage() {
             },
             {
               titulo: "Pasar de un caso de uso a un prototipo con IA",
-              detalle: "Una guía de implementación y experiencia con APIs en FastAPI, interfaces en Next.js, RAG y agentes.",
+              detalle: "Mi experiencia con APIs en FastAPI, interfaces en Next.js, RAG y agentes, y una guía de implementación de IA en empresas.",
             },
             {
               titulo: "Automatizar flujos con agentes de IA",
