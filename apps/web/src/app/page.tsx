@@ -10,7 +10,7 @@ const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "https://aquatechia.com").t
 export const metadata: Metadata = {
   title: "AquatechIA: Inteligencia Artificial y Gestión Ambiental",
   description:
-    "Plataforma educativa de inteligencia artificial y gestión ambiental: herramientas, cursos y recursos para profesionales del agua y el ambiente.",
+    "Sitio de Pablo Cubides con dos portales independientes, uno de inteligencia artificial y otro de gestión ambiental: herramientas interactivas y guías en español.",
   keywords: [
     "inteligencia artificial",
     "gestión ambiental",
@@ -20,12 +20,11 @@ export const metadata: Metadata = {
     "modelos generativos",
     "agua sostenible",
     "tecnología ambiental",
-    "cursos ambientales",
   ],
   openGraph: {
     title: "AquatechIA - IA + Gestión Ambiental",
     description:
-      "Plataforma educativa de inteligencia artificial para la gestión ambiental sostenible. Herramientas, cursos y recursos.",
+      "Dos portales independientes, de inteligencia artificial y de gestión ambiental: herramientas interactivas y guías en español.",
     type: "website",
     locale: "es_CO",
     url: baseUrl,
@@ -43,7 +42,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "AquatechIA - IA + Gestión Ambiental",
     description:
-      "Inteligencia Artificial y Gestión Ambiental Sostenible. Herramientas y Cursos Educativos.",
+      "Dos portales independientes: IA y gestión ambiental. Herramientas interactivas y guías en español.",
     images: [`${baseUrl}/images/og-image.jpg`],
     creator: TWITTER_HANDLE,
   },
@@ -61,7 +60,7 @@ export default function Home() {
     name: "AquatechIA",
     url: baseUrl,
     description:
-      "Plataforma educativa de inteligencia artificial y gestión ambiental sostenible.",
+      "Dos portales independientes, de inteligencia artificial y de gestión ambiental: herramientas interactivas y guías en español.",
     publisher: {
       "@type": "Organization",
       name: "AquatechIA",
@@ -138,7 +137,7 @@ export default function Home() {
             className="text-xs sm:text-sm text-gray-200 leading-relaxed font-normal"
             data-geo-summary="true"
           >
-            Ecosistema de soluciones tecnológicas aplicadas a la sostenibilidad, recursos hídricos y modelos generativos. Selecciona tu portal para comenzar.
+            Dos portales independientes: inteligencia artificial y gestión ambiental. Selecciona el tuyo para comenzar.
           </p>
         </div>
 
