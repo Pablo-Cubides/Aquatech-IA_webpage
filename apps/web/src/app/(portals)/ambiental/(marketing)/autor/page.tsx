@@ -203,15 +203,15 @@ export default function AmbientalAutorPage() {
         name: "¿Qué tipo de servicios de consultoría ofreces?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Consultoría estratégica en gestión hídrica, diseño/operación de PTAP/PTAR, modelos predictivos, análisis geoespacial y sistemas de monitoreo con aseguramiento de calidad.",
+          text: "Asesorías y consultoría estratégica en gestión hídrica, diseño/operación de PTAP/PTAR, modelos predictivos, análisis geoespacial y sistemas de monitoreo con aseguramiento de calidad, y soluciones a medida.",
         },
       },
       {
         "@type": "Question",
-        name: "¿Estás disponible para ponencias o talleres?",
+        name: "¿Estás disponible para ponencias, talleres o capacitaciones?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Sí. Ponencias y talleres técnicos sobre agua, calidad, optimización de procesos y herramientas de análisis.",
+          text: "Sí. Ponencias, talleres técnicos y capacitaciones sobre agua, calidad, optimización de procesos y herramientas de análisis.",
         },
       },
       {
@@ -385,7 +385,7 @@ export default function AmbientalAutorPage() {
         </section>
 
         {/* PERFIL PROFESIONAL (RED-012, AUD-006): para quien llegó por matrices, IRCA o normativa.
-            Solo lo ya publicado en el sitio; la oferta de servicios va con prudencia hasta que Andrés confirme (ponencias, talleres). */}
+            Servicios confirmados por Andrés el 19-dic: asesorías, capacitaciones, soluciones a medida, ponencias y talleres. Sin cursos, precios ni promesas. */}
         <AutorPerfilProfesional
           portal="ambiental"
           titulo="Cómo puedo ayudar"
@@ -431,7 +431,7 @@ export default function AmbientalAutorPage() {
             { etiqueta: "LinkedIn", href: LINKEDIN_AUTOR, externo: true },
             { etiqueta: "Descargar CV", href: "/cv/pablo-cubides-ambiental.pdf", descarga: true },
           ]}
-          nota="Si tienes un caso concreto de agua, calidad o impacto ambiental, escríbeme y vemos si puedo ayudarte."
+          nota="Ofrezco asesorías, capacitaciones, soluciones a medida, ponencias y talleres técnicos. Si tienes un caso concreto de agua, calidad o impacto ambiental, escríbeme y vemos si puedo ayudarte."
         />
 
         {/* Resumen ejecutivo */}
@@ -828,11 +828,11 @@ export default function AmbientalAutorPage() {
             <div className="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white">
               <Faq
                 q="¿Qué tipo de servicios de consultoría ofreces?"
-                a="Consultoría estratégica en gestión hídrica, diseño/operación de PTAP/PTAR, modelos predictivos, análisis geoespacial y sistemas de monitoreo con aseguramiento de calidad."
+                a="Asesorías y consultoría estratégica en gestión hídrica, diseño/operación de PTAP/PTAR, modelos predictivos, análisis geoespacial y sistemas de monitoreo con aseguramiento de calidad, y soluciones a medida."
               />
               <Faq
-                q="¿Estás disponible para ponencias o talleres?"
-                a="Sí. Ofrezco ponencias y talleres técnicos sobre agua, calidad, optimización de procesos y herramientas de análisis."
+                q="¿Estás disponible para ponencias, talleres o capacitaciones?"
+                a="Sí. Ofrezco ponencias, talleres técnicos y capacitaciones sobre agua, calidad, optimización de procesos y herramientas de análisis."
               />
               <Faq
                 q="¿Cómo es tu enfoque de trabajo?"

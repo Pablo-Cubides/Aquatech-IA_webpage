@@ -507,7 +507,7 @@ export default function IAAutorPage() {
         </section>
 
         {/* PERFIL PROFESIONAL (RED-012, AUD-006): para quien llegó con «qué es un modelo de lenguaje» o jugó con el simulador.
-            Solo lo ya publicado en el sitio; la oferta de servicios va con prudencia hasta que Andrés confirme (capacitación, a medida). */}
+            Servicios confirmados por Andrés el 19-dic: capacitación de equipos, asesorías y soluciones a medida. Sin cursos, precios ni promesas. */}
         <AutorPerfilProfesional
           portal="ia"
           titulo="Cómo puedo ayudar"
@@ -554,7 +554,7 @@ export default function IAAutorPage() {
             { etiqueta: "LinkedIn", href: LINKEDIN_AUTOR, externo: true },
             { etiqueta: "Descargar CV", href: "/cv/pablo-cubides-ia.pdf", descarga: true },
           ]}
-          nota="Si tienes un caso concreto, escríbeme y vemos si puedo ayudarte."
+          nota="Ofrezco asesorías, capacitación de equipos en IA y soluciones a medida. Si tienes un caso concreto, escríbeme y vemos si puedo ayudarte."
         />
 
         {/* SOBRE EL AUTOR */}
@@ -816,7 +816,7 @@ export default function IAAutorPage() {
               />
               <Faq
                 q="¿Ofreces consultoría técnica en IA?"
-                a="Sí, desde exploración y diseño de soluciones hasta implementación completa, hand-off y capacitación de equipos en tecnologías de IA modernas."
+                a="Sí. Ofrezco asesorías y soluciones a medida, desde la exploración y el diseño hasta la implementación completa y el hand-off, y capacitación de equipos en tecnologías de IA modernas."
               />
             </div>
           </div>
