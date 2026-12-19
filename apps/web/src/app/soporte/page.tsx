@@ -165,7 +165,7 @@ export default function SoportePage() {
               ¿Aún necesitas ayuda?
             </h2>
             <p className="text-gray-700 mb-6 max-w-2xl mx-auto leading-relaxed">
-              Si no encontraste la solución a tu problema técnico, envíanos un mensaje detallado indicando la herramienta, la URL del navegador y el mensaje de error para que nuestro equipo técnico pueda replicarlo.
+              Si no encontraste la solución a tu problema técnico, envíanos un mensaje detallado indicando la herramienta, la URL del navegador y el mensaje de error para que pueda replicarlo.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a

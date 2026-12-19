@@ -35,8 +35,8 @@ export default function IaError({ error, reset }: Props) {
           ¡Ups! Algo salió mal
         </h1>
         <p className="text-[#CCCCCC] mb-6">
-          Ha ocurrido un error inesperado en el portal de IA. Nuestro
-          equipo técnico ha sido notificado.
+          Ha ocurrido un error inesperado en el portal de IA. Puedes
+          intentarlo de nuevo o escribirme desde la página de soporte.
         </p>
         <p className="text-sm text-gray-500 mb-8">
           ERROR: {error.message || "Error desconocido"}
