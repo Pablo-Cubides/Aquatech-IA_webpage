@@ -191,9 +191,17 @@ export default function CoachSaludPrivacyPage() {
                 <Bot className="w-5 h-5 text-[#00EFFF] mt-1 shrink-0" />
                 <div>
                   <strong className="text-white">Procesamiento por Inteligencia Artificial y Modelos Coach:</strong>{" "}
-                  Los datos consultados son procesados por modelos analíticos
-                  para sintetizar las métricas y generar reportes semanales, los
-                  cuales se archivan como archivos privados de Coach.
+                  Los datos consultados no se envían crudos al modelo: la
+                  integración prepara un informe semanal agregado (promedios y
+                  alertas de las métricas, incluidos los datos que el propietario
+                  registra a mano) que un modelo de inteligencia artificial en la
+                  nube lee para redactar el resumen semanal. El proveedor es
+                  Anthropic (modelo Claude) y, como respaldo, un modelo de otro
+                  proveedor a través de OpenRouter. Si el propietario envía fotos
+                  de comidas o de composición corporal, también las analiza el
+                  modelo. Las condiciones de tratamiento de datos de esos
+                  proveedores se rigen por sus propios términos. Los reportes se
+                  archivan como archivos privados de Coach.
                 </div>
               </li>
               <li className="flex items-start gap-3 bg-gray-900/40 p-4 rounded-xl border border-gray-800/80">
@@ -230,9 +238,11 @@ export default function CoachSaludPrivacyPage() {
                   retargeting ni elaboración de perfiles comerciales.
                 </li>
                 <li>
-                  Los datos no se transfieren a terceros salvo los proveedores de
-                  infraestructura técnica estrictamente indispensables para la
-                  generación del reporte personal solicitado por el usuario.
+                  Los datos no se transfieren a terceros salvo a los proveedores
+                  técnicos que intervienen en la generación del reporte personal
+                  solicitado por el usuario, que son los de la sección 3:
+                  almacenamiento, modelo de inteligencia artificial y el canal de
+                  Slack del propio usuario.
                 </li>
                 <li>
                   Ninguna persona humana tiene acceso para leer los datos de
