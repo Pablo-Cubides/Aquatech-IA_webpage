@@ -40,9 +40,12 @@ interface ProjectWideProps {
   impact: string;
   desc: string;
   image: string;
-  href: string;
+  /** Sin href la tarjeta no es un enlace. */
+  href?: string;
   tags?: string[];
   metrics?: { label: string; value: string }[];
+  /** Texto bajo la tarjeta, fuera del enlace de la tarjeta (puede llevar sus propios enlaces). */
+  note?: React.ReactNode;
 }
 
 interface StackCardProps {
@@ -111,10 +114,13 @@ const ProjectWide: React.FC<ProjectWideProps> = ({
   href,
   tags,
   metrics,
-}) => (
+  note,
+}) => {
+  const Wrapper: React.ElementType = href ? Link : "div";
+  return (
   <div className="lg:col-span-3">
-    <Link
-      href={href}
+    <Wrapper
+      {...(href ? { href } : {})}
       className="group block bg-[var(--bg-tertiary)] border border-[var(--border-secondary)] rounded-2xl overflow-hidden hover:border-[var(--accent-primary)] hover:shadow-[0_0_30px_rgba(0,180,216,0.15)] transition-all duration-300 relative"
       itemScope
       itemType="https://schema.org/SoftwareApplication"
@@ -185,9 +191,11 @@ const ProjectWide: React.FC<ProjectWideProps> = ({
               </div>
             )}
 
-            <div className="flex items-center text-[var(--accent-primary)] font-bold text-sm tracking-wide uppercase mt-4 sm:mt-0 transition-transform group-hover:translate-x-2">
-              Explorar Arquitectura <ArrowRight className="w-5 h-5 ml-2" />
-            </div>
+            {href && (
+              <div className="flex items-center text-[var(--accent-primary)] font-bold text-sm tracking-wide uppercase mt-4 sm:mt-0 transition-transform group-hover:translate-x-2">
+                Explorar Arquitectura <ArrowRight className="w-5 h-5 ml-2" />
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -195,9 +203,13 @@ const ProjectWide: React.FC<ProjectWideProps> = ({
       {/* Decorative Glow Elements */}
       <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 bg-[var(--accent-primary)]/10 rounded-full blur-[100px] pointer-events-none group-hover:bg-[var(--accent-primary)]/20 transition-colors duration-700" />
       <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-64 h-64 bg-[var(--accent-secondary)]/10 rounded-full blur-[100px] pointer-events-none group-hover:bg-[var(--accent-secondary)]/20 transition-colors duration-700" />
-    </Link>
+    </Wrapper>
+    {note && (
+      <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">{note}</p>
+    )}
   </div>
-);
+  );
+};
 
 const StackCard: React.FC<StackCardProps> = ({ icon, title, desc }) => (
   <div className="bg-[var(--bg-tertiary)] border border-[var(--border-secondary)] p-6 rounded-xl">
@@ -634,24 +646,32 @@ export default function IAAutorPage() {
 
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
               <ProjectWide
-                badge="SISTEMA MULTI-AGENTE (2024–)"
-                title="Cubides_bots: Soberanía y Productividad con IA Local"
-                impact="Ecosistema de Multi-Agentes Aislados con Hardening de Docker y Cifrado SOPS/AGE."
-                desc="Orquestación profesional con PowerShell 7+ y Python para la gestión soberana de información académica y empresarial bajo entornos herméticos."
+                badge="SISTEMA MULTI-AGENTE (2026–)"
+                title="Cubides_bots: sistema multi-agente local"
+                impact="Tres agentes (docencia, desarrollo personal y negocio), cada uno con su memoria y sus secretos, en contenedores Docker con privilegios reducidos y secretos cifrados con SOPS/AGE."
+                desc="Corre en un equipo local con Windows y Docker, orquestado con PowerShell y Python. Los agentes usan modelos de lenguaje en la nube de distintos proveedores."
                 image="/images/portal-ia/blog/cubides-bots-hero.png"
-                href="/ia/blog/guia-practica-implementacion-ia-empresas"
                 tags={[
                   "Python",
                   "PowerShell Core",
                   "Docker Compose",
                   "SOPS",
-                  "LLMs Locales",
+                  "Agentes locales",
                   "Node.js",
                 ]}
-                metrics={[
-                  { label: "Tiempo Orquestación", value: "-60%" },
-                  { label: "Seguridad", value: "Aislamiento Total" },
-                ]}
+                note={
+                  <>
+                    Uno de los agentes de este ecosistema es un{" "}
+                    <Link
+                      href="/ia/coach-salud"
+                      className="font-semibold text-[var(--accent-primary)] hover:underline"
+                    >
+                      Coach de Salud personal
+                    </Link>
+                    : una integración privada de uso individual; no es un producto ni
+                    se ofrece a terceros.
+                  </>
+                }
               />
 
               <ProjectCard
