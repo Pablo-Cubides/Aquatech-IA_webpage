@@ -1,3 +1,4 @@
+import SkipLink from "@/components/nav/SkipLink";
 import { safeJsonLd } from "@/lib/security/safe-json-ld";
 import Link from "next/link";
 import Image from "next/image";
@@ -73,7 +74,9 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen relative overflow-x-hidden bg-black text-white flex flex-col justify-between">
+    <>
+    <SkipLink />
+    <main id="contenido-principal" tabIndex={-1} className="min-h-screen relative overflow-x-hidden bg-black text-white flex flex-col justify-between focus:outline-none">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(homeSchema) }}
@@ -286,5 +289,6 @@ export default function Home() {
         </div>
       </footer>
     </main>
+    </>
   );
 }
