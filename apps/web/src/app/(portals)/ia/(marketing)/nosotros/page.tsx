@@ -139,8 +139,7 @@ export default async function NosotrosPage() {
                 <span className="font-medium text-[#F3F6FF]">
                   Rigor:
                 </span>{" "}
-                las herramientas explican su método y los artículos de datos
-                citan sus fuentes.
+                las herramientas explican su método y sus límites.
               </li>
               <li>
                 <span className="font-medium text-[#F3F6FF]">
@@ -193,8 +192,7 @@ export default async function NosotrosPage() {
             <p className="mt-3 text-lg text-[#CCCCCC]">
               Ser un recurso confiable en español para entender y evaluar la
               inteligencia artificial: explicaciones rigurosas, herramientas que
-              se pueden probar y, en los artículos de datos, fuentes que se pueden
-              verificar.
+              se pueden probar y límites que se explican con claridad.
             </p>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-[#CCCCCC]">
               <li>
@@ -239,11 +237,11 @@ export default async function NosotrosPage() {
               ["Transparencia", "Modelos y supuestos explicados."],
               [
                 "Rigor científico",
-                "Método explicado y fuentes citadas donde hay datos.",
+                "Método explicado y límites a la vista.",
               ],
               ["Impacto", "Método claro y cifras con fuente."],
               ["Ética de IA", "Explicar los límites y los riesgos de los modelos."],
-              ["Colaboración", "Trabajo en red y co-creación abierta."],
+              ["Colaboración", "Recibimos sugerencias y correcciones por los canales de contacto."],
             ].map(([title, copy]) => (
               <div
                 key={title}
@@ -376,7 +374,7 @@ const faqItems = [
   },
   {
     q: "¿Qué es un LLM?",
-    a: "Un LLM (Large Language Model) es un modelo entrenado para entender y generar lenguaje. Lo usamos para resumir informes, responder preguntas y asistir en tareas técnicas de forma controlada.",
+    a: "Un LLM (Large Language Model) es un modelo entrenado para entender y generar lenguaje. Se usa, por ejemplo, para resumir textos, responder preguntas y ayudar en tareas técnicas; sus resultados hay que revisarlos.",
   },
   {
     q: "¿Dónde corre la infraestructura?",
@@ -384,6 +382,6 @@ const faqItems = [
   },
   {
     q: "¿Puedo proponer datasets?",
-    a: "¡Claro! Buscamos datos de calidad para mejorar modelos y evaluar sesgos. Si tienes uno, contáctanos a través de nuestros canales oficiales.",
+    a: "Si tienes un conjunto de datos abierto que pueda servir para una herramienta o un artículo, escríbenos por los canales de contacto del sitio.",
   },
 ];
