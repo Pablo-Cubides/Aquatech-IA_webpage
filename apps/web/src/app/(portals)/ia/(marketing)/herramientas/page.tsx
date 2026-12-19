@@ -400,7 +400,7 @@ export default function IAHerramientasPage() {
               <div className="grid lg:grid-cols-2 lg:gap-8 items-center">
                 <div className="aspect-video relative overflow-hidden bg-gradient-to-br from-[var(--accent-secondary)] to-[var(--accent-primary)]">
                   <img
-                    alt="Análisis estadístico y modelos de tendencia con IA"
+                    alt="Lista de modelos de IA en tendencia del Hugging Face Hub"
                     className="w-full h-full object-cover tool-image"
                     src="/images/portal-ia/herramientas/ai-trending-models-tool-v2.webp"
                   />
@@ -411,32 +411,32 @@ export default function IAHerramientasPage() {
                 <div className="p-8 md:p-12 lg:p-16 flex flex-col">
                   <div className="flex flex-wrap gap-2 mb-6">
                     <span className="bg-gradient-to-br from-[rgba(0,239,255,0.15)] to-[rgba(0,149,255,0.15)] border border-[rgba(0,239,255,0.2)] text-[#00efff] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
-                      Predicción
+                      Hugging Face
                     </span>
                     <span className="bg-gradient-to-br from-[rgba(0,239,255,0.15)] to-[rgba(0,149,255,0.15)] border border-[rgba(0,239,255,0.2)] text-[#00efff] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
-                      Series de Tiempo
+                      Modelos
                     </span>
                     <span className="bg-gradient-to-br from-[rgba(0,239,255,0.15)] to-[rgba(0,149,255,0.15)] border border-[rgba(0,239,255,0.2)] text-[#00efff] text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">
-                      Análisis
+                      Comunidad
                     </span>
                   </div>
                   <h2 className="text-3xl md:text-4xl font-bold mb-6 text-white leading-tight">
-                    Modelos de Tendencia
+                    Modelos de IA en Tendencia
                   </h2>
                   <p className="text-[#CCCCCC] mb-8 text-lg leading-relaxed">
-                    Explore herramientas no paramétricas para la detección y
-                    análisis de tendencias en series temporales ambientales,
-                    como el test de Mann-Kendall.
+                    Explore los modelos de IA que Hugging Face destaca como en
+                    tendencia esta semana o este mes, y compárelos por categoría
+                    sin confundir popularidad con idoneidad.
                   </p>
                   <ul className="space-y-4 mb-10 flex-grow">
                     <ListItem>
-                      Detección robusta de tendencias monóticas
+                      Ranking de tendencia de Hugging Face, por semana o por mes
                     </ListItem>
                     <ListItem>
-                      Estimación de la magnitud de cambio (Pendiente de Sen)
+                      Filtro por categoría: texto, imagen, voz, traducción y más
                     </ListItem>
                     <ListItem>
-                      Aplicación en datos hidrológicos y climáticos
+                      Likes y descargas de cada modelo, y puntaje de tendencia en la vista semanal
                     </ListItem>
                   </ul>
                   <div className="flex flex-col sm:flex-row gap-4">
