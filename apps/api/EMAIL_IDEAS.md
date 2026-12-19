@@ -199,7 +199,7 @@
 ### PRIORIDAD BAJA (Cuando escales):
 7. Cumpleaños/aniversario
 8. Feedback post-uso
-9. Productos/cursos
+9. Productos y cursos (retirados del sitio el 2026-12-19; idea descartada)
 10. Carritos abandonados
 
 ---
