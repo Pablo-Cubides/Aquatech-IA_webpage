@@ -7,7 +7,7 @@ import { getPublishedArticleCount } from "@/lib/articles-for-indexing";
 export const metadata: Metadata = {
   title: "Nosotros — Aquatech IA",
   description:
-    "Misión, visión y valores del Portal IA de AquatechIA: herramientas públicas para entender y aplicar la inteligencia artificial, con fuentes citadas.",
+    "Misión, visión y valores del Portal IA de AquatechIA: herramientas públicas para entender y aplicar la inteligencia artificial, con el método explicado.",
 };
 
 // El contador de artículos viene de la base de datos: se regenera cada hora.
@@ -123,7 +123,7 @@ export default async function NosotrosPage() {
             </h2>
             <p className="mt-3 text-lg text-[#CCCCCC]">
               Ayudar a entender y aplicar la inteligencia artificial con
-              herramientas abiertas, explicaciones claras y fuentes citadas,
+              herramientas abiertas, explicaciones claras y método explicado,
               para estudiantes, docentes y equipos que evalúan qué puede hacer
               un modelo.
             </p>
@@ -137,23 +137,23 @@ export default async function NosotrosPage() {
               </li>
               <li>
                 <span className="font-medium text-[#F3F6FF]">
-                  Rigor científico continuo:
+                  Rigor:
                 </span>{" "}
-                fuentes citadas, trazabilidad de datos y evaluación de
-                sesgos.
+                las herramientas explican su método y los artículos de datos
+                citan sus fuentes.
               </li>
               <li>
                 <span className="font-medium text-[#F3F6FF]">
                   Método a la vista:
                 </span>{" "}
-                cada herramienta y cada cifra explican de dónde salen y qué no
-                cubren.
+                cada herramienta explica de dónde salen sus datos y qué no
+                cubre.
               </li>
               <li>
                 <span className="font-medium text-[#F3F6FF]">
                   Comunidad y formación:
                 </span>{" "}
-                guías y repositorios para acelerar adopción real.
+                guías y artículos para pasar de entender a aplicar.
               </li>
             </ul>
             <Link
@@ -193,32 +193,21 @@ export default async function NosotrosPage() {
             <p className="mt-3 text-lg text-[#CCCCCC]">
               Ser un recurso confiable en español para entender y evaluar la
               inteligencia artificial: explicaciones rigurosas, herramientas que
-              se pueden probar y fuentes que se pueden verificar.
+              se pueden probar y, en los artículos de datos, fuentes que se pueden
+              verificar.
             </p>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-[#CCCCCC]">
               <li>
                 <span className="font-medium text-[#F3F6FF]">
-                  IA ética por defecto:
+                  Ética como principio:
                 </span>{" "}
-                filtros responsables, revisión humana y privacidad priorizada.
+                buscamos mostrar los límites y los riesgos de cada modelo.
               </li>
               <li>
                 <span className="font-medium text-[#F3F6FF]">
                   Plataforma modular:
                 </span>{" "}
-                microservicios Docker vercel-friendly y APIs interoperables.
-              </li>
-              <li>
-                <span className="font-medium text-[#F3F6FF]">
-                  Colaboración multi-actor:
-                </span>{" "}
-                academia, sector público y organizaciones locales.
-              </li>
-              <li>
-                <span className="font-medium text-[#F3F6FF]">
-                  Sostenibilidad digital:
-                </span>{" "}
-                optimización de cómputo y huella reducida en inferencia.
+                un sitio con rutas de API propias.
               </li>
             </ul>
             <Link
@@ -247,15 +236,14 @@ export default async function NosotrosPage() {
 
           <div className="mt-16 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              ["Transparencia", "Modelos, supuestos y fuentes trazables."],
+              ["Transparencia", "Modelos y supuestos explicados."],
               [
                 "Rigor científico",
-                "Fuentes citadas, método publicado y reproducibilidad.",
+                "Método explicado y fuentes citadas donde hay datos.",
               ],
               ["Impacto", "Método claro y cifras con fuente."],
-              ["Ética de IA", "Filtros responsables y revisión humana."],
+              ["Ética de IA", "Explicar los límites y los riesgos de los modelos."],
               ["Colaboración", "Trabajo en red y co-creación abierta."],
-              ["Sostenibilidad", "Soluciones duraderas y eficientes."],
             ].map(([title, copy]) => (
               <div
                 key={title}
@@ -384,7 +372,7 @@ const faqItems = [
   },
   {
     q: "¿Las herramientas son públicas?",
-    a: "Sí, la mayoría son de acceso público para fomentar la colaboración. Algunas funciones avanzadas requieren autenticación gratuita para guardar proyectos o preferencias.",
+    a: "Sí. Las herramientas del catálogo son de acceso público y se usan sin crear una cuenta.",
   },
   {
     q: "¿Qué es un LLM?",
@@ -392,7 +380,7 @@ const faqItems = [
   },
   {
     q: "¿Dónde corre la infraestructura?",
-    a: "El frontend corre en Vercel. Los microservicios (Docker) se despliegan en proveedores vercel-friendly o nubes dedicadas para optimizar costo y latencia, con monitoreo y logs centralizados.",
+    a: "El sitio corre en Vercel, con rutas de API propias.",
   },
   {
     q: "¿Puedo proponer datasets?",

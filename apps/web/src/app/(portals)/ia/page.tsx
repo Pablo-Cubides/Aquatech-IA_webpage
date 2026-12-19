@@ -128,7 +128,8 @@ export default async function IAPage() {
             <p className="mt-4 text-lg text-[#CCCCCC]">
               Aquatech IA reúne herramientas interactivas, guías y artículos
               para entender cómo funciona la inteligencia artificial y usarla
-              con criterio. Cada pieza cita sus fuentes y explica su método. La
+              con criterio. Las herramientas explican su método y los artículos de
+              datos citan sus fuentes. La
               mirada ambiental vive en el Portal Ambiental, que es
               independiente.
             </p>
