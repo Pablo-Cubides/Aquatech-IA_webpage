@@ -23,7 +23,6 @@ const LABELS: Record<string, string> = {
   "/ambiental/nosotros": "Nosotros",
   "/ambiental/blog": "Blog",
   "/ambiental/herramientas": "Herramientas",
-  "/ambiental/productos": "Productos",
   "/ambiental/autor": "Autor",
   "/ambiental/terms": "Términos y condiciones",
   "/ambiental/privacy": "Política de privacidad",

@@ -167,11 +167,6 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/ambiental/productos`,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
       url: `${baseUrl}/ambiental/autor`,
       changeFrequency: "monthly",
       priority: 0.6,

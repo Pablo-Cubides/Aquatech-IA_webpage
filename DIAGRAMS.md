@@ -229,7 +229,7 @@ aquatech-ia/
     ▼
 ┌─────────────────────┐
 │  FRONTEND           │
-│  /ia/productos      │
+│  /ia (pago)         │
 └──────┬──────────────┘
        │ 2. POST /api/payments
        │    { packageId: 1, amount: 1000 }

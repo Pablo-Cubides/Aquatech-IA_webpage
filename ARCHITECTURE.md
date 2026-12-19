@@ -38,7 +38,7 @@ docs/                        adr/, contracts/ (OpenAPI), domain/, normativa/, MA
 .github/workflows/           ci.yml, content-lint.yml, image-budget.yml, spec-lint.yml, supabase-keepalive.yml
 ```
 
-Public tool routes live under `/ia/herramientas/*` and `/ambiental/herramientas/*`. Classroom tools (aula-score, consulta-nota, ruleta-academica, proyectos-investigacion, aquaquiz) live under `/{portal}/autor/herramientas/*` and are served `noindex`. Retired URLs are permanent redirects in `next.config.mjs` (for example `/ia/productos` → `/ia/herramientas`).
+Public tool routes live under `/ia/herramientas/*` and `/ambiental/herramientas/*`. Classroom tools (aula-score, consulta-nota, ruleta-academica, proyectos-investigacion, aquaquiz) live under `/{portal}/autor/herramientas/*` and are served `noindex`. Retired URLs are permanent redirects in `next.config.mjs` (for example `/ia/productos` → `/ia/herramientas` and `/ambiental/productos` → `/ambiental/herramientas`).
 
 ## 3. Data
 
