@@ -12,7 +12,7 @@ const canonicalUrl = `${baseUrl}/ia/herramientas/modelos-tendencia`;
 export const metadata: Metadata = {
   title: "Modelos de IA en tendencia: Hugging Face | AquatechIA",
   description:
-    "Descubre los modelos de IA más populares de Hugging Face: tendencias semanales y mensuales en texto, imagen y voz.",
+    "Modelos de IA en tendencia en Hugging Face esta semana o este mes, con filtros por categoría (texto, imagen, voz y más). Popularidad no es calidad.",
   keywords: [
     "modelos de IA",
     "Hugging Face",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Modelos de IA en Tendencia | AquatechIA",
     description:
-      "Explora los modelos de IA más populares de Hugging Face con estadísticas de likes, descargas y tendencias.",
+      "Los modelos de IA en tendencia en Hugging Face, con likes y descargas, y el puntaje de tendencia en la vista semanal. Popularidad no es calidad.",
     type: "website",
     locale: "es_ES",
     url: canonicalUrl,
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Modelos de IA en Tendencia | AquatechIA",
     description:
-      "Descubre los modelos de IA más populares de Hugging Face esta semana",
+      "Los modelos de IA en tendencia en Hugging Face, por semana o por mes",
     images: [`${baseUrl}/images/og/modelos-tendencia.jpg`],
   },
   alternates: {
@@ -68,7 +68,7 @@ export default function ModelosTendenciaLayout({
     <>
       <ToolStructuredData
         name="Modelos de IA en Tendencia"
-        description="Explorador de modelos de inteligencia artificial populares de Hugging Face con estadísticas en tiempo real."
+        description="Modelos de IA en tendencia en Hugging Face esta semana o este mes: likes, descargas y categoría, con filtros. Datos que se actualizan cada hora aproximadamente (a veces con más retraso)."
         url={canonicalUrl}
         keywords={[
           "Hugging Face",

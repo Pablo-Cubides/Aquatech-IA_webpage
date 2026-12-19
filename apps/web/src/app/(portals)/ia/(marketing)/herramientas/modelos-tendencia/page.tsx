@@ -143,8 +143,8 @@ export default function ModelosTendenciaPage() {
 
           {/* Description */}
           <p className="mt-6 text-[#CCCCCC] max-w-3xl leading-relaxed">
-            Explora los modelos de inteligencia artificial más populares de la comunidad Hugging Face.
-            Filtra por período de tendencia y categoría para descubrir los últimos avances en machine learning.
+            Explora los modelos de IA que Hugging Face destaca como en tendencia.
+            Filtra por período y categoría, y recuerda que popularidad no es calidad: revisa la tarjeta de cada modelo.
           </p>
         </div>
       </header>

@@ -72,9 +72,9 @@ export const IA_TOOLS: IATool[] = [
   {
     id: "modelos-tendencia",
     slug: "modelos-tendencia",
-    name: "Modelos de Tendencia",
-    shortDescription: "Explora los modelos más populares y potentes del momento en Hugging Face.",
-    description: "Mantente al día con los modelos Open Source más descargados y valorados por la comunidad de inteligencia artificial.",
+    name: "Modelos de IA en Tendencia",
+    shortDescription: "Los modelos de IA en tendencia en Hugging Face.",
+    description: "Consulta qué modelos publicados en Hugging Face destaca la comunidad, por semana o por mes. Popularidad no es calidad: revisa la tarjeta y la licencia de cada modelo.",
     image: "/images/portal-ia/herramientas/ai-trending-models-tool-v2.webp",
     tags: ["Modelos", "Tendencias", "Hugging Face"],
     href: "/ia/herramientas/modelos-tendencia",

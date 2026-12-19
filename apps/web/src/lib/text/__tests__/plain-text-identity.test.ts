@@ -42,12 +42,18 @@
  * Recalculado el 2026-12-18 por cambio de CONTENIDO (RED-010 / SPEC-214 / RIG-014 y RIG-015: dos artículos que seguían solo en la
  * base de datos, el de cierre de año y el de residuos de fin de año, entran en el registro de código con sus correcciones),
  * sobre main 212164f; plain-text.ts sin cambios.
+ * Recalculado el 2026-12-18 por cambio de CONTENIDO (RED-009 / B2: la guía de «Modelos en tendencia» deja de describir Mann-Kendall y
+ * pasa a describir la herramienta de Hugging Face, con RIG-014 §1), sobre main 02ea988; plain-text.ts sin cambios.
+ * Recalculado el 2026-12-18 por cambio de CONTENIDO (RED-009 / B2, ronda 2 / RIG-017: caché, puntaje de tendencia solo en la vista
+ * semanal y nombres de las categorías en la guía de «Modelos en tendencia»); plain-text.ts sin cambios.
  * Recalculado el 2026-12-18 por cambio de CONTENIDO (RED-011 / SPEC-216: el artículo de la calculadora del IRCA pasa a los seis
  * básicos, «Sin IRCA ordinario» y la cobertura de WQI/DWQI, con los textos de RIG-013 §1.4), sobre main 02ea988; plain-text.ts sin cambios.
  * Recalculado el 2026-12-18 por cambio de CONTENIDO (RED-011 ronda 2 / RIG-018: nota de vigencia, cuadro de niveles según el Cuadro 7,
  * acciones rotuladas como recomendaciones, sin frecuencias de muestreo por población y nombre oficial del IRCA); plain-text.ts sin cambios.
  * Recalculado el 2026-12-18 por cambio de CONTENIDO (RED-011 ronda 3: el artículo del IRCA menciona la entrada .xlsx de la calculadora,
  * PR 61), sobre main ee78c79; plain-text.ts sin cambios.
+ * Recalculado el 2026-12-18 tras fusionar main (8f439e4, con la guía de Modelos en tendencia de la PR 62) en la rama del IRCA: suma de ambos
+ * cambios de contenido; plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -55,7 +61,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "3ad8cdecd2c1e3beb8298ba5a7972aec20fe3d32a2608933b19651a4b078765d";
+const EXPECTED_SHA256 = "a178ffb1543b8662521345aa953b0e6ae9bf015a6a51f3f9ca14d723469f7446";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
