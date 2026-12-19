@@ -125,7 +125,7 @@ export default function FAQPage() {
             ¿No encontraste lo que buscabas?
           </h2>
           <p className="text-gray-600 mb-6">
-            Nuestro equipo está listo para ayudarte con cualquier consulta.
+            Escríbeme y te ayudo con cualquier consulta.
           </p>
           <Link
             href="/soporte"

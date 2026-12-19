@@ -128,14 +128,14 @@ export default async function AmbientalPage() {
               ambiental, fomentando un futuro sostenible a través de soluciones
               innovadoras y una toma de decisiones informada.
             </p>
-            <Link href="/ambiental/nosotros" aria-label="Conocer más sobre nuestro equipo de gestión ambiental" className="mt-8 inline-block rounded-lg border border-blue-700 px-6 py-2 font-semibold text-blue-700 transition-all duration-300 ease-out hover:bg-blue-700 hover:text-white hover:-translate-y-1">
-              Conoce más sobre nuestro equipo
+            <Link href="/ambiental/autor" aria-label="Conocer más sobre el autor de AquatechIA" className="mt-8 inline-block rounded-lg border border-blue-700 px-6 py-2 font-semibold text-blue-700 transition-all duration-300 ease-out hover:bg-blue-700 hover:text-white hover:-translate-y-1">
+              Conoce al autor
             </Link>
           </div>
 
           <div className="flex justify-center">
             <img
-              alt="Equipo de gestión ambiental"
+              alt="Ilustración de gestión ambiental"
               className="h-auto w-full max-w-md rounded-2xl object-cover shadow-lg transition-transform duration-300 hover:scale-105"
               src={optimizedImageUrl("https://res.cloudinary.com/lv3hwy1f/image/upload/v1793669957/articulos/aquatech-ambiental/home-nosotros-ambiental.jpg", 900)}
               loading="lazy"

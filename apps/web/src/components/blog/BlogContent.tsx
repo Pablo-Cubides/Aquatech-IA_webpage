@@ -144,14 +144,14 @@ export function BlogContent({
               Explorar Artículos
             </Link>
             <Link
-              href={`/${portal}/nosotros`}
+              href={`/${portal}/autor`}
               className={`border-2 px-8 py-3 rounded-full font-semibold transition-colors`}
               style={{
                 borderColor: isAmbiental ? "#065f46" : "#7c3aed",
                 color: isAmbiental ? "#065f46" : "#7c3aed",
               }}
             >
-              Conoce Nuestro Equipo
+              Conoce al autor
             </Link>
           </div>
         </div>
