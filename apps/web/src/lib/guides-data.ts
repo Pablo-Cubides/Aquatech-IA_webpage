@@ -333,51 +333,49 @@ export const guidesData: Record<string, GuideContent> = {
   },
   "modelos-tendencia": {
     slug: "modelos-tendencia",
-    title: "Manual de Modelos de Tendencia",
-    subtitle: "Detección no paramétrica de cambios en variables ambientales",
+    title: "Guía: Modelos de IA en Tendencia",
+    subtitle: "Cómo leer la lista de modelos en tendencia del Hugging Face Hub",
     portal: "ia",
     icon: "📈",
-    badge: "Análisis Temporal",
-    description: "Guía matemática para pruebas de tendencia de Mann-Kendall.",
+    badge: "Modelos de IA",
+    description:
+      "Qué muestra esta lista, de dónde salen los datos, cada cuánto se actualiza y por qué popularidad no es lo mismo que calidad.",
     sections: [
       {
-        title: "Prueba de Tendencia de Mann-Kendall",
-        icon: "🧮",
-        content: `Es una prueba estadística no paramétrica ampliamente utilizada en hidrología y climatología para evaluar si una serie temporal tiene una tendencia monótona ascendente o descendente.
-        Al ser no paramétrica, no requiere que los datos sigan una distribución normal y es resistente a datos atípicos:
-        <div class="bg-gray-50 p-4 rounded-lg my-3 font-mono text-xs border">
-          S = Σ_{i=1}^{n-1} Σ_{j=i+1}^n sign(x_j - x_i)
-        </div>
-        Donde <code>sign(θ)</code> es 1 si θ > 0, 0 si θ = 0, y -1 si θ < 0. Un valor de S positivo indica tendencia creciente; negativo, decreciente.`
+        title: "Qué muestra y de dónde salen los datos",
+        icon: "🤗",
+        content: `La herramienta consulta la API pública del <strong>Hugging Face Hub</strong>. En la vista semanal, la lista sigue el orden de tendencia que calcula Hugging Face (el mismo que su puntaje de tendencia); en la vista mensual usa el parámetro <code>likes30d</code> de la API, que Hugging Face no documenta. En ninguno de los dos casos es el orden de likes totales: un modelo recién publicado puede aparecer arriba. Hugging Face no publica la fórmula exacta. Cada tarjeta enlaza al modelo en Hugging Face.`
       },
       {
-        title: "Estimador de Pendiente de Sen",
-        icon: "📏",
-        content: `Complementa a Mann-Kendall calculando la magnitud de la tendencia. Calcula la mediana de las pendientes de todos los pares de puntos de datos:
-        <div class="bg-gray-50 p-4 rounded-lg my-3 font-mono text-sm border">
-          Q = median((x_j - x_i) / (j - i)) para todo j > i
-        </div>
-        Esto proporciona una estimación de cambio anual robusta que no se ve sesgada por valores extremos o periodos de sequía/inundación atípicos.`
+        title: "Qué datos trae cada tarjeta",
+        icon: "🧾",
+        content: `<ul class="list-disc pl-5 mt-2 space-y-1">
+          <li><strong>Likes:</strong> total acumulado de «me gusta» del modelo en el Hub.</li>
+          <li><strong>Descargas:</strong> solicitudes a los archivos de referencia del modelo durante los últimos 30 días, según el Hub; no equivalen a personas ni a usos.</li>
+          <li><strong>Puntaje de tendencia:</strong> un valor que calcula Hugging Face; no publica cómo. Solo aparece en la vista semanal: la mensual no lo incluye.</li>
+          <li><strong>Categoría:</strong> la etiqueta de tarea del modelo (por ejemplo, generación de texto o texto a imagen). Algunos modelos no tienen etiqueta.</li>
+          <li><strong>Antigüedad:</strong> hace cuánto se creó el modelo.</li>
+        </ul>`
       },
       {
-        title: "Cuándo usar Mann-Kendall y qué necesitas",
-        icon: "✅",
-        content: "La prueba es adecuada para series de monitoreo de caudal, precipitación, temperatura o calidad del agua cuando quieres saber si hay un cambio sostenido en el tiempo:\n        <ul class=\"list-disc pl-5 mt-2 space-y-2\">\n          <li><strong>Datos ordenados en el tiempo</strong> con intervalos regulares (anuales, mensuales o estacionales).</li>\n          <li><strong>Longitud suficiente:</strong> como referencia práctica, al menos 8 a 10 observaciones; con series más largas la prueba gana potencia.</li>\n          <li><strong>Pocos vacíos:</strong> demasiados datos faltantes distorsionan la conclusión.</li>\n          <li><strong>Independencia razonable:</strong> si hay fuerte autocorrelación o estacionalidad, conviene aplicar una variante corregida o analizar por estación.</li>\n        </ul>"
+        title: "Filtros y tamaño de la lista",
+        icon: "🎛️",
+        content: `Se puede elegir el periodo (semana o mes) y una categoría: todas, generación de texto, texto a imagen, texto a voz, imagen a texto (imagen y texto a texto), reconocimiento de voz, traducción o Fill Mask (completar palabras ocultas). La herramienta muestra 20 modelos por consulta. Al filtrar por categoría solo aparecen los modelos que tienen esa etiqueta de tarea.`
       },
       {
-        title: "Cómo interpretar el resultado",
-        icon: "🔎",
-        content: "La herramienta entrega varios valores:\n        <ul class=\"list-disc pl-5 mt-2 space-y-2\">\n          <li><strong>S y Z:</strong> el signo indica la dirección (positivo, creciente; negativo, decreciente). Z normaliza S para compararlo con la distribución normal.</li>\n          <li><strong>Valor p:</strong> si es menor que el nivel de significancia elegido (comúnmente 0,05), se rechaza la hipótesis de ausencia de tendencia.</li>\n          <li><strong>Pendiente de Sen:</strong> estima cuánto cambia la variable por unidad de tiempo, en las unidades de tus datos.</li>\n        </ul>\n        Una tendencia estadísticamente significativa no implica por sí sola una causa; es una señal para investigar el fenómeno que la produce."
+        title: "Cada cuánto se actualiza",
+        icon: "⏱️",
+        content: `Los resultados se guardan en caché durante una hora; según cómo se sirvan, la lista puede tener algo más de una hora de retraso respecto del Hub. A veces la herramienta muestra la etiqueta «Datos en caché»; su ausencia no garantiza que los datos sean de este instante. No son datos en tiempo real. Si el Hub no responde, la herramienta muestra un error en lugar de datos de respaldo.`
       },
       {
-        title: "Errores frecuentes",
-        icon: "🚫",
-        content: "<ul class=\"list-disc pl-5 mt-2 space-y-2\">\n          <li><strong>Ignorar la estacionalidad:</strong> mezclar meses secos y lluviosos sin ajustar puede ocultar o inventar tendencias.</li>\n          <li><strong>Leer \"no significativa\" como \"no hay cambio\":</strong> con pocos datos la prueba puede no detectar cambios reales.</li>\n          <li><strong>Extrapolar:</strong> la pendiente describe el periodo observado, no garantiza lo que ocurrirá después.</li>\n          <li><strong>Cambios de método de medición:</strong> un cambio de instrumento o de estación puede parecer una tendencia.</li>\n        </ul>"
+        title: "Qué no dice esta lista",
+        icon: "⚠️",
+        content: `<strong>Popularidad no es calidad ni idoneidad.</strong> Los likes, las descargas y el puntaje de tendencia reflejan interés o actividad en el Hub, no que el modelo sea el mejor, el más seguro ni el adecuado para una tarea. Antes de usar un modelo conviene leer su tarjeta de modelo (licencia, datos de entrenamiento, límites y evaluaciones), probarlo con casos propios y comprobar si su licencia permite el uso previsto. La lista tampoco incluye modelos cerrados como los de los grandes asistentes comerciales: solo los que están publicados en el Hub.`
       },
       {
-        title: "Ejemplo de aplicación ambiental",
-        icon: "💧",
-        content: "Con 20 años de caudal medio anual de un río, la prueba puede indicar si el caudal disminuye de forma sostenida. Si el resultado es significativo y la pendiente de Sen es negativa, se obtiene una tasa de pérdida en m³/s por año que sirve para revisar concesiones de agua, planificar el abastecimiento o priorizar estudios de causas (cambio climático, uso del suelo, extracciones)."
+        title: "Cómo usarla para explorar",
+        icon: "🧭",
+        content: `Una forma práctica: elegir una categoría, comparar la vista semanal con la mensual para ver qué cambia entre un periodo y otro, abrir dos o tres modelos y leer su tarjeta, y contrastar con los artículos científicos de la herramienta «Papers de IA» cuando un modelo cita uno.`
       }
     ]
   }
