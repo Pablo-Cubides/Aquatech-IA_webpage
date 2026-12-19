@@ -273,6 +273,12 @@ const nextConfig = {
         destination: "/ia/herramientas",
         permanent: true,
       },
+      // /ambiental/productos tampoco tenia productos y el sitio no monetiza directamente (decision de Andres, 2026-12-19).
+      {
+        source: "/ambiental/productos",
+        destination: "/ambiental/herramientas",
+        permanent: true,
+      },
       {
         source: "/ambiental/home",
         destination: "/ambiental",

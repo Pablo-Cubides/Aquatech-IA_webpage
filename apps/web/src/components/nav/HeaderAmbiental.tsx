@@ -82,12 +82,6 @@ export default function HeaderAmbiental() {
           >
             Autor
           </Link>
-          {/* <Link
-            href="/ambiental/productos"
-            className="text-gray-700 transition-colors duration-300 hover:text-blue-600"
-          >
-            Productos
-          </Link> */}
         </nav>
 
         {/* Botón de login */}

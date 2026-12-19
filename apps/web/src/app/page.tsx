@@ -280,7 +280,6 @@ export default function Home() {
             <Link href="/ia/blog" className="hover:text-cyan-400 transition-colors">Blog IA</Link>
             <Link href="/ambiental/herramientas" className="hover:text-emerald-400 transition-colors">Normas y Mapas</Link>
             <Link href="/ambiental/blog" className="hover:text-emerald-400 transition-colors">Blog Ambiental</Link>
-            <Link href="/ambiental/productos" className="hover:text-emerald-400 transition-colors">Recursos Ambientales</Link>
             <span className="text-gray-600">|</span>
             <Link href="/ia/privacy" className="hover:text-cyan-400 transition-colors">Políticas de Privacidad</Link>
             <Link href="/ia/terms" className="hover:text-cyan-400 transition-colors">Términos de Servicio</Link>

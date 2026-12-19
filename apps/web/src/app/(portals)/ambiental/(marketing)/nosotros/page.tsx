@@ -142,7 +142,7 @@ export default async function AmbientalNosotrosPage() {
                 <span className="font-medium text-[#0D161C]">
                   Formación continua:
                 </span>{" "}
-                productos y guías prácticas para capacitar equipos técnicos.
+                guías prácticas para capacitar equipos técnicos.
               </li>
               <li>
                 <span className="font-medium text-[#0D161C]">
@@ -385,12 +385,6 @@ export default async function AmbientalNosotrosPage() {
               className="inline-block rounded-lg bg-[#047857] px-8 py-4 text-lg font-bold text-white shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-transform duration-200 hover:scale-105"
             >
               Empezar a explorar
-            </Link>
-            <Link
-              href="/ambiental/productos"
-              className="inline-block rounded-lg border border-gray-300 bg-white px-8 py-4 text-lg font-bold transition-all duration-200 hover:scale-105 hover:border-[#047857] hover:text-[#047857]"
-            >
-              Ver productos
             </Link>
           </div>
         </div>
