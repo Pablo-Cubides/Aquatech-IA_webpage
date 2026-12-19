@@ -241,10 +241,10 @@ export default function CoachSaludPrivacyPage() {
                 <li>
                   Los datos no se transfieren a terceros salvo a los proveedores
                   técnicos que intervienen en la generación del reporte personal
-                  solicitado por el usuario: los de la sección 3 (almacenamiento,
-                  modelo de inteligencia artificial y el canal de Slack del
-                  propio usuario, si lo usa) y Notion, de donde se cargan
-                  comidas y ejercicio.
+                  solicitado por el usuario: almacenamiento, modelo de
+                  inteligencia artificial, el canal de Slack del propio
+                  usuario (si lo usa) y Notion (de donde se cargan comidas y
+                  ejercicio).
                 </li>
                 <li>
                   Ninguna persona humana tiene acceso para leer los datos de
