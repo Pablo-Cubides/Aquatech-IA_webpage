@@ -1,4 +1,6 @@
 import { safeJsonLd } from "@/lib/security/safe-json-ld";
+import { AutorPerfilProfesional } from "@/components/autor/AutorPerfilProfesional";
+import { CONTACTO_EMAIL, CONTACTO_MAILTO, LINKEDIN_AUTOR } from "@/lib/site-config";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { spaceGrotesk } from "@/lib/fonts";
@@ -171,7 +173,7 @@ export default function AmbientalAutorPage() {
       "Científico ambiental · Ingeniero Químico · M. Sc. en Ingeniería Ambiental",
     description:
       "Docente e investigador especializado en gestión integral del recurso hídrico, tratamientos de agua, calidad del agua y optimización de procesos ambientales.",
-    email: "mailto:contacto@aquatechia.com",
+    email: CONTACTO_EMAIL,
     sameAs: ["https://www.linkedin.com/in/pacubidesg/"],
     worksFor: {
       "@type": "Organization",
@@ -201,15 +203,15 @@ export default function AmbientalAutorPage() {
         name: "¿Qué tipo de servicios de consultoría ofreces?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Consultoría estratégica en gestión hídrica, diseño/operación de PTAP/PTAR, modelos predictivos, análisis geoespacial y sistemas de monitoreo con aseguramiento de calidad.",
+          text: "Asesorías y consultoría estratégica en gestión hídrica, diseño/operación de PTAP/PTAR, modelos predictivos, análisis geoespacial y sistemas de monitoreo con aseguramiento de calidad, y soluciones a medida.",
         },
       },
       {
         "@type": "Question",
-        name: "¿Estás disponible para ponencias o talleres?",
+        name: "¿Estás disponible para ponencias, talleres o capacitaciones?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Sí. Ponencias y talleres técnicos sobre agua, calidad, optimización de procesos y herramientas de análisis.",
+          text: "Sí. Ponencias, talleres técnicos y capacitaciones sobre agua, calidad, optimización de procesos y herramientas de análisis.",
         },
       },
       {
@@ -280,15 +282,15 @@ export default function AmbientalAutorPage() {
         </header>
 
         {/* HERO Section */}
-        <section className="py-16 md:py-24 border-b border-gray-200 bg-white">
+        <section className="py-8 md:py-12 border-b border-gray-200 bg-white">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative">
             <div className="lg:col-span-7">
               {/* Logo Aquatech */}
-              <div className="mb-8">
+              <div className="mb-4">
                 <img
                   src="/images/logo-aquatech.png"
                   alt="Aquatech IA"
-                  className="h-40 w-auto object-contain"
+                  className="h-16 w-auto object-contain"
                 />
               </div>
 
@@ -317,14 +319,14 @@ export default function AmbientalAutorPage() {
 
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
                 <a
-                  href="mailto:contacto@aquatechia.com"
+                  href={CONTACTO_MAILTO}
                   className="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-[#0077B6] to-[#047857] px-6 py-3 font-semibold text-white hover:opacity-90 transition-opacity"
                 >
                   <Mail className="w-5 h-5 mr-2" />
                   Contactar
                 </a>
                 <a
-                  href="https://www.linkedin.com/in/pacubidesg"
+                  href={LINKEDIN_AUTOR}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center rounded-lg border border-[#0077B6] text-[#0077B6] px-6 py-3 font-semibold hover:bg-blue-50 transition-colors"
@@ -342,12 +344,12 @@ export default function AmbientalAutorPage() {
                 </a>
               </div>
 
-              <div className="mt-8 grid grid-cols-3 gap-6 text-center">
+              <div className="mt-5 grid grid-cols-2 gap-6 text-center">
                 <div>
                   <p
                     className={`${spaceGrotesk.className} text-3xl font-bold text-[#0D161C]`}
                   >
-                    +35
+                    +20
                   </p>
                   <p className="text-sm">Proyectos</p>
                 </div>
@@ -359,19 +361,11 @@ export default function AmbientalAutorPage() {
                   </p>
                   <p className="text-sm">Años de experiencia</p>
                 </div>
-                <div>
-                  <p
-                    className={`${spaceGrotesk.className} text-3xl font-bold text-[#0D161C]`}
-                  >
-                    15
-                  </p>
-                  <p className="text-sm">Publicaciones</p>
-                </div>
               </div>
             </div>
 
             <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <div className="relative w-80 h-80 bg-gradient-to-br from-[#E8F4F8] to-[#F0FDF4] rounded-full border-4 border-[#0077B6] shadow-xl flex items-center justify-center overflow-hidden">
+              <div className="relative w-48 h-48 sm:w-64 sm:h-64 lg:w-80 lg:h-80 bg-gradient-to-br from-[#E8F4F8] to-[#F0FDF4] rounded-full border-4 border-[#0077B6] shadow-xl flex items-center justify-center overflow-hidden">
                 <img
                   src="/images/portal-ambiental/autor/pablo-cubides-2.png"
                   alt="Retrato de Pablo Cubides - Especialista Ambiental"
@@ -381,6 +375,56 @@ export default function AmbientalAutorPage() {
             </div>
           </div>
         </section>
+
+        {/* PERFIL PROFESIONAL (RED-012, AUD-006): para quien llegó por matrices, IRCA o normativa.
+            Servicios confirmados por Andrés el 19-dic: asesorías, capacitaciones, soluciones a medida, ponencias y talleres. Sin cursos, precios ni promesas. */}
+        <AutorPerfilProfesional
+          portal="ambiental"
+          titulo="Cómo puedo ayudar"
+          tituloProblemas="Si llegaste con una de estas preguntas"
+          problemas={[
+            {
+              titulo: "Evaluar el impacto ambiental de un proyecto",
+              detalle: "Las matrices de Leopold y Conesa, explicadas, con un generador de matrices en el portal.",
+            },
+            {
+              titulo: "Calcular el IRCA y otros índices de calidad del agua",
+              detalle: "Una calculadora gratuita del IRCA, el WQI y el DWQI, con el método y sus límites explicados.",
+            },
+            {
+              titulo: "Encontrar la norma ambiental que aplica",
+              detalle: "Un navegador de normas por país y dominio, con enlace a la publicación oficial.",
+            },
+            {
+              titulo: "Tratamiento de agua y calidad del dato",
+              detalle: "Diseño, operación y mejora de PTAP/PTAR, reúso del agua y aseguramiento de calidad bajo ISO/IEC 17025.",
+            },
+          ]}
+          tituloMuestras="Trabajo que puedes abrir"
+          muestras={[
+            {
+              titulo: "Calculadora de índices de calidad del agua",
+              detalle: "IRCA, WQI y DWQI desde un archivo CSV, TXT o Excel, con la fórmula de cada índice y, para el IRCA, la norma que lo establece.",
+              href: "/ambiental/herramientas/indice-calidad-agua",
+            },
+            {
+              titulo: "Matrices de impacto ambiental",
+              detalle: "Generador de matrices con las metodologías de Leopold, Conesa y Battelle-Columbus.",
+              href: "/ambiental/herramientas/generador-matrices",
+            },
+            {
+              titulo: "Proyecto MEGIA: gestión integral del agua",
+              detalle: "Un proyecto de gestión integral del agua; el artículo cuenta lo que ya se puede publicar.",
+              href: "/ambiental/blog/paradoja-agua-valle-medio-magdalena-proyecto-megia",
+            },
+          ]}
+          contacto={{ etiqueta: "Contactar", href: CONTACTO_MAILTO }}
+          enlaces={[
+            { etiqueta: "LinkedIn", href: LINKEDIN_AUTOR, externo: true },
+            { etiqueta: "Descargar CV", href: "/cv/pablo-cubides-ambiental.pdf", descarga: true },
+          ]}
+          nota="Ofrezco asesorías, capacitaciones, soluciones a medida, ponencias y talleres técnicos. Si tienes un caso concreto de agua, calidad o impacto ambiental, escríbeme y vemos si puedo ayudarte."
+        />
 
         {/* Resumen ejecutivo */}
         <section className="py-16 md:py-24 bg-gray-50">
@@ -776,11 +820,11 @@ export default function AmbientalAutorPage() {
             <div className="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white">
               <Faq
                 q="¿Qué tipo de servicios de consultoría ofreces?"
-                a="Consultoría estratégica en gestión hídrica, diseño/operación de PTAP/PTAR, modelos predictivos, análisis geoespacial y sistemas de monitoreo con aseguramiento de calidad."
+                a="Asesorías y consultoría estratégica en gestión hídrica, diseño/operación de PTAP/PTAR, modelos predictivos, análisis geoespacial y sistemas de monitoreo con aseguramiento de calidad, y soluciones a medida."
               />
               <Faq
-                q="¿Estás disponible para ponencias o talleres?"
-                a="Sí. Ofrezco ponencias y talleres técnicos sobre agua, calidad, optimización de procesos y herramientas de análisis."
+                q="¿Estás disponible para ponencias, talleres o capacitaciones?"
+                a="Sí. Ofrezco ponencias, talleres técnicos y capacitaciones sobre agua, calidad, optimización de procesos y herramientas de análisis."
               />
               <Faq
                 q="¿Cómo es tu enfoque de trabajo?"
@@ -813,14 +857,14 @@ export default function AmbientalAutorPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a
-                href="mailto:contacto@aquatechia.com"
+                href={CONTACTO_MAILTO}
                 className="inline-flex items-center justify-center rounded-lg bg-white px-8 py-3 font-bold text-[#0077B6] hover:bg-gray-100 transition-colors"
               >
                 <Mail className="w-5 h-5 mr-2" />
                 Escríbeme
               </a>
               <a
-                href="https://www.linkedin.com/in/pacubidesg"
+                href={LINKEDIN_AUTOR}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center rounded-lg border border-white px-8 py-3 font-bold text-white hover:bg-white/10 transition-colors"
