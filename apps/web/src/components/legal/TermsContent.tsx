@@ -47,7 +47,7 @@ export default function TermsContent({ portal = "ia" }: { portal?: "ia" | "ambie
             </h2>
             <p className="text-[#CCCCCC] mb-4">AquatechIA proporciona:</p>
             <ul className="space-y-2 text-[#CCCCCC] ml-4">
-              <li>✓ Plataforma educativa sobre Inteligencia Artificial</li>
+              <li>✓ Sitio personal con dos portales independientes: uno sobre Inteligencia Artificial y otro sobre gestión ambiental</li>
               <li>✓ Herramientas de gestión y análisis ambiental</li>
               <li>✓ Recursos de aprendizaje interactivos</li>
               <li>✓ Servicios relacionados que podamos añadir en el futuro</li>
