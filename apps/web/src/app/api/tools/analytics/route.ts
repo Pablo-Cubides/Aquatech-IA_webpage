@@ -36,28 +36,6 @@ const eventSchema = z
   })
   .strict();
 
-async function cleanupOldAnalytics() {
-  try {
-    // OPS-001: 400 días (13 meses) para poder comparar mes contra mes y medir quién
-    // repite. Los eventos no llevan datos personales (ver docs/medicion-uso-herramientas.md).
-    const retentionPeriod = new Date();
-    retentionPeriod.setDate(retentionPeriod.getDate() - 400);
-
-    await prisma.toolAnalytics.deleteMany({
-      where: {
-        createdAt: {
-          lt: retentionPeriod,
-        },
-      },
-    });
-  } catch (error) {
-    console.error("Failed to cleanup old analytics:", error);
-    Sentry.captureException(error, {
-      tags: { task: "analytics_cleanup" },
-    });
-  }
-}
-
 /**
  * POST: acepta eventos de uso, incluso anónimos (la medición por herramienta es
  * el objetivo). Datos personales: NO se guarda el correo (solo un seudónimo HMAC del
@@ -124,11 +102,6 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Probabilistic cleanup (1% chance) to avoid running on every request
-    if (Math.random() < 0.01) {
-      // Fire and forget - don't await to avoid slowing down the response
-      cleanupOldAnalytics();
-    }
 
     return NextResponse.json({
       success: true,

@@ -38,8 +38,12 @@ Tabla `tool_analytics` de PostgreSQL (Prisma `ToolAnalytics`), escrita por
 | `created_at` | momento del evento (UTC) |
 | `ip_address` | siempre `NULL`: la IP no se guarda |
 
-Retención: **400 días** (13 meses), para poder comparar mes contra mes y medir quién
-repite. El borrado es oportunista (≈1 % de las escrituras).
+Retención: **12 meses**, como promete la política de privacidad (ING-B6). Una tarea diaria
+(`/api/cron/analytics-retention`, definida en `apps/web/vercel.json`) la aplica. Arranca en
+**modo informe**: cuenta las filas con más de 12 meses y no borra nada. Solo con
+`ANALYTICS_RETENTION_MODE=delete` (variable de Vercel) borra. Requiere `CRON_SECRET`; sin ella
+la ruta responde 503. El resultado queda en los registros de la función
+(`[analytics-retention] mode=… total=… expired=… deleted=…`).
 
 ## Eventos
 
