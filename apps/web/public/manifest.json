@@ -1,7 +1,7 @@
 {
   "name": "AquatechIA - Inteligencia Artificial + Gestión Ambiental",
   "short_name": "AquatechIA",
-  "description": "Plataforma de Inteligencia Artificial para la gestión ambiental sostenible. Herramientas, cursos y recursos para profesionales ambientales.",
+  "description": "Dos portales independientes, de inteligencia artificial y de gestión ambiental: herramientas interactivas y guías en español.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

@@ -23,13 +23,12 @@ export const metadata: Metadata = {
     template: "%s | AquatechIA",
   },
   description:
-    "Plataforma de Inteligencia Artificial para la gestión ambiental sostenible. Herramientas, cursos y recursos para profesionales ambientales.",
+    "Sitio de Pablo Cubides con dos portales independientes, uno de inteligencia artificial y otro de gestión ambiental: herramientas interactivas y guías en español.",
   keywords: [
     "inteligencia artificial",
     "gestión ambiental",
     "sostenibilidad",
     "herramientas IA",
-    "cursos ambientales",
     "tecnología ambiental",
   ],
   authors: [{ name: "AquatechIA" }],
@@ -43,7 +42,7 @@ export const metadata: Metadata = {
     siteName: "AquatechIA",
     title: "AquatechIA - Inteligencia Artificial + Gestión Ambiental",
     description:
-      "Plataforma de IA para gestión ambiental sostenible. Herramientas, cursos y recursos.",
+      "Dos portales independientes, de inteligencia artificial y de gestión ambiental: herramientas interactivas y guías en español.",
     images: [
       {
         url: DEFAULT_OG_IMAGE,
@@ -57,7 +56,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "AquatechIA - IA + Gestión Ambiental",
     description:
-      "Plataforma de IA para gestión ambiental sostenible. Herramientas y cursos.",
+      "Dos portales independientes: IA y gestión ambiental. Herramientas interactivas y guías en español.",
     images: [DEFAULT_OG_IMAGE],
     creator: TWITTER_HANDLE,
   },
@@ -95,7 +94,7 @@ export default function RootLayout({
     url: SITE_URL,
     logo: DEFAULT_LOGO,
     description:
-      "Plataforma educativa de Inteligencia Artificial para la gestión ambiental sostenible",
+      "Dos portales independientes, de inteligencia artificial y de gestión ambiental: herramientas interactivas y guías en español.",
     sameAs: [...SOCIAL_PROFILES],
     knowsAbout: [
       "Inteligencia Artificial",
