@@ -1,4 +1,4 @@
-import seedData from "../../../public/proyectos/projects.seed.json";
+import seedData from "./projects.seed.json";
 
 export interface ResearchProject {
   id: string;
