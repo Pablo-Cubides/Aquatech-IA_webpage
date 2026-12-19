@@ -9,7 +9,6 @@ const { getServerSessionMock, prismaMock, rateLimitMock } = vi.hoisted(() => ({
       create: vi.fn(),
       count: vi.fn(),
       groupBy: vi.fn(),
-      deleteMany: vi.fn(),
     },
   },
   rateLimitMock: vi.fn(),
