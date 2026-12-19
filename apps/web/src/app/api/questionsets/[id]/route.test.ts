@@ -74,7 +74,7 @@ describe("/api/questionsets/[id] authorization", () => {
 
   it("returns 403 for non-admin DELETE", async () => {
     getServerSessionMock.mockResolvedValue({
-      user: { email: "user@example.com" },
+      user: { id: "id-user@example.com", email: "user@example.com" },
     });
     prismaMock.user.findUnique.mockResolvedValue({ role: "USER" });
 
