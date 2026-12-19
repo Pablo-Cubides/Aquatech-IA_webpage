@@ -39,6 +39,33 @@ function run(label, cmd, { optional = false } = {}) {
   }
 }
 
+
+// Aviso (no bloquea): ejecuta el comando y, si falla, muestra su salida. El presupuesto de JS inicial es BLOQUEANTE en CI
+// (OPS-003); aqui solo avisa para que la regresion se vea antes del push y no en el PR.
+function runWarn(label, cmd) {
+  process.stdout.write(`  ${label}... `);
+  try {
+    execSync(cmd, { cwd: ROOT, stdio: "pipe" });
+    console.log(`\x1b[32m✓\x1b[0m`);
+    results.push({ label, status: "pass" });
+  } catch (e) {
+    console.log(`\x1b[33m⚠ (aviso — en CI esto bloquea)\x1b[0m`);
+    const out = `${e.stdout?.toString() ?? ""}${e.stderr?.toString() ?? ""}`.trim().split("\n").slice(-12).join("\n");
+    if (out) console.log(`\x1b[33m${out.replace(/^/gm, "    ")}\x1b[0m`);
+    results.push({ label, status: "warn" });
+  }
+}
+
+/** ¿Hay cambios en apps/web respecto de origin/main? Si no se puede saber, se asume que si. */
+function webChanged() {
+  try {
+    const files = execSync("git diff --name-only origin/main...HEAD", { cwd: ROOT, stdio: "pipe" }).toString();
+    return files.split("\n").some((f) => f.startsWith("apps/web/") || f.startsWith(".specify/bundle-budget.json"));
+  } catch {
+    return true;
+  }
+}
+
 // ─── Preflight ────────────────────────────────────────────────────────────────
 console.log(`\n\x1b[36m🚀 Release Preflight — AquatechIA\x1b[0m`);
 console.log(
@@ -51,6 +78,10 @@ run("ESLint lint", "pnpm lint");
 run("Web tests", "pnpm --filter @ia-next/web run test");
 run("API tests", "pnpm --filter @ia-next/api run test");
 run("Web smoke build", "pnpm run build --filter @ia-next/web");
+if (webChanged()) {
+  // Usa el build de arriba: levanta `next start`, mide el JS inicial por pagina (base + 8 KB, techo 250 KB).
+  runWarn("Bundle budget (aviso)", "node .specify/scripts/bundle-size.mjs --serve");
+}
 
 console.log(`\n\x1b[1mContent & Assets\x1b[0m`);
 run("Content lint (articles)", "node .specify/scripts/lint-content.mjs");
