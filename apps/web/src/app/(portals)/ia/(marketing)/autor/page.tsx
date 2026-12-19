@@ -506,49 +506,47 @@ export default function IAAutorPage() {
           </div>
         </section>
 
-        {/* PERFIL PROFESIONAL: qué resuelve, muestras de trabajo ya publicadas en esta página y contacto.
-            TEXTO PROVISIONAL: reutiliza frases que esta página ya publica; Redacción lo reemplaza y Rigor revisa cada afirmación. */}
+        {/* PERFIL PROFESIONAL (RED-012, AUD-006): para quien llegó con «qué es un modelo de lenguaje» o jugó con el simulador.
+            Solo lo ya publicado en el sitio; la oferta de servicios va con prudencia hasta que Andrés confirme (capacitación, a medida). */}
         <AutorPerfilProfesional
           portal="ia"
-          titulo="Cómo puedo ayudar a tu equipo"
-          tituloProblemas="Problemas que resuelvo"
+          titulo="Cómo puedo ayudar"
+          tituloProblemas="Si llegaste con una de estas preguntas"
           problemas={[
             {
-              titulo: "Del caso de uso al prototipo con IA",
-              detalle: "APIs en FastAPI, interfaces en Next.js y despliegue en Vercel.",
+              titulo: "Qué es un modelo de lenguaje y cómo funciona",
+              detalle: "Un simulador de siete etapas, de texto a texto, y una guía que lo explica.",
             },
             {
-              titulo: "Procesos más eficientes con datos",
-              detalle: "Estadística y aprendizaje automático para mejorar procesos y automatizar flujos.",
+              titulo: "Cómo cambian las respuestas con la temperatura, el top-k y el top-p",
+              detalle: "Un simulador de decodificación con controles para probarlo tú.",
             },
             {
-              titulo: "Productos de IA bien arquitecturados",
-              detalle: "Pipelines con RAG, agentes y modelos generativos, con observabilidad y buenas prácticas.",
+              titulo: "Pasar de un caso de uso a un prototipo con IA",
+              detalle: "Una guía de implementación y experiencia con APIs en FastAPI, interfaces en Next.js, RAG y agentes.",
             },
             {
-              titulo: "Trabajo técnico coordinado",
-              detalle: "Coordinación de equipos, alcance, planificación y comunicación.",
+              titulo: "Automatizar flujos con agentes de IA",
+              detalle: "Cubides_bots, mi proyecto, es un ejemplo: agentes con memoria propia que corren en un equipo local.",
             },
           ]}
-          tituloMuestras="Trabajo que puedes ver"
+          tituloMuestras="Trabajo que puedes abrir"
           muestras={[
+            {
+              titulo: "Cómo funcionan los LLM: simulador",
+              detalle: "Siete etapas interactivas, de la entrada de texto a la respuesta.",
+              href: "/ia/herramientas/como-funcionan-llm",
+            },
+            {
+              titulo: "Qué es un modelo de lenguaje (LLM) y cómo funciona: guía",
+              detalle: "La guía que acompaña al simulador.",
+              href: "/ia/blog/que-es-un-modelo-de-lenguaje",
+            },
             {
               titulo: "Cubides_bots: sistema multi-agente local",
               detalle:
-                "Tres agentes (docencia, desarrollo personal y negocio), cada uno con su memoria y sus secretos, en contenedores Docker.",
+                "Tres agentes (docencia, desarrollo personal y negocio), cada uno con su memoria y sus secretos, en contenedores Docker con privilegios reducidos.",
               href: "#proyectos",
-            },
-            {
-              titulo: "Aquatech-IA: Portal Ambiental",
-              detalle:
-                "Ecosistema monorepo (Turborepo) con ingesta de macrodatos OpenAQ/GBIF y soporte para Model Context Protocol.",
-              href: "/ambiental",
-            },
-            {
-              titulo: "Seguridad en IA: Protegiendo el Diálogo",
-              detalle:
-                "Cómo los modelos modernos detectan y filtran contenido: RLHF, Red Teaming y escudos de moderación activa.",
-              href: "/ia/herramientas/filtrado-ia",
             },
           ]}
           contacto={{ etiqueta: "Contactar", href: CONTACTO_MAILTO }}
@@ -556,7 +554,7 @@ export default function IAAutorPage() {
             { etiqueta: "LinkedIn", href: LINKEDIN_AUTOR, externo: true },
             { etiqueta: "Descargar CV", href: "/cv/pablo-cubides-ia.pdf", descarga: true },
           ]}
-          nota="Consultoría técnica en IA, desde la exploración y el diseño hasta la implementación y la capacitación de equipos."
+          nota="Si tienes un caso concreto, escríbeme y vemos si puedo ayudarte."
         />
 
         {/* SOBRE EL AUTOR */}

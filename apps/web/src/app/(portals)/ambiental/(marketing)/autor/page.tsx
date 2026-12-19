@@ -384,49 +384,46 @@ export default function AmbientalAutorPage() {
           </div>
         </section>
 
-        {/* PERFIL PROFESIONAL: qué resuelve, muestras de trabajo ya publicadas en esta página y contacto.
-            TEXTO PROVISIONAL: reutiliza frases que esta página ya publica; Redacción lo reemplaza y Rigor revisa cada afirmación. */}
+        {/* PERFIL PROFESIONAL (RED-012, AUD-006): para quien llegó por matrices, IRCA o normativa.
+            Solo lo ya publicado en el sitio; la oferta de servicios va con prudencia hasta que Andrés confirme (ponencias, talleres). */}
         <AutorPerfilProfesional
           portal="ambiental"
           titulo="Cómo puedo ayudar"
-          tituloProblemas="Problemas que resuelvo"
+          tituloProblemas="Si llegaste con una de estas preguntas"
           problemas={[
             {
-              titulo: "Tratar y reutilizar agua",
-              detalle: "Diseño, operación y mejora de PTAP/PTAR y soluciones de reúso.",
+              titulo: "Evaluar el impacto ambiental de un proyecto",
+              detalle: "Las matrices de Leopold y Conesa, explicadas paso a paso, con un generador de matrices en el portal.",
             },
             {
-              titulo: "Asegurar la calidad del agua y de los datos",
-              detalle: "Trazabilidad, QA/QC, validación y reporte técnico bajo ISO/IEC 17025.",
+              titulo: "Calcular el IRCA y otros índices de calidad del agua",
+              detalle: "Una calculadora gratuita del IRCA, el WQI y el DWQI, con el método y sus límites explicados.",
             },
             {
-              titulo: "Evaluar qué tecnología funciona",
-              detalle: "Evaluación tecnológica y de desempeño de procesos de tratamiento.",
+              titulo: "Encontrar la norma ambiental que aplica",
+              detalle: "Un navegador de normas por país y dominio, con enlace a la publicación oficial.",
             },
             {
-              titulo: "Decidir con información de varias fuentes",
-              detalle: "Gestión integral del agua con análisis estadístico y datos multi-fuente para decisiones robustas.",
+              titulo: "Tratamiento de agua y calidad del dato",
+              detalle: "Diseño, operación y mejora de PTAP/PTAR, reúso del agua y aseguramiento de calidad bajo ISO/IEC 17025.",
             },
           ]}
-          tituloMuestras="Trabajo que puedes ver"
+          tituloMuestras="Trabajo que puedes abrir"
           muestras={[
             {
-              titulo: "Proyecto MEGIA: Gestión Integral del Agua",
-              detalle:
-                "Evaluación de tecnologías híbridas (electrocoagulación + MBR + ósmosis) para el reúso de aguas de producción en el sector agrícola.",
+              titulo: "Calculadora de índices de calidad del agua",
+              detalle: "IRCA, WQI y DWQI desde un archivo CSV, TXT o Excel, con la fórmula y la norma de cada cálculo.",
+              href: "/ambiental/herramientas/indice-calidad-agua",
+            },
+            {
+              titulo: "Matrices de impacto ambiental",
+              detalle: "Generador de matrices con las metodologías de Leopold, Conesa y Battelle-Columbus.",
+              href: "/ambiental/herramientas/generador-matrices",
+            },
+            {
+              titulo: "Proyecto MEGIA: gestión integral del agua",
+              detalle: "Lo que ya se puede contar de un proyecto sobre reúso de agua en el sector agrícola.",
               href: "/ambiental/blog/paradoja-agua-valle-medio-magdalena-proyecto-megia",
-            },
-            {
-              titulo: "Tratamiento avanzado de aguas de riego",
-              detalle:
-                "Contaminantes emergentes y fármacos mediante procesos de oxidación avanzada para asegurar la inocuidad en la Sabana de Bogotá.",
-              href: "/ambiental/blog/desafios-mecanismos-tratamiento-aguas-riego",
-            },
-            {
-              titulo: "Bioadsorbentes: borra de café",
-              detalle:
-                "Investigación aplicada en economía circular para remover metales pesados (cromo VI) y nitratos con residuos del café.",
-              href: "/ambiental/blog/superpoder-borra-cafe-limpiar-agua",
             },
           ]}
           contacto={{ etiqueta: "Contactar", href: CONTACTO_MAILTO }}
@@ -434,7 +431,7 @@ export default function AmbientalAutorPage() {
             { etiqueta: "LinkedIn", href: LINKEDIN_AUTOR, externo: true },
             { etiqueta: "Descargar CV", href: "/cv/pablo-cubides-ambiental.pdf", descarga: true },
           ]}
-          nota="Consultoría en gestión hídrica, ponencias y talleres técnicos sobre agua, calidad y optimización de procesos."
+          nota="Si tienes un caso concreto de agua, calidad o impacto ambiental, escríbeme y vemos si puedo ayudarte."
         />
 
         {/* Resumen ejecutivo */}
