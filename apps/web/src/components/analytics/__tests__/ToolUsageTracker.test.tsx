@@ -95,8 +95,69 @@ describe("ToolUsageTracker", () => {
 
     const errors = events().filter((e) => e.name === "tool_error");
     expect(errors).toHaveLength(3);
-    expect(errors[0].data).toEqual({ kind: "window_error", name: "TypeError" });
+    expect(errors[0].data).toEqual({ kind: "window_error", err: "TypeError" });
     expect(JSON.stringify(errors)).not.toContain("secreto");
+  });
+
+  describe("resultado y error mostrados (ING-C3)", () => {
+    const mark = (attr: string, value = "") => {
+      const el = document.createElement("div");
+      el.setAttribute(attr, value);
+      el.textContent = "contenido privado del usuario";
+      document.body.appendChild(el);
+      return el;
+    };
+    const results = () => events().filter((e) => e.name === "tool_result");
+
+    it("cuenta un resultado cuando aparece un contenedor marcado, sin leer su contenido", async () => {
+      render(<ToolUsageTracker />);
+      mark("data-tool-result", "irca");
+      await Promise.resolve();
+      expect(results()).toEqual([{ tool: "analisis-correlaciones", name: "tool_result", data: { result: "irca" } }]);
+      expect(JSON.stringify(sendMock.mock.calls)).not.toContain("privado");
+    });
+
+    it("un resultado ya presente al montar también se cuenta, una sola vez", () => {
+      mark("data-tool-result", "papers");
+      render(<ToolUsageTracker />);
+      expect(results()).toHaveLength(1);
+    });
+
+    it("el mismo contenedor no se cuenta dos veces, pero sí si cambia su marca", async () => {
+      render(<ToolUsageTracker />);
+      const el = mark("data-tool-result", "a");
+      await Promise.resolve();
+      el.setAttribute("data-tool-result", "a");
+      el.appendChild(document.createElement("span"));
+      await Promise.resolve();
+      expect(results()).toHaveLength(1);
+      el.setAttribute("data-tool-result", "b");
+      await Promise.resolve();
+      expect(results()).toHaveLength(2);
+    });
+
+    it("una marca que no es una etiqueta corta segura se cuenta sin etiqueta", async () => {
+      render(<ToolUsageTracker />);
+      mark("data-tool-result", "texto con espacios y datos");
+      await Promise.resolve();
+      expect(results()[0].data).toBeUndefined();
+    });
+
+    it("cuenta un error mostrado como tool_error (kind shown) y respeta el tope por visita", async () => {
+      render(<ToolUsageTracker />);
+      for (let i = 0; i < 5; i++) mark("data-tool-error", "aire");
+      await Promise.resolve();
+      const errs = events().filter((e) => e.name === "tool_error");
+      expect(errs).toHaveLength(3);
+      expect(errs[0].data).toEqual({ kind: "shown", label: "aire" });
+    });
+
+    it("limita los resultados por visita", async () => {
+      render(<ToolUsageTracker />);
+      for (let i = 0; i < 30; i++) mark("data-tool-result", "x");
+      await Promise.resolve();
+      expect(results()).toHaveLength(20);
+    });
   });
 
   it("al desmontar deja de escuchar", () => {

@@ -530,7 +530,7 @@ export default function Builder({
               completada con todos los cálculos y análisis.
             </p>
 
-            <div className="border rounded-lg p-1">
+            <div className="border rounded-lg p-1" data-tool-result={matriz}>
               {matriz === "leopold" && <LeopoldMatrix impactos={impactos} />}
               {matriz === "conesa" && <ConesaForm impactos={impactos} />}
               {matriz === "battelle" && <BattelleTable impactos={impactos} />}

@@ -836,7 +836,7 @@ export default function Home() {
             {/* Panel principal de visualización */}
             <div className="lg:col-span-2 space-y-6">
               {/* Card de texto generado */}
-              <div className="glass-strong rounded-2xl p-8 relative overflow-hidden gradient-border">
+              <div className="glass-strong rounded-2xl p-8 relative overflow-hidden gradient-border" data-tool-result="playground">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-cyber opacity-10 blur-3xl rounded-full" />
 
                 <div className="relative z-10">

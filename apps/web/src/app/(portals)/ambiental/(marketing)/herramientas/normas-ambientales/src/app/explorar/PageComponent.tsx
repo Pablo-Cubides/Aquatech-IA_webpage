@@ -393,7 +393,7 @@ function ExplorarContent() {
               <CardContent className="p-6">
                 <div className="flex items-center gap-3">
                   <AlertTriangle className="w-5 h-5 text-red-600" />
-                  <p id="normaglobal-error" role="alert" className="text-red-800">{error}</p>
+                  <p id="normaglobal-error" role="alert" data-tool-error="normas" className="text-red-800">{error}</p>
                 </div>
               </CardContent>
             </Card>
@@ -403,7 +403,7 @@ function ExplorarContent() {
           {data && countryInfo && !loading && (
             <>
               {/* Country Info Header - Modern Design */}
-              <div className="p-6 mb-8 text-white shadow-lg rounded-xl bg-gradient-to-r from-blue-600 to-blue-700">
+              <div className="p-6 mb-8 text-white shadow-lg rounded-xl bg-gradient-to-r from-blue-600 to-blue-700" data-tool-result="normas">
                 <div className="flex items-center justify-between gap-6">
                   <div className="flex items-center flex-1 gap-4">
                     <div className="text-5xl">{countryInfo.flag}</div>

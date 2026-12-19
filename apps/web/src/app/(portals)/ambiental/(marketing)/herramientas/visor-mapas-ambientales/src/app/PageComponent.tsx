@@ -1192,7 +1192,14 @@ interface WQPResultItem {
           )}
 
           {/* Map container */}
-          <div className="relative flex-1">
+          <div
+            className="relative flex-1"
+            data-tool-result={
+              [currentData, openAQData, eonetData, gbifData, wqpData, usgsData, firmsData].some((layer) => layer.length > 0)
+                ? "mapa"
+                : undefined
+            }
+          >
             <MapComponent
               data={[
                 ...currentData,

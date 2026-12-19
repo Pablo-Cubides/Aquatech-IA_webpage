@@ -44,7 +44,7 @@ export function createToolAnalytics(tool: string) {
     void _context;
     void _userId;
     reportClientError(error, { tool });
-    sendToolEvent(tool, TOOL_EVENTS.ERROR, { kind: "handled", name: error.name });
+    sendToolEvent(tool, TOOL_EVENTS.ERROR, { kind: "handled", err: error.name });
   };
 
   return { logEvent, trackPageView, trackToolEvent, trackError };

@@ -333,7 +333,7 @@ export default function Home() {
       </header>
 
       {error && (
-        <div className="bg-[#FF3366]/20 border border-[#FF3366] text-[#FF3366] px-4 py-3 rounded-lg mb-6 max-w-2xl mx-auto w-full">
+        <div data-tool-error="difusion" className="bg-[#FF3366]/20 border border-[#FF3366] text-[#FF3366] px-4 py-3 rounded-lg mb-6 max-w-2xl mx-auto w-full">
           <b>Error:</b> {error}
         </div>
       )}
@@ -451,6 +451,7 @@ export default function Home() {
             {noiseImage ? (
               <img
                 src={noiseImage}
+                data-tool-result="difusion"
                 alt="Ruido Inicial"
                 className="object-contain w-full h-full"
               />
