@@ -14,33 +14,33 @@ import { SITE_URL } from "@/lib/site-config";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Portal IA: inteligencia artificial y ambiente",
+  title: "Portal IA: entiende y aplica la IA",
   description:
-    "Explora modelos generativos, visualizaciones y herramientas prácticas de inteligencia artificial aplicadas al agua y medio ambiente.",
+    "Herramientas interactivas, guías y artículos en español para entender los modelos de lenguaje y la IA generativa, y aplicarlos con criterio.",
   keywords: [
     "inteligencia artificial",
-    "agua",
-    "medio ambiente",
-    "modelos generativos",
-    "visualizaciones",
-    "herramientas IA",
+    "modelos de lenguaje",
+    "LLM",
+    "IA generativa",
+    "herramientas de IA",
+    "aprender IA",
   ],
   alternates: {
     canonical: `${SITE_URL}/ia`,
   },
   openGraph: {
     images: [{ url: "https://aquatechia.com/images/og-image-ia.jpg", width: 1200, height: 630 }],
-    title: "Portal IA - Inteligencia Artificial aplicada al agua y al ambiente",
+    title: "Portal IA - Entiende y aplica la inteligencia artificial",
     description:
-      "Explora modelos generativos, visualizaciones y herramientas prácticas de inteligencia artificial aplicadas al agua y medio ambiente.",
+      "Herramientas interactivas, guías y artículos en español para entender los modelos de lenguaje y la IA generativa, y aplicarlos con criterio.",
     type: "website",
     url: `${SITE_URL}/ia`,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Portal IA - Inteligencia Artificial aplicada al agua y al ambiente",
+    title: "Portal IA - Entiende y aplica la inteligencia artificial",
     description:
-      "Explora modelos generativos, visualizaciones y herramientas prácticas de inteligencia artificial aplicadas al agua y medio ambiente.",
+      "Herramientas interactivas, guías y artículos en español para entender los modelos de lenguaje y la IA generativa, y aplicarlos con criterio.",
   },
 };
 
@@ -55,7 +55,7 @@ export default async function IAPage() {
     "@type": "WebSite",
     name: "IA Portal - AquatechIA",
     url: "https://aquatechia.com/ia",
-    description: "Explora modelos generativos, visualizaciones y herramientas prácticas de inteligencia artificial aplicadas al agua y medio ambiente.",
+    description: "Herramientas interactivas, guías y artículos en español para entender los modelos de lenguaje y la IA generativa, y aplicarlos con criterio.",
     publisher: {
       "@type": "Organization",
       name: "AquatechIA"
@@ -94,13 +94,13 @@ export default async function IAPage() {
               className="text-5xl md:text-7xl font-bold text-white animate-in fade-in slide-in-from-top-6 duration-700 delay-150"
               style={{ fontFamily: "var(--font-space), 'Space Grotesk', sans-serif" }}
             >
-              Inteligencia Artificial aplicada al agua y al ambiente
+              Entiende y aplica la inteligencia artificial
             </h1>
             <p
               className="mt-6 text-lg md:text-xl text-[#E0E0E0] animate-in fade-in slide-in-from-top-8 duration-700 delay-300"
               data-geo-summary="true"
             >
-              Plataforma especializada en modelos generativos, visualizaciones interactivas y herramientas de deep learning diseñadas para optimizar la gestión hídrica, predecir variables críticas y acelerar la sostenibilidad ambiental.
+              Herramientas interactivas para ver por dentro un modelo de lenguaje, experimentar con sus parámetros y explorar modelos y papers, con guías y artículos para evaluar y aplicar la IA. Gratuitas y en español, directamente en el navegador.
             </p>
 
             <div className="mt-12 flex flex-wrap justify-center gap-4 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-500">
@@ -126,11 +126,11 @@ export default async function IAPage() {
               Nosotros
             </h2>
             <p className="mt-4 text-lg text-[#CCCCCC]">
-              Aquatech IA se dedica a aprovechar la inteligencia artificial para
-              abordar desafíos ambientales críticos. Nuestra misión es
-              proporcionar soluciones innovadoras para la gestión del agua y el
-              medio ambiente, fomentando un futuro sostenible a través de la
-              tecnología.
+              Aquatech IA reúne herramientas interactivas, guías y artículos
+              para entender cómo funciona la inteligencia artificial y usarla
+              con criterio. Cada pieza cita sus fuentes y explica su método. La
+              mirada ambiental vive en el Portal Ambiental, que es
+              independiente.
             </p>
             <Link href="/ia/nosotros" aria-label="Conocer más sobre nosotros" className="mt-8 inline-block rounded-lg border border-cyan-400 px-6 py-2 font-medium text-cyan-400 transition-all duration-300 ease-out hover:bg-cyan-400 hover:text-black hover:-translate-y-1">
               Conoce más sobre nosotros
@@ -139,7 +139,7 @@ export default async function IAPage() {
 
           <div className="flex justify-center">
             <img
-              alt="Innovación en IA Ambiental"
+              alt="Ilustración de inteligencia artificial"
               className="h-auto w-full max-w-md rounded-2xl object-cover shadow-lg transition-transform duration-300 hover:scale-105"
               src={optimizedImageUrl("https://res.cloudinary.com/lv3hwy1f/image/upload/v1793669955/articulos/aquatech-ia/home-nosotros-ia.jpg", 900)}
               loading="lazy"

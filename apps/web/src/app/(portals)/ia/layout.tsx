@@ -6,23 +6,21 @@ import { SITE_URL, DEFAULT_LOCALE, TWITTER_HANDLE } from "@/lib/site-config";
 export const metadata: Metadata = {
   title: "Portal de Inteligencia Artificial | Modelos, Herramientas y Blog",
   description:
-    "Explora modelos generativos, visualizaciones y herramientas prácticas de inteligencia artificial aplicadas al agua y ambiente. Herramientas, blog y recursos especializados para profesionales.",
+    "Herramientas interactivas, guías y artículos en español para entender los modelos de lenguaje y la IA generativa, y aplicarlos con criterio.",
   keywords: [
     "inteligencia artificial",
     "IA",
-    "agua",
-    "ambiente",
     "machine learning",
     "modelos generativos",
     "LLM",
-    "sostenibilidad",
-    "tecnología ambiental",
+    "modelos de lenguaje",
+    "herramientas de IA",
     "IA educativa",
   ],
   openGraph: {
     title: "Portal IA | Inteligencia Artificial | AquatechIA",
     description:
-      "Modelos generativos e inteligencia artificial para la vida diaria y la sostenibilidad",
+      "Entiende cómo funciona la inteligencia artificial con herramientas interactivas y guías en español",
     type: "website",
     locale: DEFAULT_LOCALE,
     url: `${SITE_URL}/ia`,
@@ -39,7 +37,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Portal IA | AquatechIA",
-    description: "Inteligencia Artificial aplicada al agua y ambiente",
+    description: "Entiende y aplica la inteligencia artificial",
     images: [`${SITE_URL}/images/og-image-ia.jpg`],
     creator: TWITTER_HANDLE,
   },

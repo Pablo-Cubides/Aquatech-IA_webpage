@@ -7,7 +7,7 @@ import { getPublishedArticleCount } from "@/lib/articles-for-indexing";
 export const metadata: Metadata = {
   title: "Nosotros — Aquatech IA",
   description:
-    "Conoce la misión, visión y valores de Aquatech IA: IA responsable aplicada al agua y al ambiente, con herramientas públicas, rigor científico y foco en impacto.",
+    "Misión, visión y valores del Portal IA de AquatechIA: herramientas públicas para entender y aplicar la inteligencia artificial, con fuentes citadas.",
 };
 
 // El contador de artículos viene de la base de datos: se regenera cada hora.
@@ -62,8 +62,8 @@ export default async function NosotrosPage() {
               Sobre Aquatech IA
             </h1>
             <p className="mx-auto mt-4 max-w-lg text-lg text-[#CCCCCC] lg:mx-0">
-              Unimos modelos generativos y ciencia ambiental para tomar mejores
-              decisiones sobre el agua y el territorio.
+              Herramientas interactivas, guías y artículos para entender y
+              aplicar la inteligencia artificial.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4 lg:justify-start">
               <Link
@@ -86,7 +86,7 @@ export default async function NosotrosPage() {
             <div className="relative overflow-hidden rounded-lg shadow-2xl">
               <img
                 src="/images/portal-ia/ia-nosotros-hero.webp"
-                alt="Tecnología e IA aplicada al agua y ambiente"
+                alt="Ilustración de tecnología e inteligencia artificial"
                 className="w-full h-auto transition-transform duration-300 hover:scale-105"
               />
             </div>
@@ -122,14 +122,15 @@ export default async function NosotrosPage() {
               Misión
             </h2>
             <p className="mt-3 text-lg text-[#CCCCCC]">
-              Acelerar soluciones ambientales con IA abierta, validada y
-              responsable, convirtiendo datos complejos en decisiones operables
-              para instituciones, empresas y ciudadanía.
+              Ayudar a entender y aplicar la inteligencia artificial con
+              herramientas abiertas, explicaciones claras y fuentes citadas,
+              para estudiantes, docentes y equipos que evalúan qué puede hacer
+              un modelo.
             </p>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-[#CCCCCC]">
               <li>
                 <span className="font-medium text-[#F3F6FF]">
-                  Democratizar la IA ambiental:
+                  Democratizar la comprensión de la IA:
                 </span>{" "}
                 herramientas públicas, documentación clara y ejemplos
                 reproducibles.
@@ -143,10 +144,10 @@ export default async function NosotrosPage() {
               </li>
               <li>
                 <span className="font-medium text-[#F3F6FF]">
-                  Impacto medible:
+                  Método a la vista:
                 </span>{" "}
-                indicadores ambientales y de desempeño (calidad de agua,
-                cobertura, tiempos de respuesta, ahorro).
+                cada herramienta y cada cifra explican de dónde salen y qué no
+                cubren.
               </li>
               <li>
                 <span className="font-medium text-[#F3F6FF]">
@@ -190,9 +191,9 @@ export default async function NosotrosPage() {
               Visión
             </h2>
             <p className="mt-3 text-lg text-[#CCCCCC]">
-              Ser la plataforma de referencia en IA ambiental de habla hispana:
-              ética por diseño, modular, interoperable y con ecosistema de
-              aliados que lleve soluciones del laboratorio al territorio.
+              Ser un recurso confiable en español para entender y evaluar la
+              inteligencia artificial: explicaciones rigurosas, herramientas que
+              se pueden probar y fuentes que se pueden verificar.
             </p>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-[#CCCCCC]">
               <li>
@@ -251,7 +252,7 @@ export default async function NosotrosPage() {
                 "Rigor científico",
                 "Fuentes citadas, método publicado y reproducibilidad.",
               ],
-              ["Impacto", "Métricas claras ambientales y sociales."],
+              ["Impacto", "Método claro y cifras con fuente."],
               ["Ética de IA", "Filtros responsables y revisión humana."],
               ["Colaboración", "Trabajo en red y co-creación abierta."],
               ["Sostenibilidad", "Soluciones duraderas y eficientes."],
@@ -350,7 +351,7 @@ export default async function NosotrosPage() {
             className="mx-auto max-w-3xl text-3xl font-bold md:text-4xl"
             style={{ fontFamily: "var(--font-space), 'Space Grotesk', sans-serif" }}
           >
-            ¿Listo para explorar el futuro del agua y el medio ambiente?
+            ¿Listo para entender cómo funciona la IA?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-[#CCCCCC]">
             Sumérgete en nuestras herramientas, explora el blog o colabora con
@@ -378,8 +379,8 @@ export default async function NosotrosPage() {
 
 const faqItems = [
   {
-    q: "¿Cómo integran IA y ambiente?",
-    a: "Combinamos datos satelitales, sensores locales y modelos climáticos con algoritmos de IA para predecir, analizar y priorizar acciones frente a desafíos hídricos y ambientales.",
+    q: "¿De qué trata el Portal IA?",
+    a: "Es un conjunto de herramientas interactivas, guías y artículos para entender cómo funcionan los modelos de lenguaje y la IA generativa, y aplicarlos con criterio. Las herramientas ambientales están en el Portal Ambiental, que es independiente.",
   },
   {
     q: "¿Las herramientas son públicas?",
