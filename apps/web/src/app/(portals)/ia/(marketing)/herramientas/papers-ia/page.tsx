@@ -277,7 +277,7 @@ export default function PapersIAPage() {
             <span className="ml-3 text-gray-400">Cargando papers...</span>
           </div>
         ) : error ? (
-          <div className="text-center py-20" role="alert">
+          <div className="text-center py-20" role="alert" data-tool-error="papers">
             <p className="text-red-400 mb-4">{error}</p>
             <button
               onClick={fetchPapers}
@@ -293,7 +293,7 @@ export default function PapersIAPage() {
           </div>
         ) : (
           <>
-            <div className="grid gap-4 md:grid-cols-2" role="list" aria-label="Lista de papers">
+            <div className="grid gap-4 md:grid-cols-2" role="list" aria-label="Lista de papers" data-tool-result="papers">
               {papers.map((paper, index) => (
                 <article
                   key={paper.id}

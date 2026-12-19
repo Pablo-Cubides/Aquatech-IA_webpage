@@ -388,7 +388,7 @@ export default function IndiceCalidadAirePage() {
 
         {/* Error Message */}
         {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3" data-tool-error="aire">
             <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
             <div className="text-red-700">{error}</div>
           </div>
@@ -418,7 +418,7 @@ export default function IndiceCalidadAirePage() {
 
         {/* Results */}
         {results.length > 0 && (
-          <section className="space-y-6">
+          <section className="space-y-6" data-tool-result="aire">
             <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
               <Calculator className="w-5 h-5 text-sky-600" />
               Resultados

@@ -15,6 +15,7 @@ Para cada herramienta y cada mes, el sistema responde:
 | ¿Cuántas **visitas**? | `tool_view` |
 | ¿Cuántas **personas distintas**? | `vid` distintos en `tool_view` |
 | ¿Cuántas **interacciones reales** (no solo cargar la página)? | visitas (`sid`) con al menos un `tool_interaction`, `tool_action`, `file_upload` o `tool_export` |
+| ¿Cuántos **resultados** se generan? | `tool_result`, por herramienta |
 | ¿Cuántos **errores**? | `tool_error`, por nombre de error |
 | ¿Cuántos **repiten**? | `vid` con visitas en 2 o más días distintos |
 | ¿De qué **país** son? | `country` (lo pone el servidor) |
@@ -54,7 +55,14 @@ la ruta responde 503. El resultado queda en los registros de la función
 | `tool_action` | acción con nombre propio de la herramienta (generar token, elegir caso…) | `action` + parámetros numéricos/booleanos/cortos que la herramienta pase | `logEvent` / `trackToolEvent` de cada herramienta |
 | `file_upload` | se elige un archivo en un campo de subida | `ext` (`csv`, `xlsx`…), `size` (`<100KB`, `100KB-1MB`, `1-10MB`, `>10MB`), `files` | `ToolUsageTracker` (automático) |
 | `tool_export` | clic en un botón/enlace de exportar o descargar | `format` si se reconoce (`csv`, `pdf`, `png`…) | `ToolUsageTracker` (automático, por el texto del botón o el atributo `download`) |
-| `tool_error` | error no controlado (`window_error`, `unhandled_rejection`) o capturado (`handled`) | `kind`, `name` (solo el **nombre** del error: `TypeError`…; nunca el mensaje) | `ToolUsageTracker` y `trackError` |
+| `tool_result` | la herramienta **mostró un resultado**: aparece (o cambia su marca) un contenedor con `data-tool-result` (ING-C3). Máx. 20 por visita | `result` (etiqueta fija opcional, p. ej. `aire`, `papers`) | `ToolUsageTracker` (automático, por la marca) |
+| `tool_error` | error no controlado (`window_error`, `unhandled_rejection`), capturado (`handled`) o **mostrado** al usuario (`shown`: contenedor con `data-tool-error`). Máx. 3 por visita | `kind`, `err` (solo el **nombre** del error: `TypeError`…; nunca el mensaje) o `label` (etiqueta fija de la herramienta) | `ToolUsageTracker` y `trackError` |
+
+### Cómo marca una herramienta su resultado y sus errores (ING-C3)
+
+Basta con un atributo en el contenedor que se pinta **solo cuando hay resultado** (o error): `data-tool-result="etiqueta"` / `data-tool-error="etiqueta"`. La etiqueta es opcional, fija y corta (`[A-Za-z0-9_-]{1,32}`); **nunca** texto del usuario. El rastreador cuenta la aparición del contenedor sin leer su contenido. Las 12 herramientas lo llevan; una prueba (`result-markers.test.ts`) lo exige.
+
+Nota: la clave `name` que documentaba este campo nunca llegaba a la base (el filtro de privacidad descarta claves con «name»); el nombre del error viaja ahora como `err`.
 
 ### Campos comunes (en todos los eventos)
 

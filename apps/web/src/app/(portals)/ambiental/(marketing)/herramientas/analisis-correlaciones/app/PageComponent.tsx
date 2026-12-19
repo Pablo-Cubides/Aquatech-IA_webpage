@@ -836,7 +836,9 @@ export default function HomePage() {
                 </span>
               </div>
             </div>
-            <ResultsSection result={result} />
+            <div className="contents" data-tool-result="correlaciones">
+              <ResultsSection result={result} />
+            </div>
           </>
         ) : (
           <>

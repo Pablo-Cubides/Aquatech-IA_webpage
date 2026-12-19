@@ -171,7 +171,7 @@ export default function ModelosTendenciaPage() {
             <p className="text-[#CCCCCC]">Cargando modelos de Hugging Face...</p>
           </div>
         ) : error ? (
-          <div className="flex flex-col items-center justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-20" data-tool-error="modelos">
             <div className="text-6xl mb-4">⚠️</div>
             <p className="text-red-400 mb-4">{error}</p>
             <button
@@ -198,7 +198,7 @@ export default function ModelosTendenciaPage() {
             </div>
 
             {/* Models Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" data-tool-result="modelos">
               {models.map((model, index) => (
                 <ModelCard key={model.id} model={model} rank={index + 1} />
               ))}

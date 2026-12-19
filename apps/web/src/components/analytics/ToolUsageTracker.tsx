@@ -7,6 +7,16 @@ import { sendToolEvent } from "@/lib/analytics/track";
 
 const INTERACTION_INTERVAL_MS = 60_000;
 const MAX_ERRORS_PER_VIEW = 3;
+const MAX_RESULTS_PER_VIEW = 20;
+const RESULT_ATTR = "data-tool-result";
+const ERROR_ATTR = "data-tool-error";
+const LABEL = /^[A-Za-z0-9_-]{1,32}$/;
+
+/** Etiqueta corta y fija del marcador (p. ej. data-tool-result="irca"); nunca texto del usuario. */
+function markerLabel(el: Element, attr: string): string | undefined {
+  const value = el.getAttribute(attr) ?? "";
+  return LABEL.test(value) && value !== "true" ? value : undefined;
+}
 const EXPORT_WORDS =
   /exportar|descargar|export|download|guardar|\.(csv|pdf|png|xlsx|json|gif|jpe?g|svg|txt)\b/i;
 const FORMAT = /\b(csv|pdf|png|xlsx|excel|json|gif|jpe?g|svg|txt)\b/i;
@@ -21,7 +31,7 @@ function sizeBucket(bytes: number): string {
 /**
  * Mide el uso de las 12 herramientas públicas sin tocar cada una: visita al montar
  * y, mientras la página sigue abierta, interacciones, subidas de archivo,
- * exportaciones y errores. Solo registra METADATOS (extensión, tamaño en rangos,
+ * exportaciones, resultados mostrados y errores. Solo registra METADATOS (extensión, tamaño en rangos,
  * nombre del error): nunca el contenido de un campo ni de un archivo.
  */
 export function ToolUsageTracker() {
@@ -97,14 +107,55 @@ export function ToolUsageTracker() {
     const onError = (event: ErrorEvent) => {
       if (errors++ >= MAX_ERRORS_PER_VIEW) return;
       const name = event.error instanceof Error ? event.error.name : "Error";
-      sendToolEvent(tool, TOOL_EVENTS.ERROR, { kind: "window_error", name }, context);
+      sendToolEvent(tool, TOOL_EVENTS.ERROR, { kind: "window_error", err: name }, context);
     };
 
     const onRejection = (event: PromiseRejectionEvent) => {
       if (errors++ >= MAX_ERRORS_PER_VIEW) return;
       const name = event.reason instanceof Error ? event.reason.name : "UnhandledRejection";
-      sendToolEvent(tool, TOOL_EVENTS.ERROR, { kind: "unhandled_rejection", name }, context);
+      sendToolEvent(tool, TOOL_EVENTS.ERROR, { kind: "unhandled_rejection", err: name }, context);
     };
+
+    // ING-C3: «resultado generado» y «error mostrado». Las herramientas solo marcan el
+    // contenedor (data-tool-result / data-tool-error); aquí se cuenta cuando aparece o
+    // cambia la marca, sin leer su contenido.
+    const seen = new WeakMap<Element, string>();
+    let results = 0;
+    const inspect = (el: Element) => {
+      const resultLabel = el.hasAttribute(RESULT_ATTR) ? (el.getAttribute(RESULT_ATTR) ?? "") : null;
+      if (resultLabel !== null && seen.get(el) !== resultLabel) {
+        seen.set(el, resultLabel);
+        if (results++ < MAX_RESULTS_PER_VIEW) {
+          const label = markerLabel(el, RESULT_ATTR);
+          sendToolEvent(tool, TOOL_EVENTS.RESULT, label ? { result: label } : undefined, context);
+        }
+      }
+      if (el.hasAttribute(ERROR_ATTR) && !seen.has(el)) {
+        seen.set(el, "e");
+        if (errors++ < MAX_ERRORS_PER_VIEW) {
+          const label = markerLabel(el, ERROR_ATTR);
+          sendToolEvent(tool, TOOL_EVENTS.ERROR, { kind: "shown", ...(label ? { label } : {}) }, context);
+        }
+      }
+    };
+    const scan = (node: Node) => {
+      if (!(node instanceof Element)) return;
+      inspect(node);
+      node.querySelectorAll(`[${RESULT_ATTR}], [${ERROR_ATTR}]`).forEach(inspect);
+    };
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.type === "attributes") inspect(record.target as Element);
+        else record.addedNodes.forEach(scan);
+      }
+    });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: [RESULT_ATTR, ERROR_ATTR],
+    });
+    scan(document.body);
 
     document.addEventListener("click", onClick, { capture: true, passive: true });
     document.addEventListener("change", onChange, { capture: true, passive: true });
@@ -115,6 +166,7 @@ export function ToolUsageTracker() {
       document.removeEventListener("change", onChange, { capture: true });
       window.removeEventListener("error", onError);
       window.removeEventListener("unhandledrejection", onRejection);
+      observer.disconnect();
     };
   }, [pathname]);
 

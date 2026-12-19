@@ -71,7 +71,7 @@ export default function AutoregressiveStep({ onRestart, onNext }: Autoregressive
   const canGenerate = (processData.generatedTokens?.length || 0) < maxGenerations;
 
   return (
-    <div className="p-8 sm:p-12 panel">
+    <div className="p-8 sm:p-12 panel" data-tool-result="generacion">
       {/* Header */}
       <div className="text-center mb-16">
         <h2 className="step-title">Paso 5: Generación Autoregresiva</h2>

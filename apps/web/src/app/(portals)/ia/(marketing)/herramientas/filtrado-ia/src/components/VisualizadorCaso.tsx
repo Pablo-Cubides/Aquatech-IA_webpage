@@ -29,7 +29,7 @@ const VisualizadorCaso = () => {
   }
 
   return (
-    <section className={styles.content}>
+    <section className={styles.content} data-tool-result="caso">
       <h2 className={styles.title}>{caso.frase}</h2>
 
       {/* Banner de revisión si corresponde */}

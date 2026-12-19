@@ -59,7 +59,7 @@ describe("Análisis de Correlaciones - Analytics (OPS-001)", () => {
     expect(reportClientError).toHaveBeenCalledWith(error, { tool: "analisis-correlaciones" });
     expect(sendMock).toHaveBeenCalledWith("analisis-correlaciones", "tool_error", {
       kind: "handled",
-      name: "Error",
+      err: "Error",
     });
   });
 

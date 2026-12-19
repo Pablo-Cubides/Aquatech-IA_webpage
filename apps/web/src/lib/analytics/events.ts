@@ -36,6 +36,8 @@ export const TOOL_EVENTS = {
   ACTION: "tool_action",
   /** Se eligió un archivo en un campo de subida. `ext` dice si es csv, xlsx, etc. */
   FILE_UPLOAD: "file_upload",
+  /** La herramienta mostró un resultado (ING-C3): aparece un elemento marcado con `data-tool-result`. */
+  RESULT: "tool_result",
   /** Se pulsó un botón o enlace de exportar/descargar. */
   EXPORT: "tool_export",
   /** Error no controlado o capturado en la herramienta. Solo el nombre del error. */
