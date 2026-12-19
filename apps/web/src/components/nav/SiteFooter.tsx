@@ -1,19 +1,13 @@
-"use client"; // estado del formulario de newsletter
-
 import Link from "next/link";
-import { useState } from "react";
 
 export type FooterPortal = "ia" | "ambiental";
 
 // Lo unico que cambia entre el pie del portal IA y el del Ambiental: tema (clases),
-// textos y prefijo de rutas. La estructura, los enlaces y el formulario son comunes.
+// textos y prefijo de rutas. La estructura y los enlaces son comunes.
 interface FooterConfig {
   routeBase: string;
   navAria: string;
   resourcesAria: string;
-  newsletterText: string;
-  buttonAriaLabel?: string;
-  buttonLabel: "arrow" | "Enviar";
   cls: {
     footer: string;
     brand: string;
@@ -21,10 +15,6 @@ interface FooterConfig {
     socialLink: string;
     heading: string;
     navLink: string;
-    input: string;
-    button: string;
-    success: string;
-    error: string;
     copyright: string;
     copyrightText?: string;
     legalLink: string;
@@ -36,9 +26,6 @@ const FOOTER_CONFIG: Record<FooterPortal, FooterConfig> = {
     routeBase: "/ia",
     navAria: "Navegación del mapa del sitio IA",
     resourcesAria: "Navegación de recursos de IA",
-    newsletterText: "Suscríbete para recibir las últimas noticias sobre IA.",
-    buttonAriaLabel: "Suscribirse al newsletter",
-    buttonLabel: "arrow",
     cls: {
       footer:
         "bg-gray-950 py-16 text-[#E5E5E5] border-t border-cyan-500/20",
@@ -49,14 +36,6 @@ const FOOTER_CONFIG: Record<FooterPortal, FooterConfig> = {
       heading: "text-sm font-bold uppercase tracking-wider text-white",
       navLink:
         "text-sm text-[#E5E5E5] transition-colors duration-300 hover:text-cyan-400",
-      input: `w-full rounded-l-lg bg-gray-900/50 border border-cyan-500/30 px-4 py-2 text-sm text-white
-                             placeholder:text-[#E5E5E5] focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all duration-300
-                             disabled:opacity-50 disabled:cursor-not-allowed`,
-      button: `rounded-r-lg bg-cyan-500 px-4 py-2 text-sm font-bold text-black
-                             hover:bg-cyan-400 transition-all duration-300 hover:shadow-lg hover:shadow-cyan-500/50 flex items-center justify-center
-                             disabled:opacity-50 disabled:cursor-not-allowed`,
-      success: "text-cyan-400",
-      error: "text-red-400",
       copyright: "mt-16 border-t border-white/10 pt-8 text-center text-sm",
       legalLink: "underline hover:text-[#00EFFF] transition-colors",
     },
@@ -65,8 +44,6 @@ const FOOTER_CONFIG: Record<FooterPortal, FooterConfig> = {
     routeBase: "/ambiental",
     navAria: "Navegación del mapa del sitio de Ambiental",
     resourcesAria: "Navegación de recursos de Ambiental",
-    newsletterText: "Suscríbete para recibir las últimas noticias.",
-    buttonLabel: "Enviar",
     cls: {
       footer: "bg-white py-16 text-gray-700 border-t border-blue-600/20",
       brand: "text-lg font-bold text-black",
@@ -76,14 +53,6 @@ const FOOTER_CONFIG: Record<FooterPortal, FooterConfig> = {
       heading: "text-sm font-bold uppercase tracking-wider text-black",
       navLink:
         "text-sm text-gray-700 transition-colors duration-300 hover:text-blue-600",
-      input: `w-full rounded-l-lg border border-blue-600/30 bg-white px-4 py-2 text-sm text-black
-                             placeholder:text-gray-500 focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-all duration-300
-                             disabled:opacity-50 disabled:cursor-not-allowed`,
-      button: `rounded-r-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white
-                             hover:bg-blue-700 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/50
-                             disabled:opacity-50 disabled:cursor-not-allowed`,
-      success: "text-green-600",
-      error: "text-red-600",
       copyright: "mt-16 border-t border-gray-200 pt-8 text-center text-sm",
       copyrightText: "text-gray-700",
       legalLink: "underline hover:text-[#0077B6] transition-colors",
@@ -134,41 +103,10 @@ const RESOURCE_LINKS: Array<[label: string, href: string]> = [
 
 export default function SiteFooter({ portal }: { portal: FooterPortal }) {
   const { cls, routeBase, ...cfg } = FOOTER_CONFIG[portal];
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [message, setMessage] = useState("");
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setStatus("loading");
-
-    try {
-      const response = await fetch("/api/newsletter/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, portal, source: "footer" }),
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        setStatus("success");
-        setMessage(data.message);
-        setEmail("");
-      } else {
-        setStatus("error");
-        setMessage(data.message);
-      }
-    } catch (error) {
-      setStatus("error");
-      setMessage("Error al suscribirse. Intenta de nuevo.");
-    }
-  };
-
   return (
     <footer className={cls.footer}>
       <div className="mx-auto max-w-7xl px-4">
-        <div className="grid grid-cols-1 gap-12 text-center md:grid-cols-4 md:text-left">
+        <div className="grid grid-cols-1 gap-12 text-center md:grid-cols-3 md:text-left">
           {/* Marca */}
           <div>
             <h3 className={cls.brand}>Aquatech IA</h3>
@@ -221,60 +159,6 @@ export default function SiteFooter({ portal }: { portal: FooterPortal }) {
                 </Link>
               ))}
             </nav>
-          </div>
-
-          {/* Newsletter */}
-          <div>
-            <h3 className={cls.heading}>Newsletter</h3>
-            <p className={`mt-4 ${cls.text}`}>{cfg.newsletterText}</p>
-            <form className="mt-4" onSubmit={handleSubmit}>
-              <div className="flex">
-                <input
-                  type="email"
-                  required
-                  aria-label="Tu correo electrónico para suscribirte"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Tu email"
-                  disabled={status === "loading"}
-                  className={cls.input}
-                />
-                <button
-                  type="submit"
-                  aria-label={cfg.buttonAriaLabel}
-                  disabled={status === "loading"}
-                  className={cls.button}
-                >
-                  {status === "loading" ? (
-                    <svg className="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                  ) : cfg.buttonLabel === "arrow" ? (
-                    <svg
-                      className="h-4 w-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M14 5l7 7m0 0l-7 7m7-7H3"
-                      />
-                    </svg>
-                  ) : (
-                    cfg.buttonLabel
-                  )}
-                </button>
-              </div>
-              {message && (
-                <p className={`mt-2 text-xs ${status === "success" ? cls.success : cls.error}`}>
-                  {message}
-                </p>
-              )}
-            </form>
           </div>
         </div>
 

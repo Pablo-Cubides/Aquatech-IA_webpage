@@ -555,28 +555,6 @@ export default async function BlogArticlePage({ params }: PageProps) {
                 ))}
               </ul>
             </div>
-
-            {/* Newsletter */}
-            <div className="bg-gradient-to-br from-[#00EFFF] to-[#0095FF] p-6 rounded-xl shadow-lg text-[#10111A]">
-              <h3 className="text-xl font-bold mb-2">Mantente actualizado</h3>
-              <p className="text-sm text-blue-900 mb-4">
-                Suscríbete y recibe lo último en inteligencia artificial.
-              </p>
-              <form className="space-y-3">
-                <input
-                  type="email"
-                  aria-label="Tu correo electrónico para suscribirte al boletín"
-                  className="w-full px-4 py-3 rounded-lg bg-white/90 border border-white/30 focus:ring-2 focus:ring-white text-[#10111A] placeholder-gray-600 transition-colors"
-                  placeholder="tu.email@ejemplo.com"
-                />
-                <button
-                  type="submit"
-                  className="w-full bg-[#10111A] text-[#00EFFF] font-bold py-3 px-4 rounded-lg hover:bg-gray-900 transition-colors"
-                >
-                  Suscribirme
-                </button>
-              </form>
-            </div>
           </aside>
         </div>
 

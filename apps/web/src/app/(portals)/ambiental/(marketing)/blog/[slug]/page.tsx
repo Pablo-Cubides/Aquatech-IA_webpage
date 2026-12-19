@@ -553,28 +553,6 @@ export default async function BlogArticlePage({ params }: PageProps) {
                 ))}
               </ul>
             </div>
-
-            {/* Newsletter */}
-            <div className="bg-gradient-to-br from-[#047857] to-[#065f46] p-6 rounded-xl shadow-lg text-white">
-              <h3 className="text-xl font-bold mb-2">Mantente informado</h3>
-              <p className="text-sm text-white mb-4">
-                Suscríbete y recibe lo último en sostenibilidad ambiental.
-              </p>
-              <form className="space-y-3">
-                <input
-                  type="email"
-                  aria-label="Tu correo electrónico para suscribirte al boletín de sostenibilidad"
-                  className="w-full px-4 py-3 rounded-lg bg-white/90 border border-white/30 focus:ring-2 focus:ring-white text-[#10111A] placeholder-gray-500 transition-colors"
-                  placeholder="tu.email@ejemplo.com"
-                />
-                <button
-                  type="submit"
-                  className="w-full bg-[#F5F9F8] text-[#047857] font-bold py-3 px-4 rounded-lg hover:bg-gray-100 transition-colors"
-                >
-                  Suscribirme
-                </button>
-              </form>
-            </div>
           </aside>
         </div>
 
