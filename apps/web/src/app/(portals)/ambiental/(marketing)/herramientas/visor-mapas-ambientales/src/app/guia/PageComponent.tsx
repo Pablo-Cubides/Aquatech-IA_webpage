@@ -527,7 +527,7 @@ export default function GuiaUsoPage() {
             </p>
             <div className="flex flex-wrap gap-4">
               <span className="px-4 py-2 font-medium bg-white rounded-md text-primary-800">
-                📧 soporte@mapa-ambiental.com
+                📧 contacto@aquatechia.com
               </span>
               <span className="px-4 py-2 font-medium bg-white rounded-md text-primary-800">
                 💬 Chat en vivo disponible

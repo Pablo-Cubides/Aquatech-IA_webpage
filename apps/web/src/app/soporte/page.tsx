@@ -26,8 +26,8 @@ const supportOptions = [
     icon: "📧",
     title: "Correo Electrónico",
     description: "Escríbenos y te responderemos lo antes posible.",
-    action: "soporte@aquatechia.com",
-    href: "mailto:soporte@aquatechia.com",
+    action: "contacto@aquatechia.com",
+    href: "mailto:contacto@aquatechia.com",
     buttonText: "Enviar Email",
   },
   {
@@ -154,7 +154,7 @@ export default function SoportePage() {
             Cómo reportar un problema
           </h2>
           <p className="text-slate-700 leading-relaxed">
-            Atendemos las consultas que llegan a soporte@aquatechia.com. Para que podamos replicar el problema, indica la herramienta, la URL y el mensaje de error.
+            Atendemos las consultas que llegan a contacto@aquatechia.com. Para que podamos replicar el problema, indica la herramienta, la URL y el mensaje de error.
           </p>
         </section>
 
@@ -169,7 +169,7 @@ export default function SoportePage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
-                href="mailto:soporte@aquatechia.com?subject=Solicitud de Soporte"
+                href="mailto:contacto@aquatechia.com?subject=Solicitud de Soporte"
                 className="inline-flex items-center justify-center gap-2 bg-emerald-700 text-white px-6 py-3 rounded-lg font-semibold hover:bg-emerald-800 transition-colors shadow-sm"
               >
                 <svg

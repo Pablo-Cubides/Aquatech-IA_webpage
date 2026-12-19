@@ -171,7 +171,7 @@ export default function AmbientalAutorPage() {
       "Científico ambiental · Ingeniero Químico · M. Sc. en Ingeniería Ambiental",
     description:
       "Docente e investigador especializado en gestión integral del recurso hídrico, tratamientos de agua, calidad del agua y optimización de procesos ambientales.",
-    email: "mailto:pacubidesg@gmail.com",
+    email: "mailto:contacto@aquatechia.com",
     sameAs: ["https://www.linkedin.com/in/pacubidesg/"],
     worksFor: {
       "@type": "Organization",
@@ -317,7 +317,7 @@ export default function AmbientalAutorPage() {
 
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
                 <a
-                  href="mailto:pacubidesg@gmail.com"
+                  href="mailto:contacto@aquatechia.com"
                   className="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-[#0077B6] to-[#047857] px-6 py-3 font-semibold text-white hover:opacity-90 transition-opacity"
                 >
                   <Mail className="w-5 h-5 mr-2" />
@@ -813,7 +813,7 @@ export default function AmbientalAutorPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a
-                href="mailto:pacubidesg@gmail.com"
+                href="mailto:contacto@aquatechia.com"
                 className="inline-flex items-center justify-center rounded-lg bg-white px-8 py-3 font-bold text-[#0077B6] hover:bg-gray-100 transition-colors"
               >
                 <Mail className="w-5 h-5 mr-2" />

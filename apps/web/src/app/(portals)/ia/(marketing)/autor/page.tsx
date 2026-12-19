@@ -294,7 +294,7 @@ export default function IAAutorPage() {
     name: "Pablo Cubides",
     jobTitle:
       "Desarrollador en IA, redes neuronales y optimización · Docente universitario",
-    email: "mailto:pacubidesg@gmail.com",
+    email: "mailto:contacto@aquatechia.com",
     sameAs: ["https://www.linkedin.com/in/pacubidesg/"],
     worksFor: {
       "@type": "Organization",
@@ -454,7 +454,7 @@ export default function IAAutorPage() {
 
               <div className="flex flex-col gap-3 mt-6 sm:flex-row">
                 <a
-                  href="mailto:pacubidesg@gmail.com"
+                  href="mailto:contacto@aquatechia.com"
                   className="inline-flex items-center justify-center px-6 py-3 font-semibold text-white transition-opacity rounded-lg tech-gradient hover:opacity-90 glow-effect"
                 >
                   <Mail className="w-5 h-5 mr-2" />
@@ -1009,7 +1009,7 @@ export default function IAAutorPage() {
             </p>
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
               <a
-                href="mailto:pacubidesg@gmail.com"
+                href="mailto:contacto@aquatechia.com"
                 className="inline-flex items-center justify-center rounded-lg bg-white px-8 py-3 font-bold text-[var(--accent-purple)] hover:bg-gray-100 transition-colors"
               >
                 <Mail className="w-5 h-5 mr-2" />
