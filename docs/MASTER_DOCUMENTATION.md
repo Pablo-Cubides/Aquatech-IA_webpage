@@ -47,7 +47,7 @@ Each tool has a spec (`specs/2xx-*`) and most have a README next to the code. Pa
 | Ambiental | `/ambiental/herramientas/indice-calidad-agua`, `/indice-calidad-aire` | Water and air quality indices (`/api/aqi-*`, `/api/openaq`, `/api/openmeteo`) |
 | Both | `/{portal}/autor/herramientas/{aula-score, consulta-nota, ruleta-academica, proyectos-investigacion, aquaquiz}` | Classroom tools; `noindex`, reached by direct link. Grades and AquaQuiz are served by `apps/api` through rewrites. |
 
-Other public pieces: the blog (`/{portal}/blog`, `/{portal}/categoria`), `/guia/*` guides, `/ia/coach-salud`, `/links`, `/faq`, `/soporte`. Admin pages: `/admin` (content, users, tools: maps, notes, question banks, regulations). Per-tool READMEs are listed in [INDEX.md](INDEX.md).
+Other public pieces: the blog (`/{portal}/blog`, `/{portal}/categoria`), `/guia/*` guides, `/links`, `/faq`, `/soporte`. Admin pages: `/admin` (content, users, tools: maps, notes, question banks, regulations). Per-tool READMEs are listed in [INDEX.md](INDEX.md).
 
 ## 4. Managing blog articles from `/admin/content`
 

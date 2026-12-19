@@ -311,6 +311,9 @@ const nextConfig = {
         destination: "/ia/coach-salud/terminos",
         permanent: true,
       },
+      // Las secciones de cursos estaban congeladas y no habra cursos (decision de Andres, 2026-12-19).
+      { source: "/ia/cursos", destination: "/ia/herramientas", permanent: true },
+      { source: "/ambiental/cursos", destination: "/ambiental/herramientas", permanent: true },
     ];
   },
 };
