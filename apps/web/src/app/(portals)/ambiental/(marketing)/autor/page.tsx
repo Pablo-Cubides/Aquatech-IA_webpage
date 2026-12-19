@@ -209,7 +209,7 @@ export default function AmbientalAutorPage() {
         name: "¿Estás disponible para ponencias o talleres?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Sí. Ponencias, talleres técnicos y cursos aplicados sobre agua, calidad, optimización de procesos y herramientas de análisis.",
+          text: "Sí. Ponencias y talleres técnicos sobre agua, calidad, optimización de procesos y herramientas de análisis.",
         },
       },
       {
@@ -780,7 +780,7 @@ export default function AmbientalAutorPage() {
               />
               <Faq
                 q="¿Estás disponible para ponencias o talleres?"
-                a="Sí. Ofrezco ponencias, talleres técnicos y cursos aplicados sobre agua, calidad, optimización de procesos y herramientas de análisis."
+                a="Sí. Ofrezco ponencias y talleres técnicos sobre agua, calidad, optimización de procesos y herramientas de análisis."
               />
               <Faq
                 q="¿Cómo es tu enfoque de trabajo?"
@@ -789,10 +789,6 @@ export default function AmbientalAutorPage() {
               <Faq
                 q="¿Trabajas con empresas del sector privado?"
                 a="Sí, trabajo con empresas de servicios públicos, consultoras ambientales y empresas del sector industrial que requieren optimización de procesos de tratamiento de agua."
-              />
-              <Faq
-                q="¿Ofreces cursos de formación especializada?"
-                a="Ofrezco cursos técnicos en PTAP/PTAR, calidad del agua, aseguramiento de calidad según ISO/IEC 17025 y uso de herramientas de análisis geoespacial."
               />
             </div>
           </div>
