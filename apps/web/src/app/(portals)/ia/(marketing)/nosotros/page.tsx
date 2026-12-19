@@ -7,7 +7,7 @@ import { getPublishedArticleCount } from "@/lib/articles-for-indexing";
 export const metadata: Metadata = {
   title: "Nosotros — Aquatech IA",
   description:
-    "Conoce la misión, visión y valores de Aquatech IA: IA responsable aplicada al agua y al ambiente, con herramientas públicas, rigor científico y foco en impacto.",
+    "Misión, visión y valores del Portal IA de AquatechIA: herramientas públicas para entender y aplicar la inteligencia artificial, con el método explicado.",
 };
 
 // El contador de artículos viene de la base de datos: se regenera cada hora.
@@ -62,8 +62,8 @@ export default async function NosotrosPage() {
               Sobre Aquatech IA
             </h1>
             <p className="mx-auto mt-4 max-w-lg text-lg text-[#CCCCCC] lg:mx-0">
-              Unimos modelos generativos y ciencia ambiental para tomar mejores
-              decisiones sobre el agua y el territorio.
+              Herramientas interactivas, guías y artículos para entender y
+              aplicar la inteligencia artificial.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4 lg:justify-start">
               <Link
@@ -86,7 +86,7 @@ export default async function NosotrosPage() {
             <div className="relative overflow-hidden rounded-lg shadow-2xl">
               <img
                 src="/images/portal-ia/ia-nosotros-hero.webp"
-                alt="Tecnología e IA aplicada al agua y ambiente"
+                alt="Ilustración de tecnología e inteligencia artificial"
                 className="w-full h-auto transition-transform duration-300 hover:scale-105"
               />
             </div>
@@ -122,37 +122,37 @@ export default async function NosotrosPage() {
               Misión
             </h2>
             <p className="mt-3 text-lg text-[#CCCCCC]">
-              Acelerar soluciones ambientales con IA abierta, validada y
-              responsable, convirtiendo datos complejos en decisiones operables
-              para instituciones, empresas y ciudadanía.
+              Ayudar a entender y aplicar la inteligencia artificial con
+              herramientas abiertas, explicaciones claras y método explicado,
+              para estudiantes, docentes y equipos que evalúan qué puede hacer
+              un modelo.
             </p>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-[#CCCCCC]">
               <li>
                 <span className="font-medium text-[#F3F6FF]">
-                  Democratizar la IA ambiental:
+                  Democratizar la comprensión de la IA:
                 </span>{" "}
                 herramientas públicas, documentación clara y ejemplos
                 reproducibles.
               </li>
               <li>
                 <span className="font-medium text-[#F3F6FF]">
-                  Rigor científico continuo:
+                  Rigor:
                 </span>{" "}
-                fuentes citadas, trazabilidad de datos y evaluación de
-                sesgos.
+                las herramientas explican su método y sus límites.
               </li>
               <li>
                 <span className="font-medium text-[#F3F6FF]">
-                  Impacto medible:
+                  Método a la vista:
                 </span>{" "}
-                indicadores ambientales y de desempeño (calidad de agua,
-                cobertura, tiempos de respuesta, ahorro).
+                cada herramienta explica de dónde salen sus datos y qué no
+                cubre.
               </li>
               <li>
                 <span className="font-medium text-[#F3F6FF]">
                   Comunidad y formación:
                 </span>{" "}
-                guías y repositorios para acelerar adopción real.
+                guías y artículos para pasar de entender a aplicar.
               </li>
             </ul>
             <Link
@@ -190,34 +190,22 @@ export default async function NosotrosPage() {
               Visión
             </h2>
             <p className="mt-3 text-lg text-[#CCCCCC]">
-              Ser la plataforma de referencia en IA ambiental de habla hispana:
-              ética por diseño, modular, interoperable y con ecosistema de
-              aliados que lleve soluciones del laboratorio al territorio.
+              Ser un recurso confiable en español para entender y evaluar la
+              inteligencia artificial: explicaciones rigurosas, herramientas que
+              se pueden probar y límites que se explican con claridad.
             </p>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-[#CCCCCC]">
               <li>
                 <span className="font-medium text-[#F3F6FF]">
-                  IA ética por defecto:
+                  Ética como principio:
                 </span>{" "}
-                filtros responsables, revisión humana y privacidad priorizada.
+                buscamos mostrar los límites y los riesgos de cada modelo.
               </li>
               <li>
                 <span className="font-medium text-[#F3F6FF]">
                   Plataforma modular:
                 </span>{" "}
-                microservicios Docker vercel-friendly y APIs interoperables.
-              </li>
-              <li>
-                <span className="font-medium text-[#F3F6FF]">
-                  Colaboración multi-actor:
-                </span>{" "}
-                academia, sector público y organizaciones locales.
-              </li>
-              <li>
-                <span className="font-medium text-[#F3F6FF]">
-                  Sostenibilidad digital:
-                </span>{" "}
-                optimización de cómputo y huella reducida en inferencia.
+                un sitio con rutas de API propias.
               </li>
             </ul>
             <Link
@@ -246,15 +234,14 @@ export default async function NosotrosPage() {
 
           <div className="mt-16 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              ["Transparencia", "Modelos, supuestos y fuentes trazables."],
+              ["Transparencia", "Modelos y supuestos explicados."],
               [
                 "Rigor científico",
-                "Fuentes citadas, método publicado y reproducibilidad.",
+                "Método explicado y límites a la vista.",
               ],
-              ["Impacto", "Métricas claras ambientales y sociales."],
-              ["Ética de IA", "Filtros responsables y revisión humana."],
-              ["Colaboración", "Trabajo en red y co-creación abierta."],
-              ["Sostenibilidad", "Soluciones duraderas y eficientes."],
+              ["Impacto", "Método claro y cifras con fuente."],
+              ["Ética de IA", "Explicar los límites y los riesgos de los modelos."],
+              ["Colaboración", "Recibimos sugerencias y correcciones por los canales de contacto."],
             ].map(([title, copy]) => (
               <div
                 key={title}
@@ -350,7 +337,7 @@ export default async function NosotrosPage() {
             className="mx-auto max-w-3xl text-3xl font-bold md:text-4xl"
             style={{ fontFamily: "var(--font-space), 'Space Grotesk', sans-serif" }}
           >
-            ¿Listo para explorar el futuro del agua y el medio ambiente?
+            ¿Listo para entender cómo funciona la IA?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-[#CCCCCC]">
             Sumérgete en nuestras herramientas, explora el blog o colabora con
@@ -378,23 +365,23 @@ export default async function NosotrosPage() {
 
 const faqItems = [
   {
-    q: "¿Cómo integran IA y ambiente?",
-    a: "Combinamos datos satelitales, sensores locales y modelos climáticos con algoritmos de IA para predecir, analizar y priorizar acciones frente a desafíos hídricos y ambientales.",
+    q: "¿De qué trata el Portal IA?",
+    a: "Es un conjunto de herramientas interactivas, guías y artículos para entender cómo funcionan los modelos de lenguaje y la IA generativa, y aplicarlos con criterio. Las herramientas ambientales están en el Portal Ambiental, que es independiente.",
   },
   {
     q: "¿Las herramientas son públicas?",
-    a: "Sí, la mayoría son de acceso público para fomentar la colaboración. Algunas funciones avanzadas requieren autenticación gratuita para guardar proyectos o preferencias.",
+    a: "Sí. Las herramientas del catálogo son de acceso público y se usan sin crear una cuenta.",
   },
   {
     q: "¿Qué es un LLM?",
-    a: "Un LLM (Large Language Model) es un modelo entrenado para entender y generar lenguaje. Lo usamos para resumir informes, responder preguntas y asistir en tareas técnicas de forma controlada.",
+    a: "Un LLM (Large Language Model) es un modelo entrenado para entender y generar lenguaje. Se usa, por ejemplo, para resumir textos, responder preguntas y ayudar en tareas técnicas; sus resultados hay que revisarlos.",
   },
   {
     q: "¿Dónde corre la infraestructura?",
-    a: "El frontend corre en Vercel. Los microservicios (Docker) se despliegan en proveedores vercel-friendly o nubes dedicadas para optimizar costo y latencia, con monitoreo y logs centralizados.",
+    a: "El sitio corre en Vercel, con rutas de API propias.",
   },
   {
     q: "¿Puedo proponer datasets?",
-    a: "¡Claro! Buscamos datos de calidad para mejorar modelos y evaluar sesgos. Si tienes uno, contáctanos a través de nuestros canales oficiales.",
+    a: "Si tienes un conjunto de datos abierto que pueda servir para una herramienta o un artículo, escríbenos por los canales de contacto del sitio.",
   },
 ];

@@ -43,7 +43,7 @@ export default function IAHerramientasPage() {
               Herramientas de IA
             </h1>
             <p className="text-lg md:text-xl text-[#E2E8F0] mb-8 max-w-3xl mx-auto leading-relaxed">
-              Catálogo de herramientas interactivas y simuladores de inteligencia artificial diseñados por Aquatech IA para explorar la arquitectura de LLMs, decodificación de tokens, moderación algorítmica y aplicaciones en sostenibilidad.
+              Catálogo de herramientas interactivas y simuladores de inteligencia artificial diseñados por Aquatech IA para explorar la arquitectura de los LLM, la decodificación de tokens, la moderación de respuestas, la difusión de imágenes, los modelos del Hugging Face Hub y los papers de arXiv.
             </p>
 
             {/* Breadcrumb */}
@@ -462,7 +462,7 @@ export default function IAHerramientasPage() {
               </h2>
               <p className="text-xl mb-8 text-[#CCCCCC] max-w-2xl mx-auto">
                 Nuestro equipo puede crear soluciones de IA específicas para sus
-                necesidades en el sector acuático.
+                necesidades.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link
@@ -543,7 +543,7 @@ export default function IAHerramientasPage() {
                   icon: "🎯",
                   title: "Aplicación Práctica",
                   description:
-                    "Enfocado en casos de uso reales del sector acuático",
+                    "Pensado para probar los conceptos con ejemplos interactivos",
                 },
               ].map((feature, index) => (
                 <div
@@ -572,7 +572,7 @@ export default function IAHerramientasPage() {
                 AquatechIA
               </h3>
               <p className="text-[#CCCCCC]">
-                Democratizando el conocimiento de IA para el sector acuático.
+                Democratizando el conocimiento de la inteligencia artificial.
               </p>
             </div>
             <div>
