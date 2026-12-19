@@ -507,49 +507,6 @@ export function BlogContent({
               </ul>
             </div>
 
-            {/* Newsletter */}
-            <div
-              className={`bg-gradient-to-br ${isAmbiental ? "from-green-700 to-blue-700" : "from-violet-600 to-purple-600"} p-8 rounded-xl text-white`}
-            >
-              <h3 className="text-2xl font-bold mb-3">Mantente Informado</h3>
-              <p
-                className={`mb-6 ${isAmbiental ? "text-white" : "text-violet-100"}`}
-              >
-                {isAmbiental
-                  ? "Recibe los últimos artículos y análisis ambientales directamente en tu email."
-                  : "Recibe las últimas novedades sobre IA, tutoriales y guías directamente en tu email."}
-              </p>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  // TODO: Implement subscription
-                }}
-                className="space-y-3"
-              >
-                <input
-                  type="email"
-                  required
-                  aria-label="Tu correo electrónico"
-                  placeholder="Tu correo electrónico"
-                  className="w-full rounded-lg px-4 py-3 text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-white"
-                />
-                <button
-                  type="submit"
-                  className={`w-full rounded-lg px-4 py-3 font-bold bg-white transition-colors`}
-                  style={{
-                    color: isAmbiental ? "#065f46" : "#7c3aed",
-                  }}
-                >
-                  Suscribirse
-                </button>
-              </form>
-              <p
-                className={`mt-4 text-xs ${isAmbiental ? "text-white" : "text-violet-100"}`}
-              >
-                Respetamos tu privacidad. Sin spam, solo contenido valioso.
-              </p>
-            </div>
-
             {/* Categorías SEO */}
             <div
               className={`${bgCard} p-6 rounded-xl border ${borderCard} shadow-sm`}
