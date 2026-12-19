@@ -344,12 +344,12 @@ export default function AmbientalAutorPage() {
                 </a>
               </div>
 
-              <div className="mt-5 grid grid-cols-3 gap-6 text-center">
+              <div className="mt-5 grid grid-cols-2 gap-6 text-center">
                 <div>
                   <p
                     className={`${spaceGrotesk.className} text-3xl font-bold text-[#0D161C]`}
                   >
-                    +35
+                    +20
                   </p>
                   <p className="text-sm">Proyectos</p>
                 </div>
@@ -360,14 +360,6 @@ export default function AmbientalAutorPage() {
                     10+
                   </p>
                   <p className="text-sm">Años de experiencia</p>
-                </div>
-                <div>
-                  <p
-                    className={`${spaceGrotesk.className} text-3xl font-bold text-[#0D161C]`}
-                  >
-                    15
-                  </p>
-                  <p className="text-sm">Publicaciones</p>
                 </div>
               </div>
             </div>
