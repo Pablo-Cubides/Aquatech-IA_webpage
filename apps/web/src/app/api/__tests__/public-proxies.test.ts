@@ -28,7 +28,6 @@ import { GET as parametersGET } from "../openaq/parameters/route";
 import { GET as sensorGET } from "../openaq/sensors/[id]/measurements/route";
 import { GET as stationsGET } from "../aqi-stations/route";
 import { GET as arxivGET } from "../arxiv-papers/route";
-import { GET as gifGET } from "../visor-export-gif/route";
 import { POST as stepPOST } from "../visor-step/route";
 import { POST as calcPOST } from "../aqi-calculator/route";
 
@@ -200,23 +199,6 @@ describe("arXiv", () => {
   });
 });
 
-describe("visor-export-gif: Content-Disposition", () => {
-  it("rechaza case_id con comillas o saltos de línea (inyección de cabecera)", async () => {
-    for (const id of ['a"b', "a%0d%0aSet-Cookie:x=1", "a/b", "a b", ""]) {
-      const res = await gifGET(req(`/api/visor-export-gif?case_id=${id}`));
-      expect(res.status, id).toBe(400);
-    }
-  });
-
-  it("acepta los ids reales y los parámetros que envía la UI", async () => {
-    const res = await gifGET(
-      req("/api/visor-export-gif?case_id=flux-1.1-2&include_noise=true&overlay_opacity=0.8&frame_ms=350&linger_last_ms=1200"),
-    );
-    expect(res.status).toBe(200);
-    expect(res.headers.get("content-disposition")).toBe('attachment; filename="diffusion_flux-1.1-2.gif"');
-  });
-});
-
 describe("visor-step", () => {
   const post = (body: unknown) =>
     stepPOST(req("/api/visor-step", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: { "content-type": "application/json" } }));
@@ -282,7 +264,7 @@ describe("guarda estática de los proxies", () => {
   const files = [
     "usgs/earthquakes", "eonet/categories", "eonet/events", "gbif/search", "openmeteo/weather", "wqp/search",
     "wqp/results", "openaq/locations", "openaq/parameters", "openaq/sensors/[id]/measurements", "aqi-stations",
-    "arxiv-papers", "visor-export-gif", "visor-step", "visor-prompts", "aqi-calculator", "firms/fires", "huggingface-trending",
+    "arxiv-papers", "visor-step", "visor-prompts", "aqi-calculator", "firms/fires", "huggingface-trending",
   ].map((dir) => path.join(root, dir, "route.ts"));
 
   it("ningún proxy escribe la URL del proveedor ni la clave en la consola", () => {

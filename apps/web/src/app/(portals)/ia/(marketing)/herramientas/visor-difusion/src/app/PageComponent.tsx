@@ -90,7 +90,6 @@ export default function Home() {
     isFinished,
     currentTotalSteps,
   });
-  const [isExporting, setIsExporting] = useState<boolean>(false);
 
   // --- IMAGE STATES ---
   const [noiseImage, setNoiseImage] = useState<string | null>(null);
@@ -291,33 +290,6 @@ export default function Home() {
     }
   };
 
-  const handleExport = async () => {
-    if (!selectedPromptId) return;
-    try {
-      setIsExporting(true);
-      const res = await fetch(
-        `/api/visor-export-gif?case_id=${selectedPromptId}&include_noise=true&overlay_opacity=0.8&frame_ms=350&linger_last_ms=1200`,
-      );
-      if (!res.ok) throw new Error("No se pudo generar el GIF.");
-
-      const blob = await res.blob();
-      const downloadUrl = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = downloadUrl;
-      a.download = `diffusion_${selectedPromptId}.gif`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(downloadUrl);
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Error exportando GIF";
-      setError(message);
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
   const handleReset = () => {
     setSelectedPromptId("");
     setSimulationId(null);
@@ -465,21 +437,6 @@ export default function Home() {
             aria-label="Reiniciar la simulación"
           >
             Reiniciar
-          </button>
-          <button
-            onClick={handleExport}
-            disabled={!isFinished || isExporting}
-            className="px-4 py-2 bg-[#00FF88] text-[#0A0E27] rounded-lg font-semibold hover:bg-[#33FFAA] transition-all duration-200 hover:shadow-lg hover:shadow-[#00FF88]/70 disabled:opacity-50 disabled:cursor-not-allowed min-w-max"
-            aria-label="Descargar la animación de difusión como archivo GIF"
-          >
-            {isExporting ? (
-              <>
-                <span className="mr-2 spinner"></span>
-                Generando...
-              </>
-            ) : (
-              "⬇️ Descargar GIF"
-            )}
           </button>
         </div>
       </div>

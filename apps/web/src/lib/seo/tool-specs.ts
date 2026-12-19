@@ -78,10 +78,10 @@ export const TOOL_SPECS: Record<string, ToolSpec> = {
     outputs: "Clasificación y nivel de riesgo del caso, explicación de la técnica de moderación y exportación a PDF o imagen.",
   },
   "visor-difusion": {
-    does: "Visualiza paso a paso cómo un modelo de difusión genera una imagen a partir de ruido puro, y exporta la secuencia como GIF animado. Es una herramienta educativa.",
+    does: "Visualiza paso a paso cómo un modelo de difusión genera una imagen a partir de ruido puro. Es una herramienta educativa.",
     method: "Modelos de difusión: difusión directa (añade ruido gaussiano) y difusión inversa (una red U-Net predice y resta el ruido), operando en un espacio latente comprimido por un autoencoder variacional.",
     inputs: "Selección de uno de los casos preconfigurados.",
-    outputs: "Secuencia de imágenes con el ruido restante en cada paso, panel explicativo y GIF descargable.",
+    outputs: "Secuencia de imágenes con el ruido restante en cada paso, y panel explicativo.",
   },
   "modelos-tendencia": {
     does: "Lista los modelos del Hugging Face Hub que Hugging Face destaca como en tendencia esta semana o este mes, con filtro por categoría, y muestra likes totales y descargas de los últimos 30 días, y el puntaje de tendencia en la vista semanal.",

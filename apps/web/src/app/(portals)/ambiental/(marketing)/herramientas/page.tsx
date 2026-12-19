@@ -2,6 +2,7 @@
 
 import { safeJsonLd } from "@/lib/security/safe-json-ld";
 import Link from "next/link";
+import { AMBIENTAL_TOOLS } from "@/lib/ambiental-tools";
 
 export default function AmbientalHerramientasPage() {
   const collectionSchema = {
@@ -75,8 +76,8 @@ export default function AmbientalHerramientasPage() {
             {/* Stats */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
               <div className="bg-white/50 backdrop-blur-sm rounded-xl p-6 border border-blue-200">
-                <div className="text-3xl font-bold text-[#0077B6] mb-2">5</div>
-                <div className="text-gray-600">Herramientas Disponibles</div>
+                <div className="text-3xl font-bold text-[#0077B6] mb-2">{AMBIENTAL_TOOLS.filter((t) => t.status === "available").length}</div>
+                <div className="text-gray-600">Herramientas disponibles</div>
               </div>
               <div className="bg-white/50 backdrop-blur-sm rounded-xl p-6 border border-blue-200">
                 <div className="text-3xl font-bold text-[#047857] mb-2">

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 const Section = ({ title, children, icon }: { title: string; children: React.ReactNode; icon: string }) => (
-  <section className="mb-16 scroll-mt-24" id={title.toLowerCase().replace(/\s+/g, "-")}>
+  <section className="mb-16 scroll-mt-24" id={title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "-")}>
     <div className="flex items-center gap-4 mb-6">
       <span className="text-4xl">{icon}</span>
       <h2 className="text-3xl font-bold text-gray-900 border-b-4 border-blue-500 pb-2">{title}</h2>
