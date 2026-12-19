@@ -35,7 +35,7 @@ export const iaTools: Tool[] = [
     slug: "visor-difusion",
     name: "Visor de Difusión (PixelGen)",
     description:
-      "Visualiza paso a paso cómo los modelos de difusión generan imágenes desde ruido puro. Exporta secuencias como GIF animado.",
+      "Visualiza paso a paso cómo los modelos de difusión generan imágenes desde ruido puro.",
     type: "public",
     url: "/ia/herramientas/visor-difusion",
     owner: "IA-Next",

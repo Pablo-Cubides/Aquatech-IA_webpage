@@ -6,13 +6,12 @@
 
 ## Overview
 
-PixelGen is an educational interactive tool that visualizes how AI diffusion models generate images from pure noise. Users can step through the denoising process and export the sequence as an animated GIF.
+PixelGen is an educational interactive tool that visualizes how AI diffusion models generate images from pure noise. Users can step through the denoising process.
 
 ## Features
 
 - 🎨 **9 Pre-configured Cases**: Spider-Man, Superman, portraits, medieval scenes, and more
 - 🔄 **Step-by-step Visualization**: Watch the image emerge from noise over 10 steps
-- 📥 **GIF Export**: Download the complete diffusion sequence as an animated GIF
 - 📚 **Educational Panel**: Contextual explanations at each step
 - 🎯 **Noise Overlay**: Visual representation of remaining noise at each step
 
@@ -57,7 +56,6 @@ visor-difusion/
 | `/api/visor-prompts` | GET | List all available cases |
 | `/api/visor-step` | POST | Get image for specific step |
 | `/api/visor-noise/[step]` | GET | Get noise overlay for step |
-| `/api/visor-export-gif` | GET | Generate animated GIF |
 
 ## Local Development
 
@@ -76,7 +74,6 @@ pnpm dev
 2. **Start Simulation**: Initialize the diffusion process
 3. **Step Through**: Advance through 10 denoising steps
 4. **Observe**: Watch how the image gradually emerges from noise
-5. **Export**: Download the complete sequence as a GIF
 
 ## Educational Content
 
@@ -94,7 +91,7 @@ The tool explains:
 pnpm test --filter=visor-difusion
 ```
 
-> **TODO**: Add unit tests for step sequencing and GIF export functionality
+> **TODO**: Add unit tests for step sequencing
 
 ## Contributing
 
@@ -107,7 +104,6 @@ pnpm test --filter=visor-difusion
 
 - Ensure static `cases` directory exists before build
 - Images should be optimized for web (WebP preferred)
-- GIF export may timeout for very large images
 
 ## Related Documentation
 

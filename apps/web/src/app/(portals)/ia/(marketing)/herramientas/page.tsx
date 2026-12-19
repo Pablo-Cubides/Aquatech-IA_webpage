@@ -2,6 +2,7 @@
 
 import { safeJsonLd } from "@/lib/security/safe-json-ld";
 import Link from "next/link";
+import { IA_TOOLS } from "@/lib/ia-tools";
 
 // TODO: Move metadata to layout.tsx file
 
@@ -77,8 +78,8 @@ export default function IAHerramientasPage() {
             {/* Stats */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
               <div className="bg-[#1a1b2e]/50 backdrop-blur-sm rounded-xl p-6 border border-[rgba(0,239,255,0.1)]">
-                <div className="text-3xl font-bold text-[#00efff] mb-2">4</div>
-                <div className="text-[#CCCCCC]">Módulos Disponibles</div>
+                <div className="text-3xl font-bold text-[#00efff] mb-2">{IA_TOOLS.filter((t) => t.status === "available").length}</div>
+                <div className="text-[#CCCCCC]">Herramientas disponibles</div>
               </div>
               <div className="bg-[#1a1b2e]/50 backdrop-blur-sm rounded-xl p-6 border border-[rgba(0,239,255,0.1)]">
                 <div className="text-3xl font-bold text-[#0095FF] mb-2">
