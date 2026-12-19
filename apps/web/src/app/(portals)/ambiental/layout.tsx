@@ -1,3 +1,4 @@
+import SkipLink from "@/components/nav/SkipLink";
 import React from "react";
 import { Metadata } from "next";
 import HeaderAmbiental from "@/components/nav/HeaderAmbiental";
@@ -65,12 +66,7 @@ export default function AmbientalLayout({
         } as React.CSSProperties
       }
     >
-      <a
-        href="#contenido-principal"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-900 focus:shadow-lg"
-      >
-        Saltar al contenido
-      </a>
+      <SkipLink />
       <HeaderAmbiental />
       <main id="contenido-principal" tabIndex={-1} className="flex-grow focus:outline-none">
         {children}

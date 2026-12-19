@@ -25,6 +25,14 @@ export const SOCIAL_PROFILES = [
   "https://www.youtube.com/@AquatechIA",
 ] as const;
 
+/**
+ * Contacto profesional de Pablo Cubides. Un solo sitio donde cambiarlo: cuando se active contacto@aquatechia.com,
+ * basta cambiar CONTACTO_EMAIL (lo usan los botones de /ia/autor y /ambiental/autor y su JSON-LD).
+ */
+export const CONTACTO_EMAIL = "pacubidesg@gmail.com";
+export const CONTACTO_MAILTO = `mailto:${CONTACTO_EMAIL}`;
+export const LINKEDIN_AUTOR = "https://www.linkedin.com/in/pacubidesg";
+
 /** Handle real de la cuenta de X (x.com/Aquatech_ia) para twitter:creator. */
 export const TWITTER_HANDLE = "@Aquatech_ia";
 

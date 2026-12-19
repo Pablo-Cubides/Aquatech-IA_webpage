@@ -1,5 +1,6 @@
 "use client";
 
+import SkipLink from "@/components/nav/SkipLink";
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -15,7 +16,8 @@ export default function LinkHubPage() {
         isIA ? "bg-[#0B0F19] text-white" : "bg-slate-50 text-slate-900"
       }`}
     >
-      <main className="w-full max-w-md mx-auto flex flex-col items-center">
+      <SkipLink />
+      <main id="contenido-principal" tabIndex={-1} className="w-full max-w-md mx-auto flex flex-col items-center focus:outline-none">
         {/* Brand Header */}
         <div className="text-center mb-6">
           <div className="relative w-28 h-28 mx-auto mb-4 rounded-full overflow-hidden border-2 border-cyan-400/80 shadow-2xl p-0.5 bg-slate-900 flex items-center justify-center">
