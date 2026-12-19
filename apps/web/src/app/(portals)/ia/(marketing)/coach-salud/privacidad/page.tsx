@@ -182,26 +182,27 @@ export default function CoachSaludPrivacyPage() {
                 <Database className="w-5 h-5 text-[#00EFFF] mt-1 shrink-0" />
                 <div>
                   <strong className="text-white">Almacenamiento de Tokens en Supabase:</strong>{" "}
-                  Los tokens de autorización OAuth se almacenan de manera
-                  cifrada en una base de datos privada en Supabase, accesible
-                  únicamente mediante credenciales del desarrollador.
+                  Los tokens de autorización OAuth se almacenan en una base de
+                  datos privada en Supabase, protegidos con acceso restringido
+                  (seguridad a nivel de fila, solo cuenta de servicio) y
+                  accesibles únicamente mediante credenciales del desarrollador.
                 </div>
               </li>
               <li className="flex items-start gap-3 bg-gray-900/40 p-4 rounded-xl border border-gray-800/80">
                 <Bot className="w-5 h-5 text-[#00EFFF] mt-1 shrink-0" />
                 <div>
                   <strong className="text-white">Procesamiento por Inteligencia Artificial y Modelos Coach:</strong>{" "}
-                  Los datos consultados no se envían crudos al modelo: la
-                  integración prepara un informe semanal agregado (promedios y
-                  alertas de las métricas, incluidos los datos que el propietario
-                  registra a mano) que un modelo de inteligencia artificial en la
-                  nube lee para redactar el resumen semanal. El proveedor es
-                  Anthropic (modelo Claude) y, como respaldo, un modelo de otro
-                  proveedor a través de OpenRouter. Si el propietario envía fotos
-                  de comidas o de composición corporal, también las analiza el
-                  modelo. Las condiciones de tratamiento de datos de esos
-                  proveedores se rigen por sus propios términos. Los reportes se
-                  archivan como archivos privados de Coach.
+                  La integración prepara un informe semanal (promedios,
+                  últimas mediciones y alertas de las métricas, y los registros
+                  de comidas y ejercicio que el propietario carga) que un modelo
+                  de inteligencia artificial en la nube lee para redactar el
+                  resumen semanal. El proveedor es Anthropic (modelo Claude) y,
+                  como respaldo, un modelo de otro proveedor a través de
+                  OpenRouter. Si el propietario envía fotos de comidas a Coach,
+                  también las analiza el modelo. Las condiciones de tratamiento
+                  de datos de esos proveedores se rigen por sus propios
+                  términos. Los reportes se archivan como archivos privados de
+                  Coach.
                 </div>
               </li>
               <li className="flex items-start gap-3 bg-gray-900/40 p-4 rounded-xl border border-gray-800/80">
@@ -240,9 +241,10 @@ export default function CoachSaludPrivacyPage() {
                 <li>
                   Los datos no se transfieren a terceros salvo a los proveedores
                   técnicos que intervienen en la generación del reporte personal
-                  solicitado por el usuario, que son los de la sección 3:
-                  almacenamiento, modelo de inteligencia artificial y el canal de
-                  Slack del propio usuario.
+                  solicitado por el usuario: los de la sección 3 (almacenamiento,
+                  modelo de inteligencia artificial y el canal de Slack del
+                  propio usuario, si lo usa) y Notion, de donde se cargan
+                  comidas y ejercicio.
                 </li>
                 <li>
                   Ninguna persona humana tiene acceso para leer los datos de
