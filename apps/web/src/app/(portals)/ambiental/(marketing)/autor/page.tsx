@@ -421,8 +421,8 @@ export default function AmbientalAutorPage() {
               href: "/ambiental/herramientas/generador-matrices",
             },
             {
-              titulo: "Proyecto MEGIA: la paradoja del agua en el Valle Medio del Magdalena",
-              detalle: "Análisis crítico de las barreras normativas para reusar las aguas de producción de hidrocarburos, en el marco del proyecto.",
+              titulo: "Proyecto MEGIA: gestión integral del agua",
+              detalle: "Un proyecto de gestión integral del agua; el artículo cuenta lo que ya se puede publicar.",
               href: "/ambiental/blog/paradoja-agua-valle-medio-magdalena-proyecto-megia",
             },
           ]}
