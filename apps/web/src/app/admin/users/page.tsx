@@ -1,13 +1,25 @@
 import { prisma } from "@ia-next/database";
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/security/admin-session";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 
 export default async function UsersPage() {
+  // ING-D2: la página comprueba el rol por sí misma (la navegación en el cliente no vuelve a
+  // ejecutar el layout) y solo lee los campos que pinta: nunca la contraseña ni los tokens OAuth.
+  if (!(await getAdminSession())) redirect("/");
+
   const users = await prisma.user.findMany({
     orderBy: { createdAt: 'desc' },
-    include: {
-      accounts: true // To see provider (Google, etc)
-    }
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      image: true,
+      role: true,
+      createdAt: true,
+      accounts: { select: { provider: true } },
+    },
   });
 
   return (

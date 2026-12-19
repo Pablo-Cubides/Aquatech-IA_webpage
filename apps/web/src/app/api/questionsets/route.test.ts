@@ -42,7 +42,7 @@ describe("/api/questionsets authorization", () => {
 
   it("returns 403 for non-admin GET", async () => {
     getServerSessionMock.mockResolvedValue({
-      user: { email: "user@example.com" },
+      user: { id: "u1", email: "user@example.com" },
     });
     prismaMock.user.findUnique.mockResolvedValue({ role: "USER" });
 
@@ -72,7 +72,7 @@ describe("/api/questionsets authorization", () => {
 
   it("creates a questionset for ADMIN", async () => {
     getServerSessionMock.mockResolvedValue({
-      user: { email: "admin@example.com" },
+      user: { id: "a1", email: "admin@example.com" },
     });
     prismaMock.user.findUnique.mockResolvedValue({ role: "ADMIN" });
     prismaMock.questionSet.findUnique.mockResolvedValue(null);

@@ -62,10 +62,9 @@ for (const warning of warnings) {
 // Debug connection (Safe Log: never prints credentials)
 if (connectionString && mode !== "local") {
   try {
-    const url = new URL(connectionString);
-    console.log(
-      `[DB-Init] Connecting to: ${url.hostname}:${url.port}${url.pathname} (tls: ${mode})`,
-    );
+    void new URL(connectionString); // solo valida el formato
+    // ING-D2: no se escribe el host ni la base en los registros, solo el modo TLS.
+    console.log(`[DB-Init] Connecting (tls: ${mode})`);
   } catch {
     console.log("[DB-Init] Failed to parse URL");
   }

@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@ia-next/database";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { requireAdminApi } from "@/lib/security/admin-api";
 import { z } from "zod";
-
-const ALLOWED_ROLES = new Set(["ADMIN", "MODERATOR"]);
 
 const updateQuestionSetSchema = z.object({
   name: z.string().trim().min(1, "Nombre requerido").max(200),
@@ -13,33 +10,7 @@ const updateQuestionSetSchema = z.object({
     .min(1, "Debe haber al menos una pregunta"),
 });
 
-async function requirePrivilegedUser() {
-  const session = await getServerSession(authOptions);
-
-  if (!session?.user?.email) {
-    return {
-      ok: false as const,
-      response: NextResponse.json({ error: "No autorizado" }, { status: 401 }),
-    };
-  }
-
-  const user = await prisma.user.findUnique({
-    where: { email: session.user.email },
-    select: { role: true },
-  });
-
-  if (!user?.role || !ALLOWED_ROLES.has(user.role)) {
-    return {
-      ok: false as const,
-      response: NextResponse.json(
-        { error: "Acceso denegado. Se requiere rol de administrador." },
-        { status: 403 },
-      ),
-    };
-  }
-
-  return { ok: true as const };
-}
+const requirePrivilegedUser = requireAdminApi;
 
 /**
  * GET /api/questionsets/[id]
