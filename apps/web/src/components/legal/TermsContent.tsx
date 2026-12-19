@@ -217,7 +217,7 @@ export default function TermsContent({ portal = "ia" }: { portal?: "ia" | "ambie
             </p>
             <div className="bg-gray-900 p-6 rounded-lg border border-gray-800">
               <p className="text-[#CCCCCC]">
-                📧 <strong>Email:</strong> legal@aquatechia.com
+                📧 <strong>Email:</strong> contacto@aquatechia.com
               </p>
               <p className="text-[#CCCCCC] mt-3">
                 🌐 <strong>Sitio web:</strong> https://aquatechia.com

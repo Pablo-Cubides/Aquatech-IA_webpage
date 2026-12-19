@@ -1,6 +1,6 @@
 import { safeJsonLd } from "@/lib/security/safe-json-ld";
 import { AutorPerfilProfesional } from "@/components/autor/AutorPerfilProfesional";
-import { CONTACTO_MAILTO, LINKEDIN_AUTOR } from "@/lib/site-config";
+import { CONTACTO_EMAIL, CONTACTO_MAILTO, LINKEDIN_AUTOR } from "@/lib/site-config";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -296,7 +296,7 @@ export default function IAAutorPage() {
     name: "Pablo Cubides",
     jobTitle:
       "Desarrollador en IA, redes neuronales y optimización · Docente universitario",
-    email: CONTACTO_MAILTO,
+    email: CONTACTO_EMAIL,
     sameAs: ["https://www.linkedin.com/in/pacubidesg/"],
     worksFor: {
       "@type": "Organization",

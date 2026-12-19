@@ -1,6 +1,6 @@
 import { safeJsonLd } from "@/lib/security/safe-json-ld";
 import { AutorPerfilProfesional } from "@/components/autor/AutorPerfilProfesional";
-import { CONTACTO_MAILTO, LINKEDIN_AUTOR } from "@/lib/site-config";
+import { CONTACTO_EMAIL, CONTACTO_MAILTO, LINKEDIN_AUTOR } from "@/lib/site-config";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { spaceGrotesk } from "@/lib/fonts";
@@ -173,7 +173,7 @@ export default function AmbientalAutorPage() {
       "Científico ambiental · Ingeniero Químico · M. Sc. en Ingeniería Ambiental",
     description:
       "Docente e investigador especializado en gestión integral del recurso hídrico, tratamientos de agua, calidad del agua y optimización de procesos ambientales.",
-    email: CONTACTO_MAILTO,
+    email: CONTACTO_EMAIL,
     sameAs: ["https://www.linkedin.com/in/pacubidesg/"],
     worksFor: {
       "@type": "Organization",

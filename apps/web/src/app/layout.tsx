@@ -89,24 +89,26 @@ export default function RootLayout({
 }) {
   const organizationSchema = {
     "@context": "https://schema.org",
-    "@type": ["Organization", "EducationalOrganization"],
+    "@type": "Organization",
     name: "AquatechIA",
     url: SITE_URL,
     logo: DEFAULT_LOGO,
     description:
       "Dos portales independientes, de inteligencia artificial y de gestión ambiental: herramientas interactivas y guías en español.",
     sameAs: [...SOCIAL_PROFILES],
+    // Sitio personal con dos portales independientes (IA y gestión ambiental).
+    founder: { "@type": "Person", name: "Pablo Cubides" },
     knowsAbout: [
       "Inteligencia Artificial",
       "Machine Learning",
       "Gestión Ambiental",
-      "Educación",
       "Tecnología Sostenible",
     ],
     contactPoint: {
       "@type": "ContactPoint",
-      contactType: "Customer Support",
-      email: "info@aquatechia.com",
+      contactType: "customer support",
+      email: "contacto@aquatechia.com",
+      availableLanguage: "es",
     },
   };
 

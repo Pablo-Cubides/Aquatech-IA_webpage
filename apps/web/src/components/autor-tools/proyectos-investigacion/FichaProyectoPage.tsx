@@ -37,7 +37,7 @@ export default function FichaProyectoPage({
       .finally(() => setLoading(false));
   }, [id]);
 
-  const pabloEmail = process.env.NEXT_PUBLIC_PABLO_EMAIL || "pacubidesg@gmail.com";
+  const pabloEmail = process.env.NEXT_PUBLIC_PABLO_EMAIL || "contacto@aquatechia.com";
 
   const handleGenerateOutlookDraft = (e: React.FormEvent) => {
     e.preventDefault();

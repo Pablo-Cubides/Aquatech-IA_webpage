@@ -42,7 +42,7 @@ export default function PrivacyContent({ portal = "ia" }: { portal?: "ia" | "amb
             <div className="bg-gray-900 p-4 rounded-lg">
               <p className="text-sm text-[#CCCCCC]">
                 📧 Email:{" "}
-                <span className="text-gray-200">privacy@aquatechia.com</span>
+                <span className="text-gray-200">contacto@aquatechia.com</span>
               </p>
               <p className="text-sm text-[#CCCCCC] mt-2">
                 🌐 Sitio web:{" "}
@@ -191,7 +191,7 @@ export default function PrivacyContent({ portal = "ia" }: { portal?: "ia" | "amb
             </ul>
             <p className="text-[#CCCCCC] text-sm mt-4">
               Para ejercer estos derechos, contacta a:{" "}
-              <strong>privacy@aquatechia.com</strong>
+              <strong>contacto@aquatechia.com</strong>
             </p>
           </section>
 
@@ -305,7 +305,7 @@ export default function PrivacyContent({ portal = "ia" }: { portal?: "ia" | "amb
             </p>
             <div className="text-[#CCCCCC] space-y-2">
               <p>
-                📧 <strong>Email:</strong> privacy@aquatechia.com
+                📧 <strong>Email:</strong> contacto@aquatechia.com
               </p>
               <p>
                 💬 <strong>Centro de soporte:</strong>{" "}
