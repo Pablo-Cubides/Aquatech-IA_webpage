@@ -44,7 +44,9 @@ Retención: **12 meses**, como promete la política de privacidad (ING-B6). Una 
 **modo informe**: cuenta las filas con más de 12 meses y no borra nada. Solo con
 `ANALYTICS_RETENTION_MODE=delete` (variable de Vercel) borra. Requiere `CRON_SECRET`; sin ella
 la ruta responde 503. El resultado queda en los registros de la función
-(`[analytics-retention] mode=… total=… expired=… deleted=…`).
+(`[analytics-retention] mode=… total=… expired=… deleted=…`), que Vercel conserva solo ~1 h; por eso cada
+ejecución escribe además una fila en `system_logs` (`message = 'analytics-retention'`, `context` con modo,
+total, vencidas, borradas y fecha; sin datos personales): `SELECT created_at, context FROM system_logs WHERE message = 'analytics-retention' ORDER BY created_at DESC;`.
 
 ## Eventos
 
