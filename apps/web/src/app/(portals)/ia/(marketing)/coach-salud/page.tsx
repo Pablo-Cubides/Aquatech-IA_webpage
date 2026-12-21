@@ -168,8 +168,9 @@ export default function CoachSaludPage() {
                 Resúmenes con IA
               </h3>
               <p className="text-sm text-gray-400">
-                Procesamiento analítico privado para sintetizar metas personales
-                y progresos semanales.
+                Un modelo de IA de un proveedor en la nube sintetiza el
+                informe semanal de metas y progresos. Detalles en la política de
+                privacidad.
               </p>
             </div>
 
@@ -181,8 +182,9 @@ export default function CoachSaludPage() {
                 Sin Fines Comerciales
               </h3>
               <p className="text-sm text-gray-400">
-                Cero publicidad, cero monetización y ninguna transferencia de
-                datos a redes de marketing o terceros.
+                Cero publicidad y cero monetización: ningún dato se vende ni se
+                comparte con redes de marketing. Los proveedores técnicos que
+                intervienen se detallan en la política de privacidad.
               </p>
             </div>
           </div>
@@ -211,9 +213,9 @@ export default function CoachSaludPage() {
                   1. Autenticación y Supabase
                 </h3>
                 <p className="text-sm text-gray-400">
-                  Los tokens de acceso OAuth se almacenan de forma segura y
-                  cifrada en una base de datos privada de Supabase perteneciente
-                  al usuario.
+                  Los tokens de acceso OAuth se almacenan en una base de datos
+                  privada de Supabase, protegidos con acceso restringido
+                  (seguridad a nivel de fila, solo cuenta de servicio).
                 </p>
               </div>
             </div>
@@ -230,9 +232,10 @@ export default function CoachSaludPage() {
                   2. Procesamiento y Coach IA
                 </h3>
                 <p className="text-sm text-gray-400">
-                  Un modelo de inteligencia artificial analiza las métricas de
-                  la semana y genera reportes derivados guardados como archivos
-                  privados de Coach.
+                  Un modelo de inteligencia artificial de un proveedor en la
+                  nube lee un informe semanal de las métricas (promedios,
+                  últimas mediciones y alertas) y genera reportes derivados guardados
+                  como archivos privados de Coach.
                 </p>
               </div>
             </div>
