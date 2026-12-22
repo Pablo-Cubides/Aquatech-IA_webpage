@@ -47,7 +47,7 @@ describe("sitemap", () => {
     for (const ruta of LISTA) {
       const entrada = porUrl.get(ruta);
       expect(entrada, `${ruta} está en el sitemap`).toBeDefined();
-      expect(new Date(entrada!.lastModified as Date).toISOString(), ruta).toBe(LASTMOD_22);
+      expect(new Date((entrada?.lastModified ?? "") as Date).toISOString(), ruta).toBe(LASTMOD_22);
     }
     // Un artículo fuera de la lista (solo se le cambió un enlace) NO recibe la fecha de hoy.
     for (const ruta of ["/ambiental/blog/como-leer-informe-laboratorio-agua-parametros", "/ambiental/blog/residuos-fiestas-fin-de-ano-agua"]) {
@@ -67,7 +67,9 @@ describe("sitemap", () => {
 describe("el JSON-LD y la página no cambian por la fecha del sitemap", () => {
   const articulos = LISTA.filter((r) => r.includes("/blog/")).map((ruta) => {
     const [, portal, , slug] = ruta.split("/");
-    return { portal: portal as "ia" | "ambiental", article: getStaticArticles(portal as "ia" | "ambiental").find((a) => a.slug === slug)! };
+    const article = getStaticArticles(portal as "ia" | "ambiental").find((a) => a.slug === slug);
+    if (!article) throw new Error(`${ruta} no existe en el registro`);
+    return { portal: portal as "ia" | "ambiental", article };
   });
 
   it("dateModified del JSON-LD sale solo del campo del artículo, nunca de la fuente del sitemap", () => {

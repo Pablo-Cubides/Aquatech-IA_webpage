@@ -63,6 +63,8 @@
  * Recalculado el 2026-12-22 (RIG-036: IDW atribuido solo al caso del río Pamplonita, sin «El Niño», enlace de la fuente corregido; Halloween sin la
  * atribución a un estudio sin fuente); plain-text.ts sin cambios.
  * Recalculado el 2026-12-22 (RIG-037: plan de contingencia, «reducciones de agua fresca con cada combinación»); plain-text.ts sin cambios.
+ * Recalculado el 2026-12-22 (ING-H1 / PR 2: se retira software-gestion-ambiental-agua, unido en gestion-ambiental-empresarial-colombia; el corpus
+ * pierde ese artículo y nada más), sobre main f98a8a8; plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -70,7 +72,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "475e7c1633e71d109eca49a0812208f6b17a3d90f1385913d9e08032b7ea97d6";
+const EXPECTED_SHA256 = "d0a581be9e796c87ce6bd483032299fa96c17840a997cc2445a0bf772b48a21e";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
