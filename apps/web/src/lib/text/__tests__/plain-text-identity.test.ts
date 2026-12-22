@@ -60,6 +60,8 @@
  * correcciones de la ANLA y fuentes; tres enlaces al origen cambian de destino; doble contaminante en el plan de contingencia); plain-text.ts sin cambios.
  * Recalculado el 2026-12-22 (RED-014 punto 4 / RIG-035 2b: Enterprise «según estimaciones de terceros» en ChatGPT, Gemini y Claude para empresas;
  * sin las cifras sin fuente del estudio de Halloween); plain-text.ts sin cambios.
+ * Recalculado el 2026-12-22 (RIG-036: IDW atribuido solo al caso del río Pamplonita, sin «El Niño», enlace de la fuente corregido; Halloween sin la
+ * atribución a un estudio sin fuente); plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -67,7 +69,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "17cf79edaaf7c44543b9e64200d0af96c8f81bd1a3bea633610779c577d4b8df";
+const EXPECTED_SHA256 = "437a2a7fd12174c036c63eda0380fa01bb73eac7d22e780aec28a0b085ad9ee3";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
