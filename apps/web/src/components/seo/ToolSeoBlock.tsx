@@ -9,6 +9,7 @@
 import { safeJsonLd } from "@/lib/security/safe-json-ld";
 import React from "react";
 import { getToolBySlug } from "@/lib/services/tools-registry";
+import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { SITE_URL, DEFAULT_LOGO } from "@/lib/site-config";
 import { inlineMarkdownToHtml } from "@/lib/text/plain-text";
@@ -18,6 +19,24 @@ import { TOOL_PUBLISHED } from "@/lib/seo/tool-dates";
 type Portal = "ia" | "ambiental";
 
 export type ToolRelatedLink = { href: string; label: string };
+
+/** Máximo de artículos relacionados por herramienta (RED-009 C5.3). */
+export const MAX_RELATED_ARTICLES = 3;
+
+/**
+ * Enlaces a los artículos de `tool.relatedArticles`, resueltos contra el registro de artículos del portal (titulo y URL salen
+ * del articulo, asi que no se desincronizan). Un slug que no existe o que fue retirado no genera enlace.
+ */
+export function resolveRelatedArticles(slugs: string[] | undefined, portal: Portal): ToolRelatedLink[] {
+  if (!slugs?.length) return [];
+  const articles = getStaticArticles(portal);
+  const links: ToolRelatedLink[] = [];
+  for (const slug of slugs.slice(0, MAX_RELATED_ARTICLES)) {
+    const article = articles.find((a) => a.slug === slug);
+    if (article) links.push({ href: `/${portal}/blog/${article.slug}`, label: article.title });
+  }
+  return links;
+}
 
 export default function ToolSeoBlock({
   slug,
@@ -53,6 +72,7 @@ export default function ToolSeoBlock({
         };
 
   const faqs = buildToolFaqs(tool, portal);
+  const relatedLinks = related ?? resolveRelatedArticles(tool.relatedArticles, portal);
 
   const webApp = {
     "@context": "https://schema.org",
@@ -112,11 +132,11 @@ export default function ToolSeoBlock({
         ))}
       </div>
 
-      {related?.length ? (
+      {relatedLinks.length ? (
         <>
           <h2 className={`mt-12 text-2xl font-bold ${tone.heading}`}>Artículos relacionados</h2>
           <ul className="mt-4 list-disc space-y-2 pl-5">
-            {related.map((link) => (
+            {relatedLinks.map((link) => (
               <li key={link.href}>
                 <a href={link.href} className={tone.link}>
                   {link.label}

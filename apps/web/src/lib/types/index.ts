@@ -14,6 +14,12 @@ export interface Tool {
   version: string;
   status: "stable" | "beta" | "deprecated";
   portal: "ia" | "ambiental";
+  /**
+   * Slugs de artículos YA publicados (mismo portal) a los que enlaza la herramienta, como máximo 3 (RED-009 C5.3).
+   * Un mapa de datos, no enlaces escritos a mano en cada página: `ToolSeoBlock` los resuelve contra el registro de
+   * artículos, y una prueba exige que existan.
+   */
+  relatedArticles?: string[];
   seo: {
     title: string;
     description: string;
