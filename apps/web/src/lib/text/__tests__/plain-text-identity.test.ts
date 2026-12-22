@@ -62,6 +62,7 @@
  * sin las cifras sin fuente del estudio de Halloween); plain-text.ts sin cambios.
  * Recalculado el 2026-12-22 (RIG-036: IDW atribuido solo al caso del río Pamplonita, sin «El Niño», enlace de la fuente corregido; Halloween sin la
  * atribución a un estudio sin fuente); plain-text.ts sin cambios.
+ * Recalculado el 2026-12-22 (RIG-037: plan de contingencia, «reducciones de agua fresca con cada combinación»); plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -69,7 +70,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "437a2a7fd12174c036c63eda0380fa01bb73eac7d22e780aec28a0b085ad9ee3";
+const EXPECTED_SHA256 = "475e7c1633e71d109eca49a0812208f6b17a3d90f1385913d9e08032b7ea97d6";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
