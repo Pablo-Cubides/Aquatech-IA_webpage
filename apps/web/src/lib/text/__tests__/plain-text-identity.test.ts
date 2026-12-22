@@ -54,6 +54,15 @@
  * PR 61), sobre main ee78c79; plain-text.ts sin cambios.
  * Recalculado el 2026-12-18 tras fusionar main (8f439e4, con la guía de Modelos en tendencia de la PR 62) en la rama del IRCA: suma de ambos
  * cambios de contenido; plain-text.ts sin cambios.
+ * Recalculado el 2026-12-22 por cambio de CONTENIDO (RED-014 / SPEC-214: respuesta corta, diferencia entre Leopold y Conesa y enlaces en el artículo de
+ * matrices EIA; respuesta corta, preguntas frecuentes y enlaces en el de modelos de lenguaje), sobre main f7c6bba; plain-text.ts sin cambios.
+ * Recalculado el 2026-12-22 (RED-014 partes 3 y 4 / RIG-035: el artículo de software de gestión ambiental se une en el de gestión ambiental empresarial, con
+ * correcciones de la ANLA y fuentes; tres enlaces al origen cambian de destino; doble contaminante en el plan de contingencia); plain-text.ts sin cambios.
+ * Recalculado el 2026-12-22 (RED-014 punto 4 / RIG-035 2b: Enterprise «según estimaciones de terceros» en ChatGPT, Gemini y Claude para empresas;
+ * sin las cifras sin fuente del estudio de Halloween); plain-text.ts sin cambios.
+ * Recalculado el 2026-12-22 (RIG-036: IDW atribuido solo al caso del río Pamplonita, sin «El Niño», enlace de la fuente corregido; Halloween sin la
+ * atribución a un estudio sin fuente); plain-text.ts sin cambios.
+ * Recalculado el 2026-12-22 (RIG-037: plan de contingencia, «reducciones de agua fresca con cada combinación»); plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -61,7 +70,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "a178ffb1543b8662521345aa953b0e6ae9bf015a6a51f3f9ca14d723469f7446";
+const EXPECTED_SHA256 = "475e7c1633e71d109eca49a0812208f6b17a3d90f1385913d9e08032b7ea97d6";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
