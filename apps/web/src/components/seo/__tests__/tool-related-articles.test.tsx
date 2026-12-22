@@ -50,6 +50,7 @@ describe("relatedArticles de las herramientas", () => {
     expect(html).toContain("Artículos relacionados");
     expect(html).toContain('href="/ia/blog/difusion-stable-diffusion"');
     expect(html).toContain('href="/ia/blog/disfraz-halloween-inteligencia-artificial"');
+    expect(renderToStaticMarkup(<ToolSeoBlock slug="parametros-decodificacion" portal="ia" />)).toContain('href="/ia/blog/tokens-en-espanol-medicion-reproducible"');
     const agua = renderToStaticMarkup(<ToolSeoBlock slug="indice-calidad-agua" portal="ambiental" />);
     expect(agua).toContain('href="/ambiental/blog/calculadora-irca-calidad-agua"');
     expect(agua).toContain('href="/ambiental/blog/como-leer-informe-laboratorio-agua-parametros"');

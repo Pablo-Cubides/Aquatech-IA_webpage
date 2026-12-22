@@ -69,7 +69,7 @@ export const iaTools: Tool[] = [
     version: "1.0.0",
     status: "stable",
     portal: "ia",
-    relatedArticles: ["agentes-de-inteligencia-artificial-para-negocios"],
+    relatedArticles: ["que-es-un-modelo-de-lenguaje"],
     seo: {
       title: "Cómo la IA Filtra Respuestas | Herramientas IA | AquatechIA",
       description:
@@ -94,7 +94,7 @@ export const iaTools: Tool[] = [
     version: "1.0.0",
     status: "stable",
     portal: "ia",
-    relatedArticles: ["chatgpt-gemini-claude-para-empresas", "introduccion-a-los-agentes-autonomos-en-ingenieria", "que-es-un-modelo-de-lenguaje"],
+    relatedArticles: ["tokens-en-espanol-medicion-reproducible", "que-es-un-modelo-de-lenguaje"],
     seo: {
       title:
         "Parámetros de Decodificación (LLM Tune) | Herramientas IA | AquatechIA",
@@ -120,7 +120,7 @@ export const iaTools: Tool[] = [
     version: "1.0.0",
     status: "stable",
     portal: "ia",
-    relatedArticles: ["chatgpt-gemini-claude-para-empresas", "disfraz-halloween-inteligencia-artificial"],
+    relatedArticles: ["chatgpt-gemini-claude-para-empresas", "que-es-un-modelo-de-lenguaje"],
     seo: {
       title: "Modelos de IA en tendencia: Hugging Face | AquatechIA",
       description:

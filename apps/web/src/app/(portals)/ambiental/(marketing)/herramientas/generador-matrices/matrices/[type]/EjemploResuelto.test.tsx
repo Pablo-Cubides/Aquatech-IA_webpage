@@ -14,6 +14,7 @@ describe("EjemploResuelto", () => {
     for (const texto of textos) expect(html).toContain(texto);
     expect(html).toContain('href="/ambiental/blog/matrices-eia-leopold-conesa"');
     expect(html).toContain("valores son ilustrativos");
+    if (type === "battelle") expect(html).toContain("escala simplificada de esta herramienta; el método original usa funciones de transformación a una escala de 0 a 1");
   });
 
   it("un tipo desconocido no pinta nada", () => {

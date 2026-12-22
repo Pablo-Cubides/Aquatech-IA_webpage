@@ -109,7 +109,7 @@ function Battelle() {
     <>
       <p className="text-gray-700">
         Cuatro parámetros del mismo caso, con UIA = UIP × (calidad con proyecto − calidad sin proyecto). La calidad va de 1 (muy mala) a 4
-        (buena). Los pesos suman {totalUip} UIP de los 1000 que repartiría un estudio completo.
+        (buena). Es la escala simplificada de esta herramienta; el método original usa funciones de transformación a una escala de 0 a 1. Los pesos suman {totalUip} UIP de los 1000 que repartiría un estudio completo.
       </p>
       <Tabla descripcion="Ejemplo resuelto del sistema Battelle-Columbus">
         <thead>
