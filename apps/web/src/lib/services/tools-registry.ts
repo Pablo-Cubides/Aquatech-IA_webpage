@@ -16,6 +16,7 @@ export const iaTools: Tool[] = [
     version: "1.0.0",
     status: "stable",
     portal: "ia",
+    relatedArticles: ["que-es-un-modelo-de-lenguaje", "tokens-en-espanol-medicion-reproducible", "consumo-de-agua-de-la-inteligencia-artificial"],
     seo: {
       title: "Cómo Funcionan los LLMs | Herramientas IA | AquatechIA",
       description:
@@ -42,6 +43,7 @@ export const iaTools: Tool[] = [
     version: "1.0.0",
     status: "stable",
     portal: "ia",
+    relatedArticles: ["difusion-stable-diffusion", "disfraz-halloween-inteligencia-artificial"],
     seo: {
       title: "Visor de Difusión (PixelGen) | Herramientas IA | AquatechIA",
       description:
@@ -67,6 +69,7 @@ export const iaTools: Tool[] = [
     version: "1.0.0",
     status: "stable",
     portal: "ia",
+    relatedArticles: ["agentes-de-inteligencia-artificial-para-negocios"],
     seo: {
       title: "Cómo la IA Filtra Respuestas | Herramientas IA | AquatechIA",
       description:
@@ -91,6 +94,7 @@ export const iaTools: Tool[] = [
     version: "1.0.0",
     status: "stable",
     portal: "ia",
+    relatedArticles: ["chatgpt-gemini-claude-para-empresas", "introduccion-a-los-agentes-autonomos-en-ingenieria", "que-es-un-modelo-de-lenguaje"],
     seo: {
       title:
         "Parámetros de Decodificación (LLM Tune) | Herramientas IA | AquatechIA",
@@ -116,6 +120,7 @@ export const iaTools: Tool[] = [
     version: "1.0.0",
     status: "stable",
     portal: "ia",
+    relatedArticles: ["chatgpt-gemini-claude-para-empresas", "disfraz-halloween-inteligencia-artificial"],
     seo: {
       title: "Modelos de IA en tendencia: Hugging Face | AquatechIA",
       description:
@@ -141,6 +146,7 @@ export const iaTools: Tool[] = [
     version: "1.0.0",
     status: "stable",
     portal: "ia",
+    relatedArticles: ["consumo-de-agua-de-la-inteligencia-artificial"],
     seo: {
       title: "Papers de IA | Investigación ArXiv | AquatechIA",
       description:
@@ -189,6 +195,7 @@ export const ambientalTools: Tool[] = [
     version: "1.0.0",
     status: "stable",
     portal: "ambiental",
+    relatedArticles: ["navegador-normas-ambientales", "tratamiento-de-aguas-residuales-industriales-en-colombia", "como-leer-informe-laboratorio-agua-parametros"],
     seo: {
       title: "Normas Ambientales | Herramientas Sostenibles",
       description:
@@ -207,6 +214,7 @@ export const ambientalTools: Tool[] = [
     version: "1.0.0",
     status: "stable",
     portal: "ambiental",
+    relatedArticles: ["matrices-eia-leopold-conesa", "gestion-ambiental-empresarial-colombia"],
     seo: {
       title: "Generador de Matrices EIA | Herramientas Ambientales",
       description:
@@ -232,6 +240,7 @@ export const ambientalTools: Tool[] = [
     version: "1.0.0",
     status: "stable",
     portal: "ambiental",
+    relatedArticles: ["como-predecir-riesgos-de-calidad-del-agua-con-turbidez-ph-cloro-residual-e-irca"],
     seo: {
       title: "Análisis de Correlaciones | Herramientas Sostenibles",
       description:
@@ -250,6 +259,7 @@ export const ambientalTools: Tool[] = [
     version: "1.0.0",
     status: "stable",
     portal: "ambiental",
+    relatedArticles: ["calculadora-irca-calidad-agua", "como-leer-informe-laboratorio-agua-parametros", "como-predecir-riesgos-de-calidad-del-agua-con-turbidez-ph-cloro-residual-e-irca"],
     seo: {
       title: "Calculadora de Índices de Calidad de Agua | IRCA, WQI, DWQI",
       description:
@@ -277,6 +287,7 @@ export const ambientalTools: Tool[] = [
     version: "1.0.0",
     status: "stable",
     portal: "ambiental",
+    relatedArticles: ["indices-calidad-aire-aqi-ica"],
     seo: {
       title: "Calculadora de Índices de Calidad del Aire | AQI, ICA, IBOCA",
       description:
