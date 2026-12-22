@@ -23,6 +23,9 @@ export const RETIRED_ARTICLES = [
   // 2026-11-24: competian por "implementar IA en una empresa" (posiciones 27 a 82). La guia practica absorbe a esta; sus secciones
   // unicas (seis dimensiones de evaluacion y arquitectura/MLOps/Centro de Excelencia) pasaron a la guia por la API.
   { portal: "ia", slug: "como-implementar-ia-en-una-empresa", to: "/ia/blog/guia-practica-implementacion-ia-empresas" },
+  // 2026-12-22 (ING-H1, RIG-035): se unio dentro de gestion-ambiental-empresarial-colombia (PR 83), que conserva sus datos y
+  // su seccion de funciones del software. La redireccion es permanente (308, como las demas del archivo).
+  { portal: "ambiental", slug: "software-gestion-ambiental-agua", to: "/ambiental/blog/gestion-ambiental-empresarial-colombia" },
 ];
 
 /** @param {string} portal @param {string} slug */

@@ -41,7 +41,6 @@ import iaIaParaCierreDeAnoEmpresa from "./ia/ia-para-cierre-de-ano-empresa";
 import ambientalComoLeerInformeLaboratorioAguaParametros from "./ambiental/como-leer-informe-laboratorio-agua-parametros";
 import ambientalHumedalesArtificialesAguasResiduales from "./ambiental/humedales-artificiales-aguas-residuales";
 import ambientalPlanDeContingenciaSequiaIndustriaColombia from "./ambiental/plan-de-contingencia-sequia-industria-colombia";
-import ambientalSoftwareGestionAmbientalAgua from "./ambiental/software-gestion-ambiental-agua";
 import ambientalTratamientoDeAguasResidualesIndustrialesEnColombia from "./ambiental/tratamiento-de-aguas-residuales-industriales-en-colombia";
 import ambientalGestionAmbientalEmpresarialColombia from "./ambiental/gestion-ambiental-empresarial-colombia";
 import ambientalComoPredecirRiesgosDeCalidadDelAguaConTurbidezPhCloroResidualEIrca from "./ambiental/como-predecir-riesgos-de-calidad-del-agua-con-turbidez-ph-cloro-residual-e-irca";
@@ -78,7 +77,6 @@ export const NEW_AMBIENTAL_ARTICLES_V2: BlogArticle[] = [
   ambientalComoLeerInformeLaboratorioAguaParametros,
   ambientalHumedalesArtificialesAguasResiduales,
   ambientalPlanDeContingenciaSequiaIndustriaColombia,
-  ambientalSoftwareGestionAmbientalAgua,
   ambientalTratamientoDeAguasResidualesIndustrialesEnColombia,
   ambientalGestionAmbientalEmpresarialColombia,
   ambientalComoPredecirRiesgosDeCalidadDelAguaConTurbidezPhCloroResidualEIrca,
