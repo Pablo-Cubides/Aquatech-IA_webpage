@@ -40,7 +40,7 @@
     "maplibre-gl": "^6.16.0",
     "next": "16.4.5",
     "next-auth": "^4.24.15",
-    "papaparse": "^5.7.0",
+    "papaparse": "^5.7.2",
     "pdfkit": "^0.17.2",
     "pg": "^8.23.1",
     "react": "19.3.1",
