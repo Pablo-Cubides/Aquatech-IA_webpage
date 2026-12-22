@@ -58,6 +58,8 @@
  * matrices EIA; respuesta corta, preguntas frecuentes y enlaces en el de modelos de lenguaje), sobre main f7c6bba; plain-text.ts sin cambios.
  * Recalculado el 2026-12-22 (RED-014 partes 3 y 4 / RIG-035: el artículo de software de gestión ambiental se une en el de gestión ambiental empresarial, con
  * correcciones de la ANLA y fuentes; tres enlaces al origen cambian de destino; doble contaminante en el plan de contingencia); plain-text.ts sin cambios.
+ * Recalculado el 2026-12-22 (RED-014 punto 4 / RIG-035 2b: Enterprise «según estimaciones de terceros» en ChatGPT, Gemini y Claude para empresas;
+ * sin las cifras sin fuente del estudio de Halloween); plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -65,7 +67,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "a4481a2b7092b11a2f549fba36297aaf7d9d9322784ea8742b876c76f92974fc";
+const EXPECTED_SHA256 = "17cf79edaaf7c44543b9e64200d0af96c8f81bd1a3bea633610779c577d4b8df";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
