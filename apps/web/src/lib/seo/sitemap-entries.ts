@@ -4,6 +4,7 @@ import { getCategories } from "@/lib/blog-seo";
 import { getArticlesForIndexing } from "@/lib/articles-for-indexing";
 import { SITE_URL } from "@/lib/site-config";
 import { realModifiedDate, toSchemaDateTime } from "@/lib/seo/article-dates";
+import { sitemapLastmodFor } from "@/lib/seo/sitemap-lastmod";
 
 /**
  * Entradas del sitemap. Las sirve app/seo/sitemap/route.ts (un route handler, NO sitemap.ts) y /sitemap.xml se
@@ -19,8 +20,9 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     return parsed && !Number.isNaN(parsed.getTime()) ? parsed : undefined;
   };
   // Ultima modificacion real si el articulo la declara; si no, la fecha de publicacion (nunca una fecha mas reciente que las conocidas).
-  const articleLastMod = (article: { date: string; dateModified?: string | null }) =>
-    realDate(realModifiedDate(article) ?? article.date);
+  // Si la ruta tiene un cambio de fondo registrado SOLO para el sitemap (lib/seo/sitemap-lastmod.ts), manda esa fecha; no toca el JSON-LD.
+  const articleLastMod = (article: { date: string; dateModified?: string | null }, pathname: string) =>
+    realDate(sitemapLastmodFor(pathname) ?? realModifiedDate(article) ?? article.date);
 
   // Get tools for both portals
   const iaTools = getToolsByPortal("ia");
@@ -124,7 +126,7 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   // IA Blog Article pages
   const iaArticlePages: MetadataRoute.Sitemap = iaArticles.map((article) => ({
     url: `${baseUrl}/ia/blog/${article.slug}`,
-    lastModified: articleLastMod(article),
+    lastModified: articleLastMod(article, `/ia/blog/${article.slug}`),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
@@ -183,6 +185,7 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     // Paginas de metodologia (formula, pasos, referencias): /matrices/[type] solo acepta estos tres ids.
     ...["leopold", "conesa", "battelle"].map((type) => ({
       url: `${baseUrl}/ambiental/herramientas/generador-matrices/matrices/${type}`,
+      lastModified: realDate(sitemapLastmodFor(`/ambiental/herramientas/generador-matrices/matrices/${type}`)),
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
@@ -211,7 +214,7 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const ambientalArticlePages: MetadataRoute.Sitemap = ambientalArticles.map(
     (article) => ({
       url: `${baseUrl}/ambiental/blog/${article.slug}`,
-      lastModified: articleLastMod(article),
+      lastModified: articleLastMod(article, `/ambiental/blog/${article.slug}`),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     }),
