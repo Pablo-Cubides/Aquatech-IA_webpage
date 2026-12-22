@@ -32,7 +32,7 @@ describe("retiro de software-gestion-ambiental-agua", () => {
     expect((await buildSitemapEntries()).some((e) => e.url.includes(SLUG))).toBe(false);
   });
 
-  it("ningún archivo del código fuente enlaza al slug retirado (salvo su redirección y esta prueba)", () => {
+  it("ningún archivo del código fuente enlaza al slug retirado (salvo su redirección; las pruebas lo nombran a propósito)", () => {
     const raiz = path.resolve(__dirname, "../..");
     const usos: string[] = [];
     const recorrer = (dir: string) => {
@@ -40,12 +40,12 @@ describe("retiro de software-gestion-ambiental-agua", () => {
         const completa = path.join(dir, nombre.name);
         if (nombre.isDirectory()) {
           if (nombre.name !== "node_modules" && nombre.name !== ".next") recorrer(completa);
-        } else if (/\.(ts|tsx|mjs|json|md)$/.test(nombre.name) && fs.readFileSync(completa, "utf8").includes(SLUG)) {
+        } else if (/\.(ts|tsx|mjs|json|md)$/.test(nombre.name) && !/\.test\./.test(nombre.name) && fs.readFileSync(completa, "utf8").includes(SLUG)) {
           usos.push(path.relative(raiz, completa).replace(/\\/g, "/"));
         }
       }
     };
     recorrer(raiz);
-    expect(usos.filter((u) => !/retired-software-gestion\.test|retired-articles\.mjs|tool-related-articles\.test|sitemap-lastmod\.test/.test(u))).toEqual([]);
+    expect(usos.filter((u) => !/retired-articles\.mjs/.test(u))).toEqual([]);
   });
 });
