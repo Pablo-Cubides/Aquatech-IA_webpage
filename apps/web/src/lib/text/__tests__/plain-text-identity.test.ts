@@ -54,6 +54,8 @@
  * PR 61), sobre main ee78c79; plain-text.ts sin cambios.
  * Recalculado el 2026-12-18 tras fusionar main (8f439e4, con la guía de Modelos en tendencia de la PR 62) en la rama del IRCA: suma de ambos
  * cambios de contenido; plain-text.ts sin cambios.
+ * Recalculado el 2026-12-22 por cambio de CONTENIDO (RED-014 / SPEC-214: respuesta corta, diferencia entre Leopold y Conesa y enlaces en el artículo de
+ * matrices EIA; respuesta corta, preguntas frecuentes y enlaces en el de modelos de lenguaje), sobre main f7c6bba; plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -61,7 +63,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "a178ffb1543b8662521345aa953b0e6ae9bf015a6a51f3f9ca14d723469f7446";
+const EXPECTED_SHA256 = "c9788ae8e329f212bc1da1b32decf585bd34f89e2b7907f35bd181655db0f778";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 
