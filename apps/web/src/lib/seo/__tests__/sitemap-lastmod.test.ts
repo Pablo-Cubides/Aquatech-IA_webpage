@@ -25,11 +25,14 @@ const LISTA = [
 ];
 // Medianoche de Colombia (-05:00) del 22-dic.
 const LASTMOD_22 = "2026-12-22T05:00:00.000Z";
+// RIG-040 (23-dic): el artículo de gestión ambiental empresarial recibe su propia fecha.
+const LASTMOD_23 = "2026-12-23T05:00:00.000Z";
+const DEL_23 = "/ambiental/blog/gestion-ambiental-empresarial-colombia";
 
 describe("fuente del sitemap", () => {
   it("tiene exactamente la lista aprobada, con fecha AAAA-MM-DD real del 22-dic-2026", () => {
     expect(Object.keys(SITEMAP_LASTMOD).sort()).toEqual([...LISTA].sort());
-    for (const fecha of Object.values(SITEMAP_LASTMOD)) expect(fecha).toBe("2026-12-22");
+    for (const [ruta, fecha] of Object.entries(SITEMAP_LASTMOD)) expect(fecha, ruta).toBe(ruta === DEL_23 ? "2026-12-23" : "2026-12-22");
   });
 
   it("cada artículo de la lista existe en el registro y no está retirado", () => {
@@ -47,7 +50,7 @@ describe("sitemap", () => {
     for (const ruta of LISTA) {
       const entrada = porUrl.get(ruta);
       expect(entrada, `${ruta} está en el sitemap`).toBeDefined();
-      expect(new Date((entrada?.lastModified ?? "") as Date).toISOString(), ruta).toBe(LASTMOD_22);
+      expect(new Date((entrada?.lastModified ?? "") as Date).toISOString(), ruta).toBe(ruta === DEL_23 ? LASTMOD_23 : LASTMOD_22);
     }
     // Un artículo fuera de la lista (solo se le cambió un enlace) NO recibe la fecha de hoy.
     for (const ruta of ["/ambiental/blog/como-leer-informe-laboratorio-agua-parametros", "/ambiental/blog/residuos-fiestas-fin-de-ano-agua"]) {
