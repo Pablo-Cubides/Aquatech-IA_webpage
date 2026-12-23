@@ -33,7 +33,7 @@ const article: BlogArticle = parseMigratedArticle({
       {
         id: "incentivos-tributarios-ambientales-cifras-publicadas-por-la-anla",
         title: "Incentivos tributarios ambientales: cifras publicadas por la ANLA",
-        content: "La ANLA publica en sus informes de gestión el volumen de los incentivos tributarios que certifica. En 2018, según su informe de gestión, la ANLA expidió 703 certificaciones ambientales de incentivos tributarios (exclusión de IVA, deducción y descuento en renta), que promovieron inversiones por más de 1,2 billones de pesos y ahorros estimados para los contribuyentes por más de 357.076 millones (Informe de gestión ANLA 2018, pág. 63 del PDF). En 2023, 344 solicitudes fueron viables o parcialmente viables, con incentivos por unos 147 mil millones de pesos e inversiones por más de 739 mil millones (Informe de gestión ANLA 2023, pág. 173 del PDF)."
+        content: "La ANLA publica en sus informes de gestión el volumen de los incentivos tributarios que certifica. En 2018, según su informe de gestión, la ANLA expidió 703 certificaciones ambientales de incentivos tributarios (exclusión de IVA, deducción y descuento en renta), que promovieron inversiones por más de 1,2 billones de pesos y ahorros estimados para los contribuyentes por más de 357.076 millones (Informe de gestión ANLA 2018, págs. 63–64 del PDF). En 2023, 344 solicitudes fueron viables o parcialmente viables, con incentivos por unos 147 mil millones de pesos e inversiones por más de 739 mil millones (Informe de gestión ANLA 2023, pág. 173 del PDF)."
       },
       {
         id: "fundamentos-y-ajustes-metodologicos-al-indice-de-escasez-del-recurso-hidrico",
@@ -109,7 +109,7 @@ const article: BlogArticle = parseMigratedArticle({
       title: "Informe de gestión 2018",
       url: "https://www.anla.gov.co/documentos/institucional/05_planeacion/15_informegestion/2018/informe-gestion-2018.pdf",
       source: "Autoridad Nacional de Licencias Ambientales (ANLA), 2018",
-      description: "703 certificaciones ambientales de incentivos tributarios, con inversiones por más de $1,2 billones y ahorros estimados por más de $357.076 millones (pág. 63 del PDF). Consultado el 23 de diciembre de 2026.",
+      description: "703 certificaciones ambientales de incentivos tributarios, con inversiones por más de $1,2 billones y ahorros estimados por más de $357.076 millones (págs. 63–64 del PDF). Consultado el 23 de diciembre de 2026.",
     },
     {
       title: "Informe de gestión 2023",
