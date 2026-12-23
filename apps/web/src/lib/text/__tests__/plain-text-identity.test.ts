@@ -65,6 +65,8 @@
  * Recalculado el 2026-12-22 (RIG-037: plan de contingencia, «reducciones de agua fresca con cada combinación»); plain-text.ts sin cambios.
  * Recalculado el 2026-12-22 (ING-H1 / PR 2: se retira software-gestion-ambiental-agua, unido en gestion-ambiental-empresarial-colombia; el corpus
  * pierde ese artículo y nada más), sobre main f98a8a8; plain-text.ts sin cambios.
+ * Recalculado el 2026-12-23 (RED-015 / RIG-040: cuatro datos corregidos en gestion-ambiental-empresarial-colombia y desafio-agua-america-latina-rural-estadisticas;
+ * la serie ANLA 2012-2018 se sustituye por las cifras de los informes de gestión 2018 y 2023); plain-text.ts sin cambios.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -72,7 +74,7 @@ import { getStaticArticles } from "@/lib/blog-articles";
 import { guidesData } from "@/lib/guides-data";
 import { toPlainText, type PlainTextOptions } from "../plain-text";
 
-const EXPECTED_SHA256 = "d0a581be9e796c87ce6bd483032299fa96c17840a997cc2445a0bf772b48a21e";
+const EXPECTED_SHA256 = "7538124f03a0f2a4ea9f098db18b76289565411c2b77c1c3d0404e0509e091a5";
 
 const MODES: PlainTextOptions[] = [{}, { multiline: true }, { keepHeadings: true }, { multiline: true, keepHeadings: true }];
 

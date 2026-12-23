@@ -12,7 +12,6 @@ export const SITEMAP_LASTMOD: Readonly<Record<string, string>> = {
   // 2026-12-22: contenido corregido, unido o ampliado en los artículos
   "/ambiental/blog/matrices-eia-leopold-conesa": "2026-12-22",
   "/ia/blog/que-es-un-modelo-de-lenguaje": "2026-12-22",
-  "/ambiental/blog/gestion-ambiental-empresarial-colombia": "2026-12-22",
   "/ambiental/blog/plan-de-contingencia-sequia-industria-colombia": "2026-12-22",
   "/ia/blog/chatgpt-gemini-claude-para-empresas": "2026-12-22",
   "/ia/blog/disfraz-halloween-inteligencia-artificial": "2026-12-22",
@@ -20,6 +19,8 @@ export const SITEMAP_LASTMOD: Readonly<Record<string, string>> = {
   "/ambiental/herramientas/generador-matrices/matrices/leopold": "2026-12-22",
   "/ambiental/herramientas/generador-matrices/matrices/conesa": "2026-12-22",
   "/ambiental/herramientas/generador-matrices/matrices/battelle": "2026-12-22",
+  // 2026-12-23: RIG-040
+  "/ambiental/blog/gestion-ambiental-empresarial-colombia": "2026-12-23",
 };
 
 /** Fecha del sitemap de una ruta (`/ia/blog/x`), o `undefined` si no tiene un cambio de fondo registrado. */
