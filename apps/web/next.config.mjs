@@ -126,7 +126,10 @@ const nextConfig = {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    minimumCacheTTL: 60,
+    // 31 días (antes 60 s): una imagen optimizada ya no caduca al minuto y se vuelve a transformar (ING-V2). Contrapartida: si se
+    // sustituye una imagen remota (Cloudinary) conservando su URL, se vería la anterior hasta 31 días; al cambiar una imagen,
+    // darle otra URL (nuevo nombre o versión).
+    minimumCacheTTL: 2678400,
     dangerouslyAllowSVG: false,
     contentDispositionType: "inline",
     contentSecurityPolicy:
