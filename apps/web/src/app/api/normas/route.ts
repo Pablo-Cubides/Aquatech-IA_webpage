@@ -1,4 +1,5 @@
 import fs from "fs";
+import { STATIC_DATA_CACHE, proxyJson } from "@/lib/security/public-proxy";
 import {
   BoundedTtlCache,
   VALID_DOMAINS,
@@ -85,11 +86,7 @@ export async function GET(request: Request) {
     const cacheKey = getCacheKey(dominio, country.slug, sector || "all");
     const cached = cache.get(cacheKey);
     if (cached) {
-      return Response.json({
-        success: true,
-        cached: true,
-        ...cached,
-      });
+      return proxyJson({ success: true, cached: true, ...cached }, STATIC_DATA_CACHE);
     }
 
     // `country.file` ya está verificado: slug válido, dentro de data/json/<dominio> y existente.
@@ -238,11 +235,7 @@ export async function GET(request: Request) {
     // Re-enable cache now that data source is correct
     cache.set(cacheKey, fullResponse);
 
-    return Response.json({
-      success: true,
-      cached: false,
-      ...fullResponse,
-    });
+    return proxyJson({ success: true, cached: false, ...fullResponse }, STATIC_DATA_CACHE);
   } catch (error) {
     console.error("Error reading norms:", error);
     return Response.json({ error: "Error al leer normas" }, { status: 500 });

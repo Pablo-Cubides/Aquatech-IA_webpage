@@ -1,4 +1,5 @@
 import fs from "fs";
+import { STATIC_DATA_CACHE, proxyJson } from "@/lib/security/public-proxy";
 import { VALID_DOMAINS, isValidDomain, resolveCountryFile } from "@/lib/norms-data";
 
 export const runtime = "nodejs";
@@ -41,13 +42,16 @@ export async function GET(request: Request) {
         sectorKey.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
     }));
 
-    return Response.json({
-      success: true,
-      dominio,
-      pais,
-      sectors,
-      total: sectors.length,
-    });
+    return proxyJson(
+      {
+        success: true,
+        dominio,
+        pais,
+        sectors,
+        total: sectors.length,
+      },
+      STATIC_DATA_CACHE,
+    );
   } catch (error) {
     console.error("Error reading sectors:", error);
     return Response.json({ error: "Error al leer sectores" }, { status: 500 });

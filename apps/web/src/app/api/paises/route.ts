@@ -1,5 +1,6 @@
 import path from "path";
 import fs from "fs";
+import { STATIC_DATA_CACHE, proxyJson } from "@/lib/security/public-proxy";
 
 export const runtime = "nodejs";
 
@@ -65,12 +66,15 @@ export async function GET(request: Request) {
       .filter((c): c is { code: string; name: string } => c !== null)
       .sort((a, b) => a.name.localeCompare(b.name, "es"));
 
-    return Response.json({
-      success: true,
-      dominio,
-      countries,
-      total: countries.length,
-    });
+    return proxyJson(
+      {
+        success: true,
+        dominio,
+        countries,
+        total: countries.length,
+      },
+      STATIC_DATA_CACHE,
+    );
   } catch (error) {
     console.error("Error reading countries:", error);
     return Response.json(

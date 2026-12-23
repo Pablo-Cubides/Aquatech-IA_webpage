@@ -72,6 +72,13 @@ export function proxyError(
   );
 }
 
+/**
+ * Caché de las respuestas que salen de archivos del propio repositorio (países, sectores y normas de `data/json`): solo cambian
+ * con un despliegue. Se mantiene corta a propósito (1 h + 1 h de «stale») porque una corrección de una norma tiene que verse
+ * pronto; aun así, cada URL ejecuta la función como mucho una vez por hora en vez de una vez por visita (ING-V2).
+ */
+export const STATIC_DATA_CACHE = { sMaxAge: 3600, swr: 3600 } as const;
+
 export function proxyJson(
   data: unknown,
   cache: { sMaxAge: number; swr?: number },

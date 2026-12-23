@@ -23,6 +23,12 @@ const matrixInfo: Record<string, { title: string; description: string }> = {
   },
 };
 
+// ING-V2: los tres tipos se prerenderizan en el build. Sin esto la ruta se ejecutaba en una función en cada visita (y cargaba el
+// registro de artículos para el ejemplo resuelto). Un tipo que no esté aquí sigue respondiendo 404 como antes.
+export function generateStaticParams() {
+  return Object.keys(matrixInfo).map((type) => ({ type }));
+}
+
 export async function generateMetadata({
   params,
 }: MatrixDetailProps): Promise<Metadata> {

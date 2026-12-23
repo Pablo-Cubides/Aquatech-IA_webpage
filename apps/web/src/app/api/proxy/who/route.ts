@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { UPSTREAM_USER_AGENT } from "@/lib/security/public-proxy";
+import { UPSTREAM_USER_AGENT, proxyJson } from "@/lib/security/public-proxy";
 import { getClientIP, rateLimit } from "@/lib/security/rate-limit";
 
 const WHO_API_BASE = "https://ghoapi.azureedge.net/api";
@@ -90,7 +90,9 @@ export async function GET(request: NextRequest) {
     }
 
     const data = await response.json();
-    return NextResponse.json(data);
+    // Datos abiertos de la OMS (indicadores que cambian como mucho una vez al año): un día de caché de la red evita una función por visita.
+    // Solo la respuesta correcta; los errores no se cachean.
+    return proxyJson(data, { sMaxAge: 21600, swr: 86400 });
   } catch (error) {
     console.error("Proxy WHO Error:", error);
     return NextResponse.json(
